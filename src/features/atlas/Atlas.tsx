@@ -163,7 +163,7 @@ export function Atlas({ onSelect }: { onSelect(code: number): void }) {
           <span className="mono">Sınırlar</span>
           <span>Natural Earth 1:10m (kamu malı) · Mercator</span>
           <span className="mono">Faz</span>
-          <span>01 — Temel · Aralık 2026</span>
+          <span>02 — Bilimsel veri temeli · Aralık 2026</span>
         </div>
       </aside>
     </div>

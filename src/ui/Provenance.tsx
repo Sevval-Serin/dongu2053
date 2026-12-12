@@ -5,7 +5,7 @@ import { SOURCE_BY_ID } from '../data/sources';
 export function ProvenanceTag({ p, long = false }: { p: DataProvenance; long?: boolean }) {
   const meta = CATEGORY_META[p.category];
   const sources = p.sourceIds.map((id) => SOURCE_BY_ID.get(id)?.publisher).filter(Boolean).join(', ');
-  const title = [meta.label, p.note, sources && `Kaynak: ${sources}`, p.derivedFrom && `Girdiler: ${p.derivedFrom.map((c) => CATEGORY_META[c].label).join(', ')}`]
+  const title = [meta.label, p.note, sources && `Kaynak: ${sources}`, p.locator && `Konum: ${p.locator}`, p.derivedFrom && `Girdiler: ${p.derivedFrom.map((c) => CATEGORY_META[c].label).join(', ')}`]
     .filter(Boolean)
     .join('\n');
   return (
@@ -14,6 +14,13 @@ export function ProvenanceTag({ p, long = false }: { p: DataProvenance; long?: b
     </span>
   );
 }
+
+const ACCESS_LABEL = {
+  READ: 'okundu',
+  PARTIAL: 'kısmen okundu',
+  IDENTIFIED: 'tespit edildi, içerik işlenmedi',
+  NOT_ACCESSIBLE: 'erişilemedi',
+} as const;
 
 const nf = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
 
@@ -47,7 +54,8 @@ export function SourceList({ ids }: { ids: string[] }) {
           )}
           <span className="sources__meta">
             {s.publisher}
-            {s.accessed ? ` · erişim ${s.accessed}` : ' · henüz işlenmedi'}
+            {s.year ? ` · ${s.year}` : ''}
+            {` · ${ACCESS_LABEL[s.accessStatus]}`}
           </span>
           {s.note && <span className="sources__note">{s.note}</span>}
         </li>

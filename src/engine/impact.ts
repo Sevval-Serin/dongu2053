@@ -6,7 +6,7 @@ export interface Baseline {
   alreadyRecoveredTonnes: number | null;
 }
 
-const unknown = (unit: string, note: string): Quantified => ({ value: null, unit, provenance: prov('unknown', [], note) });
+const unknown = (unit: string, note: string): Quantified => ({ value: null, unit, provenance: prov('UNKNOWN', [], note) });
 
 /**
  * Impact Intelligence (Phase 01 foundation).
@@ -33,7 +33,7 @@ export function computeImpact(
   const incrementalTonnes =
     baseline.alreadyRecoveredTonnes === null
       ? unknown('t/ay', 'Mevcut geri kazanım miktarı bilinmediği için yeni katkı hesaplanamaz.')
-      : calc(Math.max(0, allocated - baseline.alreadyRecoveredTonnes), 't/ay', 'Önerilen senaryo − mevcut durum.', [scenario.provenance, prov('user-provided')]);
+      : calc(Math.max(0, allocated - baseline.alreadyRecoveredTonnes), 't/ay', 'Önerilen senaryo − mevcut durum.', [scenario.provenance, prov('USER_PROVIDED')]);
 
   // Emissions: all-or-nothing per component.
   let avoided: number | null = 0;

@@ -6,3 +6,6 @@ dist
 !.env.example
 *.log
 coverage
+.venv
+__pycache__/
+.pytest_cache/

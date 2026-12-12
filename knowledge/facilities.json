@@ -1,0 +1,81 @@
+{
+  "description": "Tesis envanteri. Yalnızca kaynakla doğrulanan tesisler. Hiçbir şirkete kaynaksız kapasite, atık miktarı, laboratuvar sonucu veya ticari ilişki atanmaz. 'quantities' yalnızca kaynakta yazan değerleri, yılı ve sayfa konumuyla içerir.",
+  "facilities": [
+    {
+      "id": "kardemir",
+      "name": "KARDEMİR Entegre Demir-Çelik Tesisi",
+      "operator": "Kardemir Karabük Demir Çelik Sanayi ve Ticaret A.Ş.",
+      "provinceCode": 78,
+      "district": "Merkez (Fabrika Sahası)",
+      "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kap-kardemir"], "note": "Ticari unvan ve adres KAP kaydından." },
+      "processes": [
+        { "kind": "coke", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"], "locator": "PDF s. 20 — kok bataryaları 1/2, 3/4, 5/6" } },
+        { "kind": "sinter", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"], "locator": "PDF s. 24 — sinter tesisleri, MEROS" } },
+        { "kind": "blast-furnace", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"], "locator": "PDF s. 6 ve s. 20 — yüksek fırınlar, yüksek fırın gazı" } },
+        { "kind": "steelmaking-bof", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"], "locator": "PDF s. 18 ve s. 20 — çelikhane, sürekli döküm, konverter gazı" } },
+        { "kind": "rolling-mill", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021", "kardemir-web"], "locator": "PDF s. 15 ve s. 20 — Kontinü, Ray Profil, Çubuk Kangal haddehaneleri" } }
+      ],
+      "facts": [
+        { "label": "Ticari unvan", "value": "Kardemir Karabük Demir Çelik San. ve Tic. A.Ş.", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kap-kardemir"] } },
+        { "label": "Üretim rotası", "value": "Entegre: kok fırınları → sinter → yüksek fırın → konverter çelikhane → sürekli döküm → haddehaneler", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"], "locator": "PDF s. 6, 15, 18, 20, 24" } },
+        { "label": "İlk yüksek fırın", "value": "9 Eylül 1939'da ateşlendi", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"], "locator": "PDF s. 6" } },
+        { "label": "Yan ürün miktarları (cüruf, tufal)", "value": "Bilinmiyor — incelenen raporlarda malzeme bazında miktar verilmiyor", "provenance": { "category": "UNKNOWN", "sourceIds": ["kardemir-sr-2021", "celik-kardemir-sr-2024"] } },
+        { "label": "Cüruf/tufal için mevcut değerlendirme uygulaması", "value": "Doğrulanmadı — raporda genel geri dönüşüm ve yeniden kullanım var, malzeme kırılımı yok", "provenance": { "category": "UNKNOWN", "sourceIds": ["kardemir-sr-2021"] } }
+      ],
+      "quantities": [
+        { "id": "kd-2021-ore", "label": "Cevher kullanımı", "value": 4030786, "unit": "t", "year": 2021, "sourceId": "kardemir-sr-2021", "locator": "PDF s. 23, 'Hammadde Kullanımı (Ton)'", "category": "VERIFIED_FACILITY" },
+        { "id": "kd-2021-coal", "label": "Kömür kullanımı", "value": 2010623, "unit": "t", "year": 2021, "sourceId": "kardemir-sr-2021", "locator": "PDF s. 23, 'Hammadde Kullanımı (Ton)'", "category": "VERIFIED_FACILITY" },
+        { "id": "kd-2021-recycled", "label": "Geri dönüştürülmüş hammadde", "value": 318823, "unit": "t", "year": 2021, "sourceId": "kardemir-sr-2021", "locator": "PDF s. 23, 'Hammadde Kullanımı (Ton)'", "category": "VERIFIED_FACILITY", "note": "Hangi malzemelerden oluştuğu belirtilmiyor." },
+        { "id": "kd-2021-solidwaste", "label": "Toplam katı atık", "value": 1372388, "unit": "t", "year": 2021, "sourceId": "kardemir-sr-2021", "locator": "PDF s. 23, 'Katı Atık Yönetimi'", "category": "VERIFIED_FACILITY" },
+        { "id": "kd-2021-reuse", "label": "Yeniden kullanım", "value": 1366202, "unit": "t", "year": 2021, "sourceId": "kardemir-sr-2021", "locator": "PDF s. 23, 'Katı Atık Yönetimi'", "category": "VERIFIED_FACILITY" },
+        { "id": "kd-2021-recycling", "label": "Geri dönüşüm", "value": 4821, "unit": "t", "year": 2021, "sourceId": "kardemir-sr-2021", "locator": "PDF s. 23, 'Katı Atık Yönetimi'", "category": "VERIFIED_FACILITY" },
+        { "id": "kd-2021-disposal", "label": "Bertaraf", "value": 1365, "unit": "t", "year": 2021, "sourceId": "kardemir-sr-2021", "locator": "PDF s. 23, 'Katı Atık Yönetimi'", "category": "VERIFIED_FACILITY" },
+        { "id": "kd-2024-haz", "label": "Yönetilen tehlikeli atık", "value": 137645, "unit": "t", "year": 2024, "sourceId": "celik-kardemir-sr-2024", "locator": "Haber metni", "category": "VERIFIED_FACILITY", "note": "İkincil özet; 2021 'katı atık' tanımıyla karşılaştırılmamalı." },
+        { "id": "kd-2024-nonhaz", "label": "Yönetilen tehlikesiz atık", "value": 7478, "unit": "t", "year": 2024, "sourceId": "celik-kardemir-sr-2024", "locator": "Haber metni", "category": "VERIFIED_FACILITY", "note": "İkincil özet; 2021 'katı atık' tanımıyla karşılaştırılmamalı." }
+      ]
+    },
+    {
+      "id": "erdemir",
+      "name": "Erdemir Karadeniz Ereğli Tesisleri",
+      "operator": "Ereğli Demir ve Çelik Fabrikaları T.A.Ş.",
+      "provinceCode": 67,
+      "district": "Karadeniz Ereğli",
+      "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"] },
+      "processes": [
+        { "kind": "blast-furnace", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"], "locator": "Tarihçe" } },
+        { "kind": "steelmaking-bof", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"], "locator": "Çelikhane anılıyor; konverter tipi açıkça belirtilmedi" } },
+        { "kind": "coke", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"] } }
+      ],
+      "facts": [
+        { "label": "Konum", "value": "Karadeniz Ereğli, Zonguldak", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"] } },
+        { "label": "Ham çelik kapasitesi (şirket beyanı)", "value": "Yaklaşık 4 milyon ton", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"] } }
+      ],
+      "quantities": []
+    },
+    {
+      "id": "isdemir",
+      "name": "İsdemir Payas Tesisleri",
+      "operator": "İskenderun Demir ve Çelik A.Ş.",
+      "provinceCode": 31,
+      "district": "Payas (Yakacık)",
+      "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] },
+      "processes": [
+        { "kind": "coke", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } },
+        { "kind": "sinter", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } },
+        { "kind": "blast-furnace", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } },
+        { "kind": "steelmaking-bof", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"], "locator": "Çelikhane belirtiliyor; konverter tipi açıkça belirtilmedi" } },
+        { "kind": "rolling-mill", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"], "locator": "Sıcak haddeleme" } }
+      ],
+      "facts": [
+        { "label": "Proses zinciri (şirket beyanı)", "value": "Kok – sinter – yüksek fırın – çelikhane – sürekli döküm – sıcak haddeleme", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } },
+        { "label": "Beyan edilen yan ürünler", "value": "Granüle cüruf, katran, benzol", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } },
+        { "label": "Sıvı çelik kapasitesi (şirket beyanı)", "value": "5,8 milyon t/yıl", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } }
+      ],
+      "quantities": []
+    }
+  ],
+  "regionalCandidates": {
+    "status": "NOT_RESEARCHED",
+    "note": "Karabük çevresindeki çimento, agrega ve geri kazanım tesisleri bu fazda kaynakla doğrulanamadı. Bu nedenle haritada ve 3B sahnede gerçek şirket adı kullanılmıyor; yalnızca temsili alıcı profilleri (demo veri seti) gösteriliyor."
+  }
+}

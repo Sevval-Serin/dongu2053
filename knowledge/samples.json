@@ -1,0 +1,1612 @@
+{
+ "description": "Gerçek deneysel numuneler — yalnızca hakemli yayınlardan, her biri kendi kaynağı ve tablo konumuyla. Hiçbir numune KARDEMİR numunesi değildir. Farklı yayınlardaki ölçümler birleştirilmemiştir; literatür ortalamaları numune olarak kaydedilmemiştir (bkz. literature-ranges.json). verification: CHECKED_AGAINST_SOURCE_TEXT = değerler bu oturumda PDF metninden çıkarılıp tabloyla karşılaştırıldı; AUTO_TRANSCRIBED = değerler web sayfası metninden otomatik aktarıldı. Hiçbiri henüz alan uzmanı tarafından incelenmedi (expertReviewed: false).",
+ "target": {
+  "perMaterial": 10,
+  "note": "Hedef kota değildir; güvenilir veri bulunamayan malzemelerde daha az numune vardır."
+ },
+ "samples": [
+  {
+   "id": "lit-bfs-chen2026-s1",
+   "materialId": "bfs",
+   "label": "Granüle yüksek fırın cürufu S1 — Hunan, Çin (Chen ve ark. 2026)",
+   "sampleCode": "S1",
+   "origin": {
+    "plant": null,
+    "region": "Hunan bölgesi",
+    "country": "Çin",
+    "process": "Granüle yüksek fırın cürufu"
+   },
+   "sampledAt": null,
+   "sourceId": "chen-2026",
+   "isKardemir": false,
+   "provenance": "EXPERIMENTAL_SAMPLE",
+   "verification": "CHECKED_AGAINST_SOURCE_TEXT",
+   "expertReviewed": false,
+   "notes": "Kızdırma kaybı negatif raporlanmış (yazarlara göre düşük değerlikli elementlerin oksidasyonu).",
+   "measurements": [
+    {
+     "key": "CaO",
+     "value": 39.51,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "SiO2",
+     "value": 32.09,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "Al2O3",
+     "value": 16.7,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "MgO",
+     "value": 5.97,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "TiO2",
+     "value": 2.12,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "SO3",
+     "value": 1.32,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "K2O",
+     "value": 0.48,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "MnO",
+     "value": 0.44,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "Na2O",
+     "value": 0.41,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "LOI",
+     "value": -1.24,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "fineness",
+     "value": 420.5,
+     "unit": "m²/kg",
+     "method": "Özgül yüzey alanı (yöntem metinde belirtilmedi)",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 3.1, s. 5"
+    },
+    {
+     "key": "moisture",
+     "value": 0.7,
+     "unit": "%",
+     "method": "Belirtilmedi",
+     "basis": "AS_RECEIVED",
+     "locator": "Bölüm 3.1, s. 5"
+    },
+    {
+     "key": "density",
+     "value": 2.84,
+     "unit": "g/cm³",
+     "method": "Belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 3.1, s. 5"
+    },
+    {
+     "key": "glassContent",
+     "value": 98.72,
+     "unit": "%",
+     "method": "XRD, GB/T 18046-2017",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 3.1, s. 5"
+    },
+    {
+     "key": "granulated",
+     "value": true,
+     "unit": "",
+     "method": "Malzeme tanımı (granüle yüksek fırın cürufu)",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 3"
+    }
+   ]
+  },
+  {
+   "id": "lit-bfs-chen2026-s2",
+   "materialId": "bfs",
+   "label": "Granüle yüksek fırın cürufu S2 — Hunan, Çin (Chen ve ark. 2026)",
+   "sampleCode": "S2",
+   "origin": {
+    "plant": null,
+    "region": "Hunan bölgesi",
+    "country": "Çin",
+    "process": "Granüle yüksek fırın cürufu"
+   },
+   "sampledAt": null,
+   "sourceId": "chen-2026",
+   "isKardemir": false,
+   "provenance": "EXPERIMENTAL_SAMPLE",
+   "verification": "CHECKED_AGAINST_SOURCE_TEXT",
+   "expertReviewed": false,
+   "notes": "Kızdırma kaybı negatif raporlanmış (yazarlara göre düşük değerlikli elementlerin oksidasyonu).",
+   "measurements": [
+    {
+     "key": "CaO",
+     "value": 43.47,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "SiO2",
+     "value": 32.0,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "Al2O3",
+     "value": 14.79,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "MgO",
+     "value": 5.95,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "TiO2",
+     "value": 0.79,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "SO3",
+     "value": 1.14,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "K2O",
+     "value": 0.38,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "MnO",
+     "value": 0.49,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "Na2O",
+     "value": 0.44,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "LOI",
+     "value": -1.14,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "fineness",
+     "value": 452.0,
+     "unit": "m²/kg",
+     "method": "Özgül yüzey alanı (yöntem metinde belirtilmedi)",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 3.1, s. 5"
+    },
+    {
+     "key": "moisture",
+     "value": 1.0,
+     "unit": "%",
+     "method": "Belirtilmedi",
+     "basis": "AS_RECEIVED",
+     "locator": "Bölüm 3.1, s. 5"
+    },
+    {
+     "key": "density",
+     "value": 2.91,
+     "unit": "g/cm³",
+     "method": "Belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 3.1, s. 5"
+    },
+    {
+     "key": "glassContent",
+     "value": 95.28,
+     "unit": "%",
+     "method": "XRD, GB/T 18046-2017",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 3.1, s. 5"
+    },
+    {
+     "key": "granulated",
+     "value": true,
+     "unit": "",
+     "method": "Malzeme tanımı (granüle yüksek fırın cürufu)",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 3"
+    }
+   ]
+  },
+  {
+   "id": "lit-bfs-chen2026-s3",
+   "materialId": "bfs",
+   "label": "Granüle yüksek fırın cürufu S3 — Hunan, Çin (Chen ve ark. 2026)",
+   "sampleCode": "S3",
+   "origin": {
+    "plant": null,
+    "region": "Hunan bölgesi",
+    "country": "Çin",
+    "process": "Granüle yüksek fırın cürufu"
+   },
+   "sampledAt": null,
+   "sourceId": "chen-2026",
+   "isKardemir": false,
+   "provenance": "EXPERIMENTAL_SAMPLE",
+   "verification": "CHECKED_AGAINST_SOURCE_TEXT",
+   "expertReviewed": false,
+   "notes": "Kızdırma kaybı negatif raporlanmış (yazarlara göre düşük değerlikli elementlerin oksidasyonu).",
+   "measurements": [
+    {
+     "key": "CaO",
+     "value": 40.57,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "SiO2",
+     "value": 31.34,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "Al2O3",
+     "value": 16.18,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "MgO",
+     "value": 6.53,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "TiO2",
+     "value": 1.99,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "SO3",
+     "value": 1.34,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "K2O",
+     "value": 0.42,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "MnO",
+     "value": 0.43,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "Na2O",
+     "value": 0.46,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "LOI",
+     "value": -1.33,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, s. 4–5"
+    },
+    {
+     "key": "fineness",
+     "value": 420.8,
+     "unit": "m²/kg",
+     "method": "Özgül yüzey alanı (yöntem metinde belirtilmedi)",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 3.1, s. 5"
+    },
+    {
+     "key": "moisture",
+     "value": 0.7,
+     "unit": "%",
+     "method": "Belirtilmedi",
+     "basis": "AS_RECEIVED",
+     "locator": "Bölüm 3.1, s. 5"
+    },
+    {
+     "key": "density",
+     "value": 2.89,
+     "unit": "g/cm³",
+     "method": "Belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 3.1, s. 5"
+    },
+    {
+     "key": "glassContent",
+     "value": 98.53,
+     "unit": "%",
+     "method": "XRD, GB/T 18046-2017",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 3.1, s. 5"
+    },
+    {
+     "key": "granulated",
+     "value": true,
+     "unit": "",
+     "method": "Malzeme tanımı (granüle yüksek fırın cürufu)",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 3"
+    }
+   ]
+  },
+  {
+   "id": "lit-bfs-humad2019-s16",
+   "materialId": "bfs",
+   "label": "Öğütülmüş granüle yüksek fırın cürufu S16 (Humad ve ark. 2019)",
+   "sampleCode": "S16",
+   "origin": {
+    "plant": "Merit 5000 — Merox AB",
+    "region": null,
+    "country": "İsveç",
+    "process": "Öğütülmüş granüle yüksek fırın cürufu (ticari ürün)"
+   },
+   "sampledAt": null,
+   "sourceId": "humad-2019",
+   "isKardemir": false,
+   "provenance": "EXPERIMENTAL_SAMPLE",
+   "verification": "CHECKED_AGAINST_SOURCE_TEXT",
+   "expertReviewed": false,
+   "notes": "Ticari ürün numunesi; üretici tesis adı verilmedi.",
+   "measurements": [
+    {
+     "key": "SiO2",
+     "value": 35,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "Al2O3",
+     "value": 14.3,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "CaO",
+     "value": 30.4,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "Fe2O3",
+     "value": 0.3,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "K2O",
+     "value": 0.7,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "MgO",
+     "value": 16.1,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "MnO",
+     "value": 0.5,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "Na2O",
+     "value": 0.6,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "P2O5",
+     "value": 0.01,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3",
+     "qualifier": "<"
+    },
+    {
+     "key": "TiO2",
+     "value": 2.8,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "LOI",
+     "value": -0.9,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "fineness",
+     "value": 450,
+     "unit": "m²/kg",
+     "method": "Özgül yüzey alanı (yöntem tabloda belirtilmedi)",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "density",
+     "value": 2.95,
+     "unit": "g/cm³",
+     "method": "Sıkıştırılmış yoğunluk",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "granulated",
+     "value": true,
+     "unit": "",
+     "method": "Malzeme tanımı (öğütülmüş granüle yüksek fırın cürufu)",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2, s. 3"
+    }
+   ]
+  },
+  {
+   "id": "lit-bfs-humad2019-s12",
+   "materialId": "bfs",
+   "label": "Öğütülmüş granüle yüksek fırın cürufu S12 (Humad ve ark. 2019)",
+   "sampleCode": "S12",
+   "origin": {
+    "plant": "Merit 5000 — Merox AB",
+    "region": null,
+    "country": "İsveç",
+    "process": "Öğütülmüş granüle yüksek fırın cürufu (ticari ürün)"
+   },
+   "sampledAt": null,
+   "sourceId": "humad-2019",
+   "isKardemir": false,
+   "provenance": "EXPERIMENTAL_SAMPLE",
+   "verification": "CHECKED_AGAINST_SOURCE_TEXT",
+   "expertReviewed": false,
+   "notes": "Ticari ürün numunesi; üretici tesis adı verilmedi.",
+   "measurements": [
+    {
+     "key": "SiO2",
+     "value": 34,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "Al2O3",
+     "value": 11.6,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "CaO",
+     "value": 30.3,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "Fe2O3",
+     "value": 0.3,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "K2O",
+     "value": 0.8,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "MgO",
+     "value": 12.1,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "MnO",
+     "value": 0.5,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "Na2O",
+     "value": 0.5,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "P2O5",
+     "value": 0.01,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3",
+     "qualifier": "<"
+    },
+    {
+     "key": "TiO2",
+     "value": 2.1,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "LOI",
+     "value": -0.9,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "fineness",
+     "value": 435,
+     "unit": "m²/kg",
+     "method": "Özgül yüzey alanı (yöntem tabloda belirtilmedi)",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "density",
+     "value": 2.95,
+     "unit": "g/cm³",
+     "method": "Sıkıştırılmış yoğunluk",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "granulated",
+     "value": true,
+     "unit": "",
+     "method": "Malzeme tanımı (öğütülmüş granüle yüksek fırın cürufu)",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2, s. 3"
+    }
+   ]
+  },
+  {
+   "id": "lit-bfs-humad2019-s8",
+   "materialId": "bfs",
+   "label": "Öğütülmüş granüle yüksek fırın cürufu S8 (Humad ve ark. 2019)",
+   "sampleCode": "S8",
+   "origin": {
+    "plant": "Thomas Cement",
+    "region": null,
+    "country": "Almanya (Bremen)",
+    "process": "Öğütülmüş granüle yüksek fırın cürufu (ticari ürün)"
+   },
+   "sampledAt": null,
+   "sourceId": "humad-2019",
+   "isKardemir": false,
+   "provenance": "EXPERIMENTAL_SAMPLE",
+   "verification": "CHECKED_AGAINST_SOURCE_TEXT",
+   "expertReviewed": false,
+   "notes": "Metinde S8 için MgO 7,78 wt% yazıyor; tabloda 7,8. Tablo değeri kaydedildi.",
+   "measurements": [
+    {
+     "key": "SiO2",
+     "value": 37.9,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "Al2O3",
+     "value": 13.2,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "CaO",
+     "value": 38.5,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "Fe2O3",
+     "value": 0.37,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "K2O",
+     "value": 0.6,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "MgO",
+     "value": 7.8,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "MnO",
+     "value": 0.2,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "Na2O",
+     "value": 0.5,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "P2O5",
+     "value": 0.01,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3",
+     "qualifier": "<"
+    },
+    {
+     "key": "TiO2",
+     "value": 0.8,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "LOI",
+     "value": -1,
+     "unit": "%",
+     "method": "Oksit analiz yöntemi makalede belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "fineness",
+     "value": 498,
+     "unit": "m²/kg",
+     "method": "Özgül yüzey alanı (yöntem tabloda belirtilmedi)",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "density",
+     "value": 2.9,
+     "unit": "g/cm³",
+     "method": "Sıkıştırılmış yoğunluk",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 3"
+    },
+    {
+     "key": "granulated",
+     "value": true,
+     "unit": "",
+     "method": "Malzeme tanımı (öğütülmüş granüle yüksek fırın cürufu)",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2, s. 3"
+    }
+   ]
+  },
+  {
+   "id": "lit-bfs-yusslee2023-ggbfs",
+   "materialId": "bfs",
+   "label": "Öğütülmüş granüle yüksek fırın cürufu (Yusslee & Beskhyroun 2023)",
+   "sampleCode": "GGBFS",
+   "origin": {
+    "plant": null,
+    "region": null,
+    "country": null,
+    "process": "Öğütülmüş granüle yüksek fırın cürufu"
+   },
+   "sampledAt": null,
+   "sourceId": "yusslee-2023",
+   "isKardemir": false,
+   "provenance": "EXPERIMENTAL_SAMPLE",
+   "verification": "AUTO_TRANSCRIBED",
+   "expertReviewed": false,
+   "notes": "Cüruf kaynağı makalede belirtilmemiş. D10 2,819 µm ve D90 57,25 µm aynı tabloda.",
+   "measurements": [
+    {
+     "key": "SiO2",
+     "value": 35.91,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 2"
+    },
+    {
+     "key": "Al2O3",
+     "value": 16.56,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 2"
+    },
+    {
+     "key": "Fe2O3",
+     "value": 1.52,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 2"
+    },
+    {
+     "key": "CaO",
+     "value": 35.28,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 2"
+    },
+    {
+     "key": "P2O5",
+     "value": 0.36,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 2"
+    },
+    {
+     "key": "MgO",
+     "value": 6.01,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 2"
+    },
+    {
+     "key": "TiO2",
+     "value": 0.59,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 2"
+    },
+    {
+     "key": "SO3",
+     "value": 0.36,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 2"
+    },
+    {
+     "key": "Na2O",
+     "value": 1.76,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 2"
+    },
+    {
+     "key": "d50",
+     "value": 19.99,
+     "unit": "µm",
+     "method": "Lazer kırınımı (LDA)",
+     "basis": "NOT_STATED",
+     "locator": "Table 4"
+    },
+    {
+     "key": "granulated",
+     "value": true,
+     "unit": "",
+     "method": "Malzeme tanımı",
+     "basis": "NOT_STATED",
+     "locator": "Table 2 başlığı"
+    }
+   ]
+  },
+  {
+   "id": "lit-sms-diazpiloneta2022-0-20",
+   "materialId": "sms",
+   "label": "BOF cürufu BOF 0–20 mm — İspanya (Díaz-Piloneta ve ark. 2022)",
+   "sampleCode": "BOF 0–20 mm",
+   "origin": {
+    "plant": null,
+    "region": null,
+    "country": "İspanya",
+    "process": "BOF çelikhanesi; kırma + manyetik ayırma + eleme"
+   },
+   "sampledAt": null,
+   "sourceId": "diaz-piloneta-2022",
+   "isKardemir": false,
+   "provenance": "EXPERIMENTAL_SAMPLE",
+   "verification": "CHECKED_AGAINST_SOURCE_TEXT",
+   "expertReviewed": false,
+   "notes": "Toplam Fe (Fetotal) ile FeO/Fe₂O₃ ayrı satırlar olarak raporlanmış; birbirinden türetilmedi.",
+   "measurements": [
+    {
+     "key": "SiO2",
+     "value": 13.71,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "Al2O3",
+     "value": 8.38,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "FeO",
+     "value": 9.5,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "Fe2O3",
+     "value": 1.83,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "totalFe",
+     "value": 14.38,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "P2O5",
+     "value": 1.22,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "CaO",
+     "value": 45.98,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "MgO",
+     "value": 2.97,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "K2O",
+     "value": 0.041,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "Na2O",
+     "value": 0.014,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "MnO",
+     "value": 3.64,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "TiO2",
+     "value": 0.64,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "productionRoute",
+     "value": "Bazik oksijen konverteri (BOF)",
+     "unit": "",
+     "method": "Makale tanımı",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 3"
+    },
+    {
+     "key": "freeCaO",
+     "value": 8.03,
+     "unit": "%",
+     "method": "Belirtilmedi (± 0,07 belirsizlik raporlandı)",
+     "basis": "NOT_STATED",
+     "locator": "Table 2, s. 4",
+     "note": "İşlenmemiş (yaşlandırma öncesi) cüruf."
+    },
+    {
+     "key": "particleSizeMin",
+     "value": 0,
+     "unit": "mm",
+     "method": "Tesiste eleme",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 3"
+    },
+    {
+     "key": "particleSize",
+     "value": 20,
+     "unit": "mm",
+     "method": "Tesiste eleme",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 3"
+    },
+    {
+     "key": "pretreatment",
+     "value": "Manyetik ayrılmış ve elenmiş",
+     "unit": "",
+     "method": "Tesis işlem tanımı",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 3"
+    }
+   ]
+  },
+  {
+   "id": "lit-sms-diazpiloneta2022-0-20-aged",
+   "materialId": "sms",
+   "label": "BOF cürufu BOF 0–20 mm, bir ay yaşlandırılmış (Díaz-Piloneta ve ark. 2022)",
+   "sampleCode": "BOF 0–20 mm (işlenmiş)",
+   "origin": {
+    "plant": null,
+    "region": null,
+    "country": "İspanya",
+    "process": "Bir ay boyunca günlük sulama ve aktarma ile yaşlandırma"
+   },
+   "sampledAt": null,
+   "sourceId": "diaz-piloneta-2022",
+   "isKardemir": false,
+   "provenance": "EXPERIMENTAL_SAMPLE",
+   "verification": "CHECKED_AGAINST_SOURCE_TEXT",
+   "expertReviewed": false,
+   "notes": "Aynı numunenin işlenmiş hâli; bağımsız numune sayılmaz.",
+   "measurements": [
+    {
+     "key": "freeCaO",
+     "value": 4.39,
+     "unit": "%",
+     "method": "Belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 2, s. 4"
+    },
+    {
+     "key": "pretreatment",
+     "value": "Yaşlandırılmış",
+     "unit": "",
+     "method": "Bir ay sulama ve aktarma",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 4"
+    },
+    {
+     "key": "productionRoute",
+     "value": "Bazik oksijen konverteri (BOF)",
+     "unit": "",
+     "method": "Makale tanımı",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 3"
+    }
+   ],
+   "derivedFromSampleId": "lit-sms-diazpiloneta2022-0-20"
+  },
+  {
+   "id": "lit-sms-diazpiloneta2022-20-50",
+   "materialId": "sms",
+   "label": "BOF cürufu BOF 20–50 mm — İspanya (Díaz-Piloneta ve ark. 2022)",
+   "sampleCode": "BOF 20–50 mm",
+   "origin": {
+    "plant": null,
+    "region": null,
+    "country": "İspanya",
+    "process": "BOF çelikhanesi; kırma + manyetik ayırma + eleme"
+   },
+   "sampledAt": null,
+   "sourceId": "diaz-piloneta-2022",
+   "isKardemir": false,
+   "provenance": "EXPERIMENTAL_SAMPLE",
+   "verification": "CHECKED_AGAINST_SOURCE_TEXT",
+   "expertReviewed": false,
+   "notes": "Toplam Fe (Fetotal) ile FeO/Fe₂O₃ ayrı satırlar olarak raporlanmış; birbirinden türetilmedi.",
+   "measurements": [
+    {
+     "key": "SiO2",
+     "value": 12.77,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "Al2O3",
+     "value": 7.07,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "FeO",
+     "value": 11.57,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "Fe2O3",
+     "value": 1.69,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "totalFe",
+     "value": 19.53,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "P2O5",
+     "value": 1.27,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "CaO",
+     "value": 44.37,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "MgO",
+     "value": 2.62,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "K2O",
+     "value": 0.051,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "Na2O",
+     "value": 0.012,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "MnO",
+     "value": 3.31,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "TiO2",
+     "value": 0.59,
+     "unit": "%",
+     "method": "XRF",
+     "basis": "NOT_STATED",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "productionRoute",
+     "value": "Bazik oksijen konverteri (BOF)",
+     "unit": "",
+     "method": "Makale tanımı",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 3"
+    },
+    {
+     "key": "freeCaO",
+     "value": 7.54,
+     "unit": "%",
+     "method": "Belirtilmedi (± 0,07 belirsizlik raporlandı)",
+     "basis": "NOT_STATED",
+     "locator": "Table 2, s. 4",
+     "note": "İşlenmemiş (yaşlandırma öncesi) cüruf."
+    },
+    {
+     "key": "particleSizeMin",
+     "value": 20,
+     "unit": "mm",
+     "method": "Tesiste eleme",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 3"
+    },
+    {
+     "key": "particleSize",
+     "value": 50,
+     "unit": "mm",
+     "method": "Tesiste eleme",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 3"
+    },
+    {
+     "key": "pretreatment",
+     "value": "Manyetik ayrılmış ve elenmiş",
+     "unit": "",
+     "method": "Tesis işlem tanımı",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 3"
+    }
+   ]
+  },
+  {
+   "id": "lit-sms-diazpiloneta2022-20-50-aged",
+   "materialId": "sms",
+   "label": "BOF cürufu BOF 20–50 mm, bir ay yaşlandırılmış (Díaz-Piloneta ve ark. 2022)",
+   "sampleCode": "BOF 20–50 mm (işlenmiş)",
+   "origin": {
+    "plant": null,
+    "region": null,
+    "country": "İspanya",
+    "process": "Bir ay boyunca günlük sulama ve aktarma ile yaşlandırma"
+   },
+   "sampledAt": null,
+   "sourceId": "diaz-piloneta-2022",
+   "isKardemir": false,
+   "provenance": "EXPERIMENTAL_SAMPLE",
+   "verification": "CHECKED_AGAINST_SOURCE_TEXT",
+   "expertReviewed": false,
+   "notes": "Aynı numunenin işlenmiş hâli; bağımsız numune sayılmaz.",
+   "measurements": [
+    {
+     "key": "freeCaO",
+     "value": 4.52,
+     "unit": "%",
+     "method": "Belirtilmedi",
+     "basis": "NOT_STATED",
+     "locator": "Table 2, s. 4"
+    },
+    {
+     "key": "pretreatment",
+     "value": "Yaşlandırılmış",
+     "unit": "",
+     "method": "Bir ay sulama ve aktarma",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 4"
+    },
+    {
+     "key": "productionRoute",
+     "value": "Bazik oksijen konverteri (BOF)",
+     "unit": "",
+     "method": "Makale tanımı",
+     "basis": "NOT_STATED",
+     "locator": "Bölüm 2.1, s. 3"
+    }
+   ],
+   "derivedFromSampleId": "lit-sms-diazpiloneta2022-20-50"
+  },
+  {
+   "id": "lit-ms-ovcacikova2020-sc",
+   "materialId": "mill-scale",
+   "label": "Tufal 'SC' — Třinecké železárny, Çekya (Ovčačíková ve ark. 2020)",
+   "sampleCode": "SC",
+   "origin": {
+    "plant": "Třinecké železárny a.s.",
+    "region": "Třinec",
+    "country": "Çekya",
+    "process": "Döküm ve haddeleme sırasında oluşan tufal (sürecin kendisi belirtilmedi)"
+   },
+   "sampledAt": null,
+   "sourceId": "ovcacikova-2020",
+   "isKardemir": false,
+   "provenance": "EXPERIMENTAL_SAMPLE",
+   "verification": "AUTO_TRANSCRIBED",
+   "expertReviewed": false,
+   "notes": "XRF'te Fe₂O₃ 73,6 toplam demirin oksit cinsinden ifadesidir; XRD'ye göre ana faz manyetittir (Fe₃O₄). Yağ ve nem raporlanmamış.",
+   "measurements": [
+    {
+     "key": "Na2O",
+     "value": 0.42,
+     "unit": "%",
+     "method": "ED-XRF (SPECTRO XEPOS)",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, Bölüm 3.1"
+    },
+    {
+     "key": "MgO",
+     "value": 0.78,
+     "unit": "%",
+     "method": "ED-XRF (SPECTRO XEPOS)",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, Bölüm 3.1"
+    },
+    {
+     "key": "Al2O3",
+     "value": 1.97,
+     "unit": "%",
+     "method": "ED-XRF (SPECTRO XEPOS)",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, Bölüm 3.1"
+    },
+    {
+     "key": "SiO2",
+     "value": 10.2,
+     "unit": "%",
+     "method": "ED-XRF (SPECTRO XEPOS)",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, Bölüm 3.1"
+    },
+    {
+     "key": "P2O5",
+     "value": 0.21,
+     "unit": "%",
+     "method": "ED-XRF (SPECTRO XEPOS)",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, Bölüm 3.1"
+    },
+    {
+     "key": "SO3",
+     "value": 0.58,
+     "unit": "%",
+     "method": "ED-XRF (SPECTRO XEPOS)",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, Bölüm 3.1"
+    },
+    {
+     "key": "K2O",
+     "value": 0.4,
+     "unit": "%",
+     "method": "ED-XRF (SPECTRO XEPOS)",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, Bölüm 3.1"
+    },
+    {
+     "key": "CaO",
+     "value": 6.3,
+     "unit": "%",
+     "method": "ED-XRF (SPECTRO XEPOS)",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, Bölüm 3.1"
+    },
+    {
+     "key": "TiO2",
+     "value": 0.086,
+     "unit": "%",
+     "method": "ED-XRF (SPECTRO XEPOS)",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, Bölüm 3.1"
+    },
+    {
+     "key": "MnO",
+     "value": 0.67,
+     "unit": "%",
+     "method": "ED-XRF (SPECTRO XEPOS)",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, Bölüm 3.1"
+    },
+    {
+     "key": "Fe2O3_xrf",
+     "value": 73.6,
+     "unit": "%",
+     "method": "ED-XRF (SPECTRO XEPOS)",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, Bölüm 3.1"
+    },
+    {
+     "key": "LOI",
+     "value": 4.2,
+     "unit": "%",
+     "method": "ED-XRF (SPECTRO XEPOS)",
+     "basis": "NOT_STATED",
+     "locator": "Table 3, Bölüm 3.1"
+    },
+    {
+     "key": "d50",
+     "value": 13.2,
+     "unit": "µm",
+     "method": "Lazer granülometri (Malvern Mastersizer)",
+     "basis": "NOT_STATED",
+     "locator": "Table 4, Bölüm 3.2"
+    },
+    {
+     "key": "totalFe",
+     "value": 51.48,
+     "unit": "%",
+     "method": "Hesaplanan: Fe₂O₃(XRF) × 2·55,845/159,69",
+     "basis": "NOT_STATED",
+     "locator": "Table 3'ten türetildi",
+     "provenance": "CALCULATED",
+     "derivedFrom": [
+      "Fe2O3_xrf"
+     ],
+     "note": "Kaynakta toplam Fe raporlanmamıştır; bu değer hesaplanmıştır."
+    }
+   ]
+  },
+  {
+   "id": "lit-ms-iluțiuvarvara2020",
+   "materialId": "mill-scale",
+   "label": "Tufal — boru haddeleme tesisi, Sălaj, Romanya (Iluțiu-Varvara ve ark. 2020)",
+   "sampleCode": null,
+   "origin": {
+    "plant": null,
+    "region": "Sălaj ili",
+    "country": "Romanya",
+    "process": "Boru haddeleme"
+   },
+   "sampledAt": null,
+   "sourceId": "iluțiu-varvara-2020",
+   "isKardemir": false,
+   "provenance": "EXPERIMENTAL_SAMPLE",
+   "verification": "AUTO_TRANSCRIBED",
+   "expertReviewed": false,
+   "notes": "Element bazında sonuçlar (oksit değil). Fazlar: vüstit, hematit, manyetit (nicel değil). Konferans bildirisi.",
+   "measurements": [
+    {
+     "key": "totalFe",
+     "value": 76.8,
+     "unit": "%",
+     "method": "ICP",
+     "basis": "NOT_STATED",
+     "locator": "Table 1"
+    },
+    {
+     "key": "Al",
+     "value": 2.9,
+     "unit": "%",
+     "method": "ICP",
+     "basis": "NOT_STATED",
+     "locator": "Table 1"
+    },
+    {
+     "key": "Si",
+     "value": 2.7,
+     "unit": "%",
+     "method": "ICP",
+     "basis": "NOT_STATED",
+     "locator": "Table 1"
+    },
+    {
+     "key": "Mg",
+     "value": 1.4,
+     "unit": "%",
+     "method": "ICP",
+     "basis": "NOT_STATED",
+     "locator": "Table 1"
+    },
+    {
+     "key": "Mn",
+     "value": 1.1,
+     "unit": "%",
+     "method": "ICP",
+     "basis": "NOT_STATED",
+     "locator": "Table 1"
+    }
+   ]
+  },
+  {
+   "id": "lit-ms-alghtani2022",
+   "materialId": "mill-scale",
+   "label": "Sıcak haddeleme tufalı — ALWEFAK, Suudi Arabistan (Alghtani ve ark. 2022)",
+   "sampleCode": null,
+   "origin": {
+    "plant": "ALWEFAK Iron and Steel Co.",
+    "region": null,
+    "country": "Suudi Arabistan",
+    "process": "Sıcak şerit haddeleme"
+   },
+   "sampledAt": null,
+   "sourceId": "alghtani-2022",
+   "isKardemir": false,
+   "provenance": "EXPERIMENTAL_SAMPLE",
+   "verification": "CHECKED_AGAINST_SOURCE_TEXT",
+   "expertReviewed": false,
+   "notes": "Numune analizden önce 220 °C'de kurutuldu (kuru baz). Ana fazlar hematit ve manyetit. Yağ ve nem raporlanmamış.",
+   "measurements": [
+    {
+     "key": "totalFe",
+     "value": 69.37,
+     "unit": "%",
+     "method": "EDXRF (Thermo Quant'X, Uniquant standartsız)",
+     "basis": "DRY",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "Mn",
+     "value": 0.31,
+     "unit": "%",
+     "method": "EDXRF",
+     "basis": "DRY",
+     "locator": "Table 1, s. 4",
+     "note": "Tabloda 'o.310' olarak basılmış."
+    },
+    {
+     "key": "O",
+     "value": 30.029,
+     "unit": "%",
+     "method": "EDXRF",
+     "basis": "DRY",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "Ca",
+     "value": 0.111,
+     "unit": "%",
+     "method": "EDXRF",
+     "basis": "DRY",
+     "locator": "Table 1, s. 4"
+    },
+    {
+     "key": "metallicFe",
+     "value": "Önemsiz (nicel değil)",
+     "unit": "",
+     "method": "XRD (nitel)",
+     "basis": "DRY",
+     "locator": "Bölüm 3.1, s. 4"
+    }
+   ]
+  }
+ ]
+}

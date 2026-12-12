@@ -7,30 +7,45 @@
 // ───────────────────────────── Provenance ─────────────────────────────
 
 export type DataCategory =
-  | 'verified-facility' // Doğrulanmış tesis bilgisi (birincil / resmi kaynak)
-  | 'secondary-source' // İkincil kaynak (sektör haberi vb.) — birincil doğrulama bekliyor
-  | 'literature' // Literatür referans verisi
-  | 'experimental-sample' // Gerçek deneysel numune
-  | 'user-provided' // Kullanıcı tarafından sağlanan
-  | 'ai-extracted' // AI tarafından çıkarılan (Faz 2)
-  | 'calculated' // Hesaplanan
-  | 'simulation' // Simülasyon
-  | 'assumption' // Varsayım
-  | 'unknown'; // Bilinmeyen
+  | 'VERIFIED_FACILITY' // Doğrulanmış tesis bilgisi (birincil / resmi kaynak)
+  | 'LITERATURE_REFERENCE' // Literatür referans verisi
+  | 'EXPERIMENTAL_SAMPLE' // Gerçek deneysel numune
+  | 'USER_PROVIDED' // Kullanıcı tarafından sağlanan
+  | 'AI_EXTRACTED' // AI tarafından çıkarılan (Faz 03)
+  | 'CALCULATED' // Hesaplanan
+  | 'SIMULATED' // Simülasyon
+  | 'ASSUMED' // Varsayım
+  | 'UNKNOWN'; // Bilinmeyen
+
+export interface SourceClaim {
+  id: string;
+  claim: string;
+  /** Page / table / section inside the source. */
+  locator: string;
+}
 
 export interface DataSource {
   id: string;
   title: string;
+  authors: string[];
   publisher: string;
+  published: string | null;
+  year: number | null;
+  kind: string;
+  doi?: string;
   url?: string;
-  kind: 'company' | 'registry' | 'news' | 'standard' | 'dataset' | 'institution';
-  accessed?: string; // ISO date
+  license?: string;
+  /** READ = text read; PARTIAL = some sections; IDENTIFIED = located, not read; NOT_ACCESSIBLE = automated access failed. */
+  accessStatus: 'READ' | 'PARTIAL' | 'IDENTIFIED' | 'NOT_ACCESSIBLE';
   note?: string;
+  claims: SourceClaim[];
 }
 
 export interface DataProvenance {
   category: DataCategory;
   sourceIds: string[];
+  /** Page / table inside the cited source. */
+  locator?: string;
   note?: string;
   /** For calculated values: the categories of every input that fed the calculation. */
   derivedFrom?: DataCategory[];
@@ -75,6 +90,8 @@ export interface MeasurementFieldDef {
   group: 'kimyasal' | 'fiziksel' | 'proses';
   options?: string[];
   hint?: string;
+  /** Chemical results must state dry / as-received basis. */
+  basisRequired?: boolean;
 }
 
 export interface MaterialType {
@@ -89,12 +106,20 @@ export interface MaterialType {
   routeIds: string[];
 }
 
+export type Basis = 'DRY' | 'AS_RECEIVED' | 'NOT_STATED';
+
 export interface MaterialMeasurement {
   key: string;
   value: number | string | boolean;
   unit: string;
   method?: string;
   sampleId: string;
+  basis?: Basis;
+  /** Table / page of the source the value was read from. */
+  locator?: string;
+  /** Censored result, e.g. "<0.01". */
+  qualifier?: '<' | '>';
+  note?: string;
   provenance: DataProvenance;
 }
 
@@ -114,6 +139,48 @@ export interface Attachment {
   /** Object URL for local preview only — never uploaded in Phase 01. */
   previewUrl?: string;
   extraction: 'not-run' | 'unavailable' | 'done';
+}
+
+/** A real experimental sample from a peer-reviewed source (knowledge/samples.json). Never a KARDEMİR sample. */
+export interface LiteratureSample {
+  id: string;
+  materialId: MaterialId;
+  label: string;
+  sampleCode: string | null;
+  origin: { plant: string | null; region: string | null; country: string | null; process: string | null };
+  sampledAt: string | null;
+  sourceId: string;
+  isKardemir: false;
+  provenance: 'EXPERIMENTAL_SAMPLE';
+  verification: 'CHECKED_AGAINST_SOURCE_TEXT' | 'AUTO_TRANSCRIBED';
+  expertReviewed: boolean;
+  notes: string;
+  derivedFromSampleId?: string;
+  measurements: {
+    key: string;
+    value: number | string | boolean;
+    unit: string;
+    method: string | null;
+    basis: Basis;
+    locator: string | null;
+    qualifier?: '<' | '>';
+    provenance?: DataCategory;
+    derivedFrom?: string[];
+    note?: string;
+  }[];
+}
+
+export interface LiteratureRange {
+  id: string;
+  materialId: MaterialId;
+  key: string;
+  min: number | null;
+  max: number | null;
+  mean: number | null;
+  unit: string;
+  context: string;
+  sourceId: string;
+  locator: string;
 }
 
 export interface MaterialPassport {
@@ -136,6 +203,7 @@ export type ProcessKind =
   | 'sinter'
   | 'coke'
   | 'slag-granulation'
+  | 'slag-grinding'
   | 'slag-processing'
   | 'metal-recovery'
   | 'scale-pretreatment'
@@ -160,6 +228,19 @@ export interface IndustrialFacility {
   processes: { kind: ProcessKind; provenance: DataProvenance }[];
   provenance: DataProvenance;
   facts: { label: string; value: string; provenance: DataProvenance }[];
+  quantities: FacilityQuantity[];
+}
+
+export interface FacilityQuantity {
+  id: string;
+  label: string;
+  value: number;
+  unit: string;
+  year: number;
+  sourceId: string;
+  locator: string;
+  category: DataCategory;
+  note?: string;
 }
 
 export type MaterialRoleKind = 'producer' | 'potential-user' | 'producer-and-user' | 'no-data';
@@ -178,26 +259,46 @@ export interface CityIndustrialProfile {
   facilityIds: string[];
   materialRoles: Partial<Record<MaterialId, MaterialRole>>;
   provenance: DataProvenance;
+  scenes?: Record<string, { label: string; note: string }>;
 }
 
 // ───────────────────────────── Technical rules & matching ─────────────────────────────
 
 export type Operator = '>=' | '<=' | '>' | '<' | '=' | 'present';
 
+export type RequirementKind = 'PROCESS' | 'PRESENCE' | 'THRESHOLD' | 'GUIDANCE' | 'LEGAL' | 'SAFETY';
+export type RequirementVerification =
+  | 'VERIFIED_FROM_SOURCE'
+  | 'SCOPE_FROM_TITLE'
+  | 'LITERATURE_GUIDANCE'
+  | 'NOT_ACCESSIBLE'
+  | 'BUYER_SPEC_REQUIRED'
+  | 'METHODOLOGY';
+
 export interface TechnicalRequirement {
   id: string;
+  materialId: MaterialId;
   routeId: string;
-  label: string;
+  targetProcess: string;
   /** Measurement key, or a derived key computed by the engine (e.g. `basicity`). */
-  field: string;
+  property: string;
+  label: string;
+  kind: RequirementKind;
   operator: Operator;
-  value?: number | string | boolean;
-  unit?: string;
+  /** null = acceptance threshold unknown / not verified → the engine does not decide. */
+  value: number | string | boolean | null;
+  unit: string;
   /** Critical: missing → "Yetersiz bilgi", failing → "Uygun değil". */
   critical: boolean;
-  /** If a non-critical criterion fails, this pre-treatment can make the material acceptable. */
+  /** Threshold comes from a buyer specification entered by the user. */
+  configurable?: boolean;
+  /** The rule only applies to values measured with this method (e.g. "D4792"). */
+  methodScope?: string;
   pretreatment?: string;
-  provenance: DataProvenance;
+  sourceRef: { sourceId: string; locator?: string } | null;
+  standardVersion: string | null;
+  verification: RequirementVerification;
+  note?: string;
 }
 
 export interface TransformationPath {
@@ -205,30 +306,57 @@ export interface TransformationPath {
   materialId: MaterialId;
   name: string;
   targetSector: SectorId;
+  targetProcess: ProcessKind;
   /** Ordered process kinds the material passes through. */
   steps: ProcessKind[];
   pretreatment: string[];
-  standardFamily: string[];
+  standardRefs: string[];
 }
 
 export type Verdict = 'suitable' | 'conditional' | 'unsuitable' | 'insufficient';
 
+export type CriterionStatus = 'pass' | 'fail' | 'missing' | 'unverified';
+export type ThresholdOrigin = 'RULESET' | 'DEMO_ASSUMPTION' | 'BUYER_SPEC' | 'LITERATURE_GUIDANCE';
+
 export interface CriterionResult {
   requirementId: string;
   label: string;
-  status: 'pass' | 'fail' | 'missing';
-  observed?: number | string | boolean;
+  kind: RequirementKind;
+  status: CriterionStatus;
   critical: boolean;
-  pretreatment?: string;
+  property: string;
+  operator: Operator;
+  observed?: number | string | boolean | null;
+  threshold?: number | string | boolean | null;
+  thresholdOrigin?: ThresholdOrigin | null;
+  unit: string;
+  pretreatment?: string | null;
+  /** Human-readable reason for this status (Turkish). */
+  reasoning: string;
+  ruleSource: { sourceId: string | null; locator: string | null; verification: RequirementVerification; standardVersion: string | null };
+}
+
+export interface ResultDependency {
+  kind: 'measurement' | 'requirement';
+  ref: string;
+  category: DataCategory;
+  sourceIds: string[];
 }
 
 export interface CompatibilityResult {
+  materialId: MaterialId;
   routeId: string;
+  routeName: string;
   verdict: Verdict;
+  verdictLabel: string;
+  summary: string;
   criteria: CriterionResult[];
   missingCritical: string[];
+  unverifiedThresholds: string[];
   requiredPretreatment: string[];
+  rulesetId: string;
   provenance: DataProvenance;
+  dependencies: ResultDependency[];
 }
 
 export interface ResourceSupply {
@@ -261,7 +389,9 @@ export interface ResourceMatch {
 
 // ───────────────────────────── Flows & graph ─────────────────────────────
 
-export type NodeEvidence = 'verified' | 'secondary' | 'representative' | 'external-potential';
+export type NodeEvidence = 'verified' | 'representative' | 'external-potential';
+export type SceneZone = 'plant' | 'processing' | 'regional';
+export type RelationEvidence = 'ESTABLISHED' | 'CONDITIONAL' | 'NOT_RECOMMENDED' | 'UNVERIFIED';
 
 export type EdgeKind = 'mainline' | 'byproduct' | 'treatment' | 'supply' | 'return';
 
@@ -271,6 +401,7 @@ export interface NetworkNode {
   short: string;
   kind: ProcessKind;
   evidence: NodeEvidence;
+  zone: SceneZone;
   facilityId?: string;
   /** Scene layout (x, z) in metres of the stylised model. */
   position: [number, number];
@@ -290,6 +421,18 @@ export interface NetworkEdge {
   materials: MaterialId[];
   routeIds: string[];
   provenance: DataProvenance;
+  /** Knowledge-graph relation fields (knowledge/graph.json). */
+  input: string;
+  output: string;
+  process: string;
+  pretreatment: string[];
+  requirementIds: string[];
+  risks: string[];
+  legal: string[];
+  yield: { value: number | null; unit: string; note?: string; context?: string } | null;
+  relationEvidence: RelationEvidence;
+  atFacility: 'VERIFIED_EXISTING' | 'NOT_VERIFIED' | 'PROPOSED';
+  sources: { sourceId: string; locator?: string }[];
 }
 
 export interface ResourceNetwork {

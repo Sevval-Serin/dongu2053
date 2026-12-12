@@ -2,77 +2,112 @@
 
 > Sanayinin atığı, geleceğin ham maddesi.
 
-Demir-çelik yan ürünlerinin (yüksek fırın cürufu, çelikhane cürufu, tufal) başka üretim süreçlerinde ikincil ham madde
-olarak kullanılmasını analiz eden, eşleştiren ve optimize eden karar destek sistemi. **Phase 01 — Industrial Intelligence Foundation.**
+DÖNGÜ2053 bir karar destek sistemidir. Demir-çelik yan ürünlerinin (yüksek fırın cürufu, çelikhane cürufu, tufal) başka üretim süreçlerinde ikincil ham madde olarak kullanılmasını analiz eder, eşleştirir ve optimize eder.
+
+- **Faz 01:** Endüstriyel zekâ temeli.
+- **Faz 02:** Bilimsel veri temeli ve endüstriyel dijital ikiz (bu sürüm).
 
 ## Çalıştırma
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm test           # Vitest — algoritma, veri bütünlüğü, harita geometrisi
+npm run dev        # http://localhost:5173  (/api → 127.0.0.1:8000 vekili)
+npm test           # Vitest: motor, veri bütünlüğü, ortak test vektörleri
 npm run build      # tip kontrolü + production build (dist/)
+
+# Arka uç (isteğe bağlı; çalışmıyorsa arayüz çevrimdışı demo moduna geçer)
+python -m venv .venv
+.venv/Scripts/pip install -r requirements-dev.txt     # Linux/macOS: .venv/bin/pip
+.venv/Scripts/uvicorn dongu_api.app:app --app-dir backend --port 8000
+.venv/Scripts/python -m pytest backend/tests -q
 ```
 
-Vercel: framework “Vite”, build `npm run build`, çıktı `dist`. Ortam değişkeni gerekmez.
-Gizli anahtar frontend'e konmaz; `VITE_INTELLIGENCE_API_URL` yalnızca Faz 2 servisinin herkese açık adresidir (`.env.example`).
+- **API dokümantasyonu:** `http://localhost:8000/api/v1/docs`
+- **Vercel:**
+  - `vercel.json`, Vite çıktısını (`dist`) ve `api/index.py` Python fonksiyonunu birlikte yayınlar.
+  - `/api/v1/*` istekleri bu fonksiyona yönlenir.
+  - Bilgi tabanı salt okunur JSON olarak pakete dahil edilir. SQLite veya kalıcı disk varsayılmaz.
+- **Gizli anahtarlar:** Frontend'e veya depoya hiçbir gizli anahtar konmaz. `VITE_API_BASE` yalnızca herkese açık API adresidir (`.env.example`).
 
 ## Mimari
 
 ```
+knowledge/              TEK DOĞRULUK KAYNAĞI: hem FastAPI hem frontend paketi bu dosyaları okur
+  sources.json          kaynaklar: URL, tarih, erişim durumu, iddia → sayfa/tablo konumu
+  materials.json        3 malzeme profili, alanlar (ıslak/kuru baz, toplam Fe ≠ oksitler), rotalar
+  samples.json          gerçek literatür numuneleri (ölçüm başına değer, birim, yöntem, baz, konum, doğrulama)
+  literature-ranges.json tipik aralıklar (kabul sınırı DEĞİL)
+  requirements.json     kural seti reference-v1 + alıcı spesifikasyonu şablonları
+  processes.json · facilities.json · cities.json
+  graph.json            dönüşüm bilgi grafı (RAG + 3B sahne)
+  demo/demo.json        simülasyon verisi ve demo eşikleri (açıkça ASSUMED/SIMULATED)
+  test-vectors/         Python ve TS motorlarının birlikte geçtiği ortak test vakaları
+backend/dongu_api/      FastAPI: models · kb (yükleme + bütünlük) · engine (kural motoru) · app (uç noktalar)
+api/index.py            Vercel giriş noktası
 src/
-  domain/      models.ts (merkezi veri modelleri) · provenance.ts (veri güvenilirliği)
-  data/        provinces (81 il) · sources · materials (+rotalar) · requirements (demo kural seti)
-               facilities (+il profilleri) · karabuk-network (graf) · demo (simülasyon) · geo/*.topo.json
-  engine/      compatibility · matching · graph · optimization · impact   ← saf fonksiyonlar, UI'dan bağımsız
-  services/    intelligence.ts — Local (kural motoru) / Remote (FastAPI) adaptörü
-  state/       store.ts (Zustand)
-  features/    atlas (harita) · province (keşif modu) · karabuk (3B/2B sahne) · journey (5 aşama)
-  ui/          provenance etiketleri, medya kancaları
-scripts/build-geo.mjs   Natural Earth → TopoJSON (81 il, plaka kodu doğrulaması)
+  knowledge/            knowledge/*.json → tipli dışa aktarımlar (çevrimdışı yedek)
+  engine/               compatibility (Python motorunun ikizi) · matching · graph · optimization · impact
+  services/api.ts       API istemcisi (4 sn zaman aşımı) · intelligence.ts (API varsa sunucu, yoksa tarayıcı motoru)
+  state/data.ts         veri modu: live / offline; sahne grafı API'den ya da paketten
+  features/karabuk/     3B dijital ikiz maketi · 2B hafif şema · malzeme paneli · ilişki ayrıntıları
 ```
 
-- **Harita:** SVG + d3-geo (Mercator) + TopoJSON. Erişilebilir (ok tuşları, Enter, `/` ile arama), WebGL gerektirmez.
-- **Karabük:** React Three Fiber sahnesi yalnızca pilot açıldığında tembel yüklenir. WebGL yoksa, hata olursa veya düşük güçlü dokunmatik cihazda
-  aynı graftan çizilen 2B şemaya düşer. `prefers-reduced-motion` desteklenir.
-- **Derin bağlantı:** `#/il/78`, `#/il/34` …
+## Bilimsel veri ilkeleri
 
-## Veri güvenilirliği
+- **Kaynak kaydı:**
+  - Her ölçüm kendi kaynağına bağlıdır: yayın, tablo/sayfa, yöntem (XRF, ICP vb.) ve baz (kuru/ıslak).
+  - Farklı yayınların ölçümleri tek numunede birleştirilmez.
+  - Literatür ortalaması numune olarak sunulmaz.
+- **KARDEMİR ayrımı:**
+  - Literatür numunelerinin hepsi `isKardemir: false` etiketlidir.
+  - KARDEMİR bilgisi yalnızca kaynakla doğrulanmış süreç ve tesis geneli miktarlardır (2021 Sürdürülebilirlik Raporu, sayfa numaralarıyla).
+  - KARDEMİR için yan ürün bazında miktar verilmez.
+- **Standartlar ve eşikler:**
+  - Standartların tam metnine erişilmedi, bu nedenle standart eşikleri `null` tutulur.
+  - Eşiği olmayan kural karar üretmez; sonucu "doğrulanmadı" olarak döner.
+  - Tufal eşikleri, yapılandırılabilir alıcı spesifikasyonundan gelir.
+- **Kural motoru:**
+  - Sonuçlar: Uygun / Koşullu uygun / Uygun değil / Yetersiz bilgi.
+  - Her kriter için gerekçe ve kural kaynağı verilir.
+  - Teknik sertifikasyon iddiası yoktur.
+- **Veri kategorileri:**
+  - Kategoriler: `VERIFIED_FACILITY`, `LITERATURE_REFERENCE`, `EXPERIMENTAL_SAMPLE`, `USER_PROVIDED`, `AI_EXTRACTED`, `CALCULATED`, `SIMULATED`, `ASSUMED`, `UNKNOWN`.
+  - Bir sonuç, bağımlılıklarından en zayıf olanın kategorisini alır.
 
-Her değer bir `DataProvenance` taşır: doğrulanmış tesis · ikincil kaynak · literatür · numune · kullanıcı · AI çıkarımı · hesaplanan ·
-varsayım · simülasyon · bilinmiyor. Hesaplanan sonuçlar girdilerinin **en zayıf** kategorisini devralır (`deriveProvenance`):
-simüle girdiden doğrulanmış görünen sonuç çıkamaz. Bilinmeyen değerler `null` tutulur ve “Bilinmiyor” gösterilir; asla sıfır değildir.
+## API (`/api/v1`)
 
-| Veri | Durum | Kaynak |
-|---|---|---|
-| 81 il sınırları | Kamu malı veri | Natural Earth 1:10m Admin-1 |
-| KARDEMİR unvan, adres | Doğrulanmış | KAP şirket özeti |
-| KARDEMİR çubuk-kangal haddehanesi | Doğrulanmış | kardemir.com |
-| KARDEMİR yüksek fırın, konverter, sinter | İkincil kaynak | Sektör haberleri |
-| Erdemir (Karadeniz Ereğli) yüksek fırın + çelikhane | Doğrulanmış | erdemir.com.tr |
-| İsdemir (Payas) kok-sinter-YF-çelikhane-sıcak hadde, granüle cüruf | Doğrulanmış | isdemir.com.tr |
-| Teknik kural eşikleri | **Varsayım (demo)** | Standart aileleri referans; sürüm/madde Faz 2 |
-| Demo pasaportlar, alıcılar, ekonomik birim değerler | **Simülasyon** | — |
-| Emisyon katsayıları | **Bilinmiyor** | Doğrulanmış katsayı yok; kullanıcı girebilir |
+| Uç nokta | Açıklama |
+|---|---|
+| `GET /health` | Sürüm, sayımlar, bütünlük hataları |
+| `GET /materials`, `/materials/{id}` | Malzeme profilleri ve rotalar |
+| `GET /samples` (`?material=`, `?format=csv`), `/samples/{id}` | Literatür numuneleri, CSV dışa aktarım |
+| `GET /literature-ranges` | Tipik aralıklar |
+| `GET /facilities`, `/processes`, `/cities/{code}` | Tesis, süreç ve il profilleri |
+| `GET /transformations`, `/requirements` | Dönüşüm ilişkileri, kural seti ve alıcı şablonları |
+| `GET /knowledge-graph` (`?format=triples`) | Dönüşüm bilgi grafı (sahne ve RAG için) |
+| `GET /sources` | Kaynak kaydı |
+| `POST /compatibility/check` | Kural motoru: `{materialId, routeId?, sampleId?, measurements, ruleset, buyerSpec}` |
+| `POST /passports/extract`, `/analysis/rag` | Faz 03 yer tutucuları (501) |
 
-Hiçbir gerçek şirkete yan ürün miktarı, laboratuvar sonucu, kapasite tahmini veya ticari ilişki atanmamıştır.
+## Karabük dijital ikizi
 
-## Algoritmalar
+- **Görsel yöntem:**
+  - Prosedürel, aydınlık maket: primitifler ve örnekleme (instancing). İndirilmiş model yoktur.
+  - Görsel dil: doğrulanmış KARDEMİR süreçleri boyalı ve dolu hacimlerdir. Temsili işleme adımları yarı saydam beyaz "çalışma maketi" olarak çizilir. Bölgesel potansiyel alıcılar ayrı ve kesik çizgili bir alanda yalnızca çizgi olarak görünür.
+  - Yol, ray, stok sahası, konveyör ve boru köprüsü stilize çevredir. Gerçek saha planı değildir.
+- **Veri bağlantısı:**
+  - Düğümler, akışlar ve vurgulamalar `graph.json`'dan gelir. API varsa `/knowledge-graph`, yoksa paketlenmiş kopya kullanılır.
+  - Graf dışı kenarlar (ör. çelik cürufu → beton, "önerilmiyor") sahnede çizilmez.
+- **Akışlar:**
+  - Kapalı döngü yalnızca malzeme kaynak sürece geri döndüğünde gösterilir.
+  - Alıcıda biten yollar açık zincir olarak gösterilir.
+- **Erişilebilirlik:** WebGL yoksa, düşük güçlü cihazda veya hata olursa aynı graftan çizilen 2B şema kullanılır. `prefers-reduced-motion` desteklenir.
 
-- **Uygunluk (`engine/compatibility`)**: kritik kriter ihlali → *Uygun değil*; kritik ölçüm eksik → *Yetersiz bilgi*;
-  kritik olmayan sapma → *Koşullu uygun* (+gereken ön işlem); aksi halde *Uygun*. Türetilmiş büyüklükler (ör. (CaO+MgO)/SiO₂).
-- **Eşleştirme (`engine/matching`)**: yalnızca teknik olarak kabul edilebilir talepler sıralanır; `aiSimilarity` kural ihlalini aşamaz (testli).
-- **Döngü keşfi (`engine/graph`)**: yan ürün kenarından başlayan DFS; malzeme modu → `return` kenarından sonra ana hat modu.
-  Kaynak sürece geri dönüş = *kapalı döngü*; alıcıda biten = *açık zincir* (çimentoya ulaşmak döngü sayılmaz); tek adım = *doğrudan*.
-  Ayrıca elemanter çevrim bulucu.
-- **Optimizasyon (`engine/optimization`)**: tek kaynak, doğrusal değer, kapasite kısıtı → net değere göre açgözlü doldurma (bu yapı için optimal).
-- **Etki (`engine/impact`)**: her ton tek alıcıya → çift sayım yok; yeni katkı = önerilen − mevcut durum; eksik katsayı → bilinmiyor.
+## Faz 03 entegrasyon noktaları
 
-## Faz 2 entegrasyon noktaları
-
-- `services/intelligence.ts → RemoteIntelligenceService`: `POST /v1/passports/extract` (multimodal PDF/fotoğraf çıkarımı),
-  `/v1/compatibility`, `/v1/matches`. Python/FastAPI; anahtarlar sunucuda.
-- `data/requirements.ts`: demo eşikler → standart + sürüm + madde referanslı kurallar (RAG bilgi tabanı: EUROSLAG, JRC BREF, FHWA, TS EN …).
-- `data/facilities.ts`: EAF tesisleri, çimento tesisi il envanteri (TÇMB / resmi kayıtlar), sinter/pelet tesisleri.
-- `engine/optimization.ts`: çok kaynaklı LP/MILP, kütle dengesi, lojistik.
-- `engine/impact.ts`: doğrulanmış emisyon katsayıları (kaynaklı `EmissionFactors`).
+- **`POST /api/v1/passports/extract`:** PDF/OCR/çok kipli çıkarım. Sonuçlar `AI_EXTRACTED` kategorisiyle ve uzman onayı bekleyen durumda döner.
+- **`POST /api/v1/analysis/rag`:** RAG. `GET /knowledge-graph?format=triples` ve `sources.json` içindeki iddia ve konum kayıtları kaynak belge olarak kullanılır.
+- **`requirements.json`:**
+  - Standart tam metinlerine erişilince eşik, sürüm ve madde doldurulur.
+  - `verification` alanı `NOT_ACCESSIBLE` yerine `VERIFIED_FROM_SOURCE` olarak güncellenir.
+- **`facilities.json → regionalCandidates`:** Doğrulanabilir bölgesel alıcılar (çimento, sinter, agrega) eklenir.

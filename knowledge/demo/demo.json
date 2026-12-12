@@ -1,0 +1,87 @@
+{
+  "description": "DEMO VERİ SETİ — buradaki her değer SIMULATED veya ASSUMED kategorisindedir. Hiçbiri KARDEMİR'den veya gerçek bir tesisten alınmış ölçüm değildir. Gerçek numuneler samples.json dosyasındadır; bu dosya ile asla birleştirilmez.",
+  "provenance": { "category": "SIMULATED", "note": "Demo numune — gerçek bir laboratuvar sonucu değildir." },
+  "passports": {
+    "bfs": {
+      "id": "demo-bfs", "label": "DEMO · Granüle yüksek fırın cürufu numunesi", "tonnesPerMonth": 1000,
+      "measurements": [
+        { "key": "CaO", "value": 40.1, "unit": "%", "method": "XRF (demo)" },
+        { "key": "SiO2", "value": 35.6, "unit": "%", "method": "XRF (demo)" },
+        { "key": "Al2O3", "value": 12.2, "unit": "%", "method": "XRF (demo)" },
+        { "key": "MgO", "value": 7.4, "unit": "%", "method": "XRF (demo)" },
+        { "key": "sulfide", "value": 0.9, "unit": "%", "method": "demo" },
+        { "key": "glassContent", "value": 93, "unit": "%", "method": "XRD (demo)" },
+        { "key": "moisture", "value": 9.5, "unit": "%", "method": "Etüv (demo)" },
+        { "key": "coolingMethod", "value": "Su ile granülasyon", "unit": "", "method": "Proses kaydı (demo)" },
+        { "key": "granulated", "value": true, "unit": "", "method": "Proses kaydı (demo)" }
+      ]
+    },
+    "sms": {
+      "id": "demo-sms", "label": "DEMO · Konverter cürufu numunesi", "tonnesPerMonth": 1000,
+      "measurements": [
+        { "key": "productionRoute", "value": "Bazik oksijen konverteri (BOF)", "unit": "", "method": "Proses kaydı (demo)" },
+        { "key": "CaO", "value": 44.0, "unit": "%", "method": "XRF (demo)" },
+        { "key": "SiO2", "value": 13.1, "unit": "%", "method": "XRF (demo)" },
+        { "key": "FeO", "value": 21.5, "unit": "%", "method": "Titrasyon (demo)" },
+        { "key": "freeCaO", "value": 6.2, "unit": "%", "method": "demo" },
+        { "key": "metallicFe", "value": 7.5, "unit": "%", "method": "Manyetik fraksiyon (demo)" },
+        { "key": "particleSize", "value": 120, "unit": "mm", "method": "Elek analizi (demo)" },
+        { "key": "pretreatment", "value": "İşlenmemiş", "unit": "", "method": "demo" }
+      ]
+    },
+    "mill-scale": {
+      "id": "demo-ms", "label": "DEMO · Haddehane tufalı numunesi", "tonnesPerMonth": 1000,
+      "measurements": [
+        { "key": "totalFe", "value": 71.2, "unit": "%", "method": "Titrasyon (demo)" },
+        { "key": "FeO", "value": 58.0, "unit": "%", "method": "demo" },
+        { "key": "Fe3O4", "value": 30.0, "unit": "%", "method": "XRD (demo)" },
+        { "key": "oil", "value": 1.6, "unit": "%", "method": "Çözücü ekstraksiyonu (demo)" },
+        { "key": "moisture", "value": 6.5, "unit": "%", "method": "Etüv (demo)" },
+        { "key": "particleSize", "value": 5, "unit": "mm", "method": "Elek analizi (demo)" },
+        { "key": "contaminantsReport", "value": true, "unit": "", "method": "demo" },
+        { "key": "pretreatment", "value": "İşlenmemiş", "unit": "", "method": "demo" }
+      ]
+    }
+  },
+  "buyerSpecs": {
+    "ms-sinter-buyer": {
+      "label": "DEMO alıcı spesifikasyonu (varsayım)",
+      "category": "ASSUMED",
+      "note": "Motoru göstermek için varsayılmış değerler; gerçek bir sinter tesisinin alım şartı değildir.",
+      "values": { "r-ms-fe": 65, "r-ms-oil": 0.5, "r-ms-moist": 4, "r-ms-size": 10 }
+    },
+    "sms-recovery-operator": {
+      "label": "DEMO işletmeci spesifikasyonu (varsayım)",
+      "category": "ASSUMED",
+      "note": "Motoru göstermek için varsayılmış değerler.",
+      "values": { "r-sms-m-fe": 2, "r-sms-m-size": 50 }
+    }
+  },
+  "demands": [
+    { "id": "d-cem-a", "buyer": "Çimento tesisi A (simüle)", "routeId": "bfs-cement", "location": "Batı Karadeniz (temsili)", "capacityTonnes": 600, "distanceKm": 95, "isExternal": true },
+    { "id": "d-cem-b", "buyer": "Çimento tesisi B (simüle)", "routeId": "bfs-cement", "location": "İç Anadolu (temsili)", "capacityTonnes": 500, "distanceKm": 230, "isExternal": true },
+    { "id": "d-agg-1", "buyer": "Agrega / yol projesi (simüle)", "routeId": "bfs-aggregate", "location": "Karabük çevresi (temsili)", "capacityTonnes": 800, "distanceKm": 35, "isExternal": true },
+    { "id": "d-rec-1", "buyer": "Metal geri kazanım hattı (temsili)", "routeId": "sms-metal-recovery", "location": "Tesis içi (temsili)", "capacityTonnes": 1000, "distanceKm": 2, "isExternal": false },
+    { "id": "d-road-1", "buyer": "Yol altyapı projesi (simüle)", "routeId": "sms-road-aggregate", "location": "Batı Karadeniz (temsili)", "capacityTonnes": 700, "distanceKm": 60, "isExternal": true },
+    { "id": "d-sin-1", "buyer": "Sinter tesisi (iç kullanım, talep simüle)", "routeId": "ms-sinter", "location": "Karabük (tesis içi)", "capacityTonnes": 450, "distanceKm": 1.5, "isExternal": false },
+    { "id": "d-sin-2", "buyer": "Peletleme tesisi (simüle)", "routeId": "ms-sinter", "location": "Akdeniz (temsili)", "capacityTonnes": 800, "distanceKm": 780, "isExternal": true }
+  ],
+  "economics": {
+    "valuePerTonne": { "d-cem-a": 520, "d-cem-b": 520, "d-agg-1": 160, "d-rec-1": 900, "d-road-1": 180, "d-sin-1": 650, "d-sin-2": 650 },
+    "pretreatmentCostPerTonne": { "d-cem-a": 240, "d-cem-b": 240, "d-agg-1": 70, "d-rec-1": 210, "d-road-1": 95, "d-sin-1": 180, "d-sin-2": 180 },
+    "transportCostPerTonneKm": 2.4,
+    "note": "Varsayımsal birim değerler (TL) — piyasa verisi değildir."
+  },
+  "demoRuleset": {
+    "id": "demo-v1",
+    "label": "Demo kural seti (varsayım eşikleri)",
+    "note": "Faz 01 yer tutucu eşikleri. Standart kabul sınırı değildir; yalnızca motorun tüm karar türlerini göstermek için.",
+    "thresholds": {
+      "r-bfs-c-glass": 66.7, "r-bfs-c-basic": 1.0, "r-bfs-c-mgo": 18, "r-bfs-c-sulfide": 2.0, "r-bfs-c-moist": 1.0, "r-bfs-c-fine": 275,
+      "r-bfs-a-s": 2.0,
+      "r-sms-m-fe": 2, "r-sms-m-size": 50,
+      "r-sms-r-fcao": 4,
+      "r-ms-fe": 65, "r-ms-oil": 0.5, "r-ms-moist": 4, "r-ms-size": 10
+    }
+  }
+}

@@ -4,19 +4,23 @@ import { prov } from '../../domain/provenance';
 import { DEMO_PASSPORTS } from '../../data/demo';
 import { MATERIALS, MATERIAL_BY_ID, ROUTE_BY_ID } from '../../data/materials';
 import { evaluatePassport, VERDICT_META } from '../../engine/compatibility';
-import { intelligence } from '../../services/intelligence';
+import { SAMPLES, SOURCE_BY_ID } from '../../knowledge';
+import { sampleToPassport } from '../../knowledge/samples';
+import { extractPassport } from '../../services/intelligence';
 import { useApp } from '../../state/store';
 import { ProvenanceTag, QuantityValue } from '../../ui/Provenance';
 
-type Source = 'demo' | 'file' | 'manual';
+type Source = 'sample' | 'demo' | 'file' | 'manual';
+
+const BASIS_LABEL = { DRY: 'kuru baz', AS_RECEIVED: 'teslim alındığı hâliyle', NOT_STATED: 'baz belirtilmemiş' } as const;
 
 function emptyPassport(materialId: MaterialId, label: string): MaterialPassport {
   const id = `p-${Date.now().toString(36)}`;
   return {
     id,
     isDemo: false,
-    sample: { id: `${id}-s1`, materialId, label, provenance: prov('user-provided') },
-    quantity: { value: null, unit: 't/ay', provenance: prov('unknown') },
+    sample: { id: `${id}-s1`, materialId, label, provenance: prov('USER_PROVIDED') },
+    quantity: { value: null, unit: 't/ay', provenance: prov('UNKNOWN') },
     measurements: [],
     attachments: [],
     createdAt: new Date().toISOString(),
@@ -26,7 +30,7 @@ function emptyPassport(materialId: MaterialId, label: string): MaterialPassport 
 export function PassportStage() {
   const { passport, setPassport } = useApp();
   const [material, setMaterial] = useState<MaterialId>(passport?.sample.materialId ?? 'bfs');
-  const [source, setSource] = useState<Source>('demo');
+  const [source, setSource] = useState<Source>('sample');
 
   return (
     <div>
@@ -57,6 +61,7 @@ export function PassportStage() {
           <div className="tabs" role="tablist">
             {(
               [
+                ['sample', 'Gerçek numune'],
                 ['demo', 'Demo numune'],
                 ['file', 'Rapor / fotoğraf'],
                 ['manual', 'Manuel ölçüm'],
@@ -67,6 +72,7 @@ export function PassportStage() {
               </button>
             ))}
           </div>
+          {source === 'sample' && <SampleSource material={material} />}
           {source === 'demo' && <DemoSource material={material} />}
           {source === 'file' && <FileSource material={material} />}
           {source === 'manual' && <ManualSource material={material} />}
@@ -74,6 +80,39 @@ export function PassportStage() {
       )}
 
       {passport && <PassportCard passport={passport} />}
+    </div>
+  );
+}
+
+function SampleSource({ material }: { material: MaterialId }) {
+  const setPassport = useApp((s) => s.setPassport);
+  const list = SAMPLES.filter((s) => s.materialId === material);
+  return (
+    <div className="source">
+      <p>
+        Hakemli yayınlarda raporlanmış <strong>gerçek deneysel numuneler</strong>. Her değer kaynağındaki tablo ve sayfa ile kayıtlıdır. Bu numuneler{' '}
+        <strong>KARDEMİR numunesi değildir</strong>; farklı yayınların ölçümleri birleştirilmemiştir.
+      </p>
+      <ul className="samples">
+        {list.map((s) => {
+          const src = SOURCE_BY_ID.get(s.sourceId);
+          return (
+            <li key={s.id}>
+              <button className="samples__item" onClick={() => setPassport(sampleToPassport(s))}>
+                <span className="samples__label">{s.label}</span>
+                <span className="samples__meta mono">
+                  {s.measurements.length} ölçüm · {src?.year ?? ''} · {s.verification === 'CHECKED_AGAINST_SOURCE_TEXT' ? 'kaynak metniyle karşılaştırıldı' : 'otomatik aktarıldı'}
+                  {s.derivedFromSampleId ? ' · işlenmiş türev' : ''}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="journey__hint">
+        {list.filter((s) => !s.derivedFromSampleId).length} bağımsız numune. Hedef malzeme başına 10'dur; güvenilir açık veri bulunamadığı için daha az numune
+        kaydedildi.
+      </p>
     </div>
   );
 }
@@ -94,6 +133,7 @@ function DemoSource({ material }: { material: MaterialId }) {
 }
 
 function FileSource({ material }: { material: MaterialId }) {
+  // `material` is the hint passed to the Phase 03 extraction service.
   const setPassport = useApp((s) => s.setPassport);
   const [file, setFile] = useState<File | null>(null);
   const [url, setUrl] = useState<string | null>(null);
@@ -108,7 +148,7 @@ function FileSource({ material }: { material: MaterialId }) {
     if (url) URL.revokeObjectURL(url);
     setFile(f);
     setUrl(URL.createObjectURL(f));
-    const r = await intelligence.extractPassport(f, material);
+    const r = await extractPassport();
     setMessage(r.status === 'unavailable' ? r.reason : null);
   };
 
@@ -167,7 +207,7 @@ function ManualSource({ material, existing }: { material: MaterialId; existing?:
     if (existing) p.attachments = existing.attachments;
     p.sample.label = label || p.sample.label;
     const q = Number(qty.replace(',', '.'));
-    if (qty.trim() && Number.isFinite(q)) p.quantity = { value: q, unit: 't/ay', provenance: prov('user-provided') };
+    if (qty.trim() && Number.isFinite(q)) p.quantity = { value: q, unit: 't/ay', provenance: prov('USER_PROVIDED') };
     const ms: MaterialMeasurement[] = [];
     for (const f of def.fields) {
       const raw = vals[f.key];
@@ -181,7 +221,7 @@ function ManualSource({ material, existing }: { material: MaterialId; existing?:
       } else if (f.kind === 'boolean') value = raw === 'true';
       else value = raw;
       const unchanged = prior && String(prior.value) === raw;
-      ms.push(unchanged ? prior : { key: f.key, value, unit: f.unit, sampleId: p.sample.id, method: 'Manuel giriş', provenance: prov('user-provided') });
+      ms.push(unchanged ? prior : { key: f.key, value, unit: f.unit, sampleId: p.sample.id, method: 'Manuel giriş', provenance: prov('USER_PROVIDED') });
     }
     p.measurements = ms;
     setPassport(p);
@@ -236,10 +276,13 @@ function ManualSource({ material, existing }: { material: MaterialId; existing?:
 }
 
 function PassportCard({ passport }: { passport: MaterialPassport }) {
-  const { setPassport, setStage } = useApp();
+  const { setPassport, setStage, ruleset, buyerSpec } = useApp();
   const [editing, setEditing] = useState(false);
   const def = MATERIAL_BY_ID[passport.sample.materialId];
-  const results = evaluatePassport(passport, def.routeIds);
+  const results = evaluatePassport(passport, def.routeIds, { ruleset, buyerSpec });
+  const literature = SAMPLES.find((s) => s.id === passport.sample.id);
+  const litSource = literature ? SOURCE_BY_ID.get(literature.sourceId) : undefined;
+  const extras = passport.measurements.filter((m) => !def.fields.some((f) => f.key === m.key));
   const missing = [...new Set(results.flatMap((r) => r.missingCritical))];
   const measured = passport.measurements.length;
   const tally = results.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.verdict]: (acc[r.verdict] ?? 0) + 1 }), {});
@@ -261,9 +304,20 @@ function PassportCard({ passport }: { passport: MaterialPassport }) {
       <header className="passport__head">
         <span className="mono passport__kicker">Dijital Malzeme Pasaportu</span>
         {passport.isDemo && <span className="passport__demo mono">Demo · simülasyon</span>}
+        {literature && <span className="passport__demo passport__demo--lit mono">Literatür numunesi · KARDEMİR değil</span>}
       </header>
       <h3 className="passport__name">{def.name}</h3>
       <p className="passport__sample">{passport.sample.label}</p>
+      {literature && litSource && (
+        <p className="passport__fine">
+          Kaynak:{' '}
+          <a href={litSource.url} target="_blank" rel="noreferrer">
+            {litSource.authors[0] ? `${litSource.authors[0].split(' ').slice(-1)[0]} ve ark.` : litSource.publisher} ({litSource.year})
+          </a>
+          {litSource.doi ? ` · DOI ${litSource.doi}` : ''} · {litSource.license}
+          {literature.notes ? ` · ${literature.notes}` : ''}
+        </p>
+      )}
 
       <dl className="passport__key">
         <div>
@@ -328,7 +382,7 @@ function PassportCard({ passport }: { passport: MaterialPassport }) {
             <tr>
               <th>Parametre</th>
               <th>Değer</th>
-              <th>Yöntem</th>
+              <th>Yöntem · baz · konum</th>
               <th>Veri</th>
             </tr>
           </thead>
@@ -338,17 +392,25 @@ function PassportCard({ passport }: { passport: MaterialPassport }) {
               return (
                 <tr key={f.key}>
                   <td>{f.label}</td>
-                  <td className="num">{m ? `${typeof m.value === 'boolean' ? (m.value ? 'Evet' : 'Hayır') : String(m.value).replace('.', ',')} ${m.unit}` : '—'}</td>
-                  <td>{m?.method ?? ''}</td>
-                  <td>{m ? <ProvenanceTag p={m.provenance} /> : <ProvenanceTag p={{ category: 'unknown', sourceIds: [] }} />}</td>
+                  <td className="num">{m ? fmtValue(m) : '—'}</td>
+                  <td>{m ? methodLine(m) : ''}</td>
+                  <td>{m ? <ProvenanceTag p={m.provenance} /> : <ProvenanceTag p={{ category: 'UNKNOWN', sourceIds: [] }} />}</td>
                 </tr>
               );
             })}
+            {extras.map((m) => (
+              <tr key={m.key}>
+                <td>{m.key} <span className="muted">(ek ölçüm)</span></td>
+                <td className="num">{fmtValue(m)}</td>
+                <td>{methodLine(m)}</td>
+                <td><ProvenanceTag p={m.provenance} /></td>
+              </tr>
+            ))}
           </tbody>
         </table>
         {passport.attachments.map((a) => (
           <p key={a.name} className="passport__fine">
-            Ek: {a.name} — çıkarım yapılmadı (Faz 2).
+            Ek: {a.name} — çıkarım yapılmadı (Faz 03).
           </p>
         ))}
       </details>
@@ -366,4 +428,13 @@ function PassportCard({ passport }: { passport: MaterialPassport }) {
       </div>
     </article>
   );
+}
+
+function fmtValue(m: MaterialMeasurement) {
+  const v = typeof m.value === 'boolean' ? (m.value ? 'Evet' : 'Hayır') : String(m.value).replace('.', ',');
+  return `${m.qualifier ?? ''}${v} ${m.unit}`.trim();
+}
+
+function methodLine(m: MaterialMeasurement) {
+  return [m.method, m.basis ? BASIS_LABEL[m.basis] : null, m.locator].filter(Boolean).join(' · ');
 }

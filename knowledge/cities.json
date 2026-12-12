@@ -1,0 +1,54 @@
+{
+  "description": "Şehir endüstriyel profilleri. Yalnızca kaynakla söylenebilecek bilgi olan iller için profil vardır; diğer 78 il keşif modunda dürüst boş durumla gösterilir.",
+  "pilotProvinceCode": 78,
+  "profiles": [
+    {
+      "provinceCode": 78,
+      "mode": "pilot",
+      "identity": "Entegre demir-çelik şehri: kok fırınından haddehaneye aynı sahada üretim.",
+      "sectors": ["demir-celik", "geri-kazanim"],
+      "facilityIds": ["kardemir"],
+      "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kap-kardemir", "kardemir-sr-2021"] },
+      "materialRoles": {
+        "bfs": { "role": "producer", "basis": "Yüksek fırınlar (KARDEMİR 2021 Sürdürülebilirlik Raporu)", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"] } },
+        "sms": { "role": "producer", "basis": "Konverterli çelikhane (KARDEMİR 2021 Sürdürülebilirlik Raporu)", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"] } },
+        "mill-scale": { "role": "producer-and-user", "basis": "Haddehaneler → tufal (sıcak haddelemenin bilinen yan ürünü); sinter tesisleri potansiyel kullanıcı", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"], "note": "Süreçler doğrulandı; tufal miktarı ve mevcut kullanım bilinmiyor." } }
+      },
+      "scenes": {
+        "production": { "label": "Karabük üretim ekosistemi", "note": "KARDEMİR'in doğrulanmış ana süreçleri stilize maket olarak; yerleşim gerçek saha planı değildir." },
+        "regional": { "label": "Bölgesel potansiyel değerlendirme ağı", "note": "Temsili işleme ve alıcı profilleri; gerçek şirket veya ticari ilişki değildir." }
+      }
+    },
+    {
+      "provinceCode": 67,
+      "mode": "discovery",
+      "identity": "Karadeniz Ereğli'de entegre yassı çelik üretimi.",
+      "sectors": ["demir-celik"],
+      "facilityIds": ["erdemir"],
+      "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"] },
+      "materialRoles": {
+        "bfs": { "role": "producer", "basis": "Yüksek fırın işletmesi", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"] } },
+        "sms": { "role": "producer", "basis": "Çelikhane işletmesi", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"] } },
+        "mill-scale": { "role": "producer", "basis": "Nihai ürün üretimi beyan ediliyor; sıcak haddeleme birimi doğrulanmadı", "provenance": { "category": "ASSUMED", "sourceIds": ["erdemir-web"] } }
+      }
+    },
+    {
+      "provinceCode": 31,
+      "mode": "discovery",
+      "identity": "İskenderun Körfezi'nde entegre demir-çelik üretimi.",
+      "sectors": ["demir-celik"],
+      "facilityIds": ["isdemir"],
+      "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] },
+      "materialRoles": {
+        "bfs": { "role": "producer", "basis": "Yüksek fırın; granüle cüruf beyan edilen yan ürün", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } },
+        "sms": { "role": "producer", "basis": "Çelikhane işletmesi", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } },
+        "mill-scale": { "role": "producer-and-user", "basis": "Sıcak haddeleme → tufal (literatür); sinter tesisi potansiyel kullanıcı", "provenance": { "category": "LITERATURE_REFERENCE", "sourceIds": ["isdemir-web"], "note": "Tufal oluşumu sıcak haddelemenin bilinen yan ürünüdür; tesise özgü miktar bilinmiyor." } }
+      }
+    }
+  ],
+  "pendingUserSectors": {
+    "bfs": "Çimento ve beton sektörü — il bazında tesis envanteri kaynakla doğrulanmadı.",
+    "sms": "Yol ve asfalt altyapısı — il bazında kullanıcı envanteri doğrulanmadı. Elektrik ark ocaklı (EAF) çelik tesisleri henüz envantere eklenmedi.",
+    "mill-scale": "Sinter ve peletleme tesisleri — yalnızca doğrulanan sinter tesisleri gösteriliyor."
+  }
+}

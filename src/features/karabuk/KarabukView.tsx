@@ -1,9 +1,10 @@
 import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
 import { useApp } from '../../state/store';
+import { useData } from '../../state/data';
 import { hasWebGL, prefersLightMode } from '../../ui/useMedia';
 import Scheme2D from './Scheme2D';
 import { NodeDrawer } from './NodeDrawer';
-import { NetworkPanel } from './NetworkPanel';
+import { MaterialDock } from './NetworkPanel';
 import { Journey } from '../journey/Journey';
 import { EVIDENCE_LABEL } from './flowPlan';
 import './karabuk.css';
@@ -21,12 +22,24 @@ class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode
   }
 }
 
+function DataBadge() {
+  const { mode, apiVersion } = useData();
+  const text = mode === 'live' ? `Canlı API · v${apiVersion}` : mode === 'offline' ? 'Çevrimdışı demo · paketli bilgi tabanı' : 'Veri katmanı kontrol ediliyor…';
+  return (
+    <span className={`databadge databadge--${mode} mono`} title="Sahne ve kurallar, erişilebilirse FastAPI arka ucundan; değilse aynı bilgi tabanının pakete gömülü kopyasından beslenir.">
+      <span className="databadge__dot" aria-hidden />
+      {text}
+    </span>
+  );
+}
+
 export default function KarabukView({ onExit }: { onExit(): void }) {
   const { render, setRender, panel, setPanel, selectedNode, selectNode, stage } = useApp();
   const [webgl] = useState(hasWebGL);
 
   useEffect(() => {
     setRender(prefersLightMode() ? '2d' : '3d');
+    void useData.getState().init();
   }, [setRender]);
 
   useEffect(() => {
@@ -40,6 +53,7 @@ export default function KarabukView({ onExit }: { onExit(): void }) {
   }, [selectedNode, panel, selectNode, setPanel]);
 
   const use3d = render === '3d' && webgl;
+  const journeyOpen = panel === 'journey';
 
   return (
     <section className={`karabuk karabuk--panel-${panel}`} aria-label="Karabük pilot sanayi ekosistemi">
@@ -56,18 +70,20 @@ export default function KarabukView({ onExit }: { onExit(): void }) {
       </div>
 
       <header className="karabuk__head">
-        <button className="btn btn--ghost btn--small" onClick={onExit}>
+        <button className="btn btn--small karabuk__back" onClick={onExit}>
           ← Türkiye
         </button>
         <div className="karabuk__title">
-          <span className="mono karabuk__code">78 · Pilot</span>
-          <h2>Karabük</h2>
-          <p>Endüstriyel kaynak ekosistemi — stilize model</p>
+          <h2>
+            Karabük <span className="mono karabuk__code">78 · pilot</span>
+          </h2>
+          <p>Endüstriyel dijital ikiz deneyimi · stilize maket — KARDEMİR’in birebir dijital ikizi değildir</p>
         </div>
       </header>
 
       <div className="karabuk__tools">
-        <div className="seg" role="radiogroup" aria-label="Görünüm">
+        <DataBadge />
+        <div className="seg seg--light" role="radiogroup" aria-label="Görünüm">
           <button role="radio" aria-checked={use3d} disabled={!webgl} onClick={() => setRender('3d')} title={webgl ? '' : 'WebGL desteklenmiyor'}>
             3B
           </button>
@@ -86,22 +102,17 @@ export default function KarabukView({ onExit }: { onExit(): void }) {
         ))}
         <div className="evidence__row evidence__row--line">
           <span className="evidence__mark" aria-hidden />
-          Ana üretim hattı
+          Ana üretim hattı (doğrulanmış)
+        </div>
+        <div className="evidence__row evidence__row--context">
+          <span className="evidence__mark" aria-hidden />
+          Yol, ray, stok sahası: stilize çevre
         </div>
       </aside>
 
-      {panel === 'none' && (
-        <div className="karabuk__actions">
-          <button className="btn btn--primary" onClick={() => setPanel('journey')}>
-            Malzeme Analiz Et <span aria-hidden>→</span>
-          </button>
-          <button className="btn" onClick={() => setPanel('network')}>
-            Kaynak Ağını Keşfet
-          </button>
-        </div>
+      {!journeyOpen && panel !== 'journey-min' && (
+        <MaterialDock expanded={panel === 'network'} onAnalyse={() => setPanel('journey')} onExplore={() => setPanel('network')} onCollapse={() => setPanel('none')} />
       )}
-
-      {panel === 'network' && <NetworkPanel onClose={() => setPanel('none')} />}
 
       {panel === 'journey-min' && (
         <button className="journey-pill btn" onClick={() => setPanel('journey')}>
@@ -109,7 +120,7 @@ export default function KarabukView({ onExit }: { onExit(): void }) {
         </button>
       )}
 
-      {panel === 'journey' && <Journey onClose={() => setPanel('none')} />}
+      {journeyOpen && <Journey onClose={() => setPanel('none')} />}
 
       {selectedNode && <NodeDrawer id={selectedNode} onClose={() => selectNode(null)} />}
     </section>

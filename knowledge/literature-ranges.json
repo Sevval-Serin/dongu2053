@@ -1,0 +1,23 @@
+{
+  "description": "Tipik bileşim aralıkları (LITERATURE_REFERENCE). Bunlar numune değildir ve kabul sınırı değildir; yalnızca bir ölçümün literatürdeki tipik aralığın içinde olup olmadığını bağlam olarak göstermek için kullanılır.",
+  "ranges": [
+    { "id": "fhwa-bfs-1985-CaO", "materialId": "bfs", "key": "CaO", "min": 34, "max": 43, "mean": 39, "unit": "%", "context": "ABD, NSA anketi 1985", "sourceId": "fhwa-rd-97-148-bfs", "locator": "Table 3-2" },
+    { "id": "fhwa-bfs-1985-SiO2", "materialId": "bfs", "key": "SiO2", "min": 27, "max": 38, "mean": 36, "unit": "%", "context": "ABD, NSA anketi 1985", "sourceId": "fhwa-rd-97-148-bfs", "locator": "Table 3-2" },
+    { "id": "fhwa-bfs-1985-Al2O3", "materialId": "bfs", "key": "Al2O3", "min": 7, "max": 12, "mean": 10, "unit": "%", "context": "ABD, NSA anketi 1985", "sourceId": "fhwa-rd-97-148-bfs", "locator": "Table 3-2" },
+    { "id": "fhwa-bfs-1985-MgO", "materialId": "bfs", "key": "MgO", "min": 7, "max": 15, "mean": 12, "unit": "%", "context": "ABD, NSA anketi 1985", "sourceId": "fhwa-rd-97-148-bfs", "locator": "Table 3-2" },
+    { "id": "fhwa-bfs-1985-MnO", "materialId": "bfs", "key": "MnO", "min": 0.15, "max": 0.76, "mean": 0.44, "unit": "%", "context": "ABD, NSA anketi 1985", "sourceId": "fhwa-rd-97-148-bfs", "locator": "Table 3-2" },
+    { "id": "fhwa-bfs-1985-S", "materialId": "bfs", "key": "S", "min": 1.0, "max": 1.9, "mean": 1.4, "unit": "%", "context": "ABD, NSA anketi 1985 (toplam kükürt S olarak)", "sourceId": "fhwa-rd-97-148-bfs", "locator": "Table 3-2" },
+    { "id": "fhwa-bfs-1985-Fe", "materialId": "bfs", "key": "Fe", "min": 0.2, "max": 1.6, "mean": 0.5, "unit": "%", "context": "ABD, NSA anketi 1985", "sourceId": "fhwa-rd-97-148-bfs", "locator": "Table 3-2" },
+
+    { "id": "fhwa-bof-CaO", "materialId": "sms", "key": "CaO", "min": 40, "max": 52, "mean": null, "unit": "%", "context": "Tipik BOF cürufu", "sourceId": "fhwa-rd-97-148-ss", "locator": "ssa1.cfm, Table 18-2" },
+    { "id": "fhwa-bof-SiO2", "materialId": "sms", "key": "SiO2", "min": 10, "max": 19, "mean": null, "unit": "%", "context": "Tipik BOF cürufu", "sourceId": "fhwa-rd-97-148-ss", "locator": "ssa1.cfm, Table 18-2" },
+    { "id": "fhwa-bof-FeO", "materialId": "sms", "key": "FeO", "min": 10, "max": 40, "mean": null, "unit": "%", "context": "Tipik BOF cürufu; demir oksitlerin %70–80'i FeO, %20–30'u Fe₂O₃", "sourceId": "fhwa-rd-97-148-ss", "locator": "ssa1.cfm, Table 18-2" },
+    { "id": "fhwa-bof-MnO", "materialId": "sms", "key": "MnO", "min": 5, "max": 8, "mean": null, "unit": "%", "context": "Tipik BOF cürufu", "sourceId": "fhwa-rd-97-148-ss", "locator": "ssa1.cfm, Table 18-2" },
+    { "id": "fhwa-bof-MgO", "materialId": "sms", "key": "MgO", "min": 5, "max": 10, "mean": null, "unit": "%", "context": "Tipik BOF cürufu", "sourceId": "fhwa-rd-97-148-ss", "locator": "ssa1.cfm, Table 18-2" },
+    { "id": "fhwa-bof-Al2O3", "materialId": "sms", "key": "Al2O3", "min": 1, "max": 3, "mean": null, "unit": "%", "context": "Tipik BOF cürufu", "sourceId": "fhwa-rd-97-148-ss", "locator": "ssa1.cfm, Table 18-2" },
+    { "id": "fhwa-bof-P2O5", "materialId": "sms", "key": "P2O5", "min": 0.5, "max": 1, "mean": null, "unit": "%", "context": "Tipik BOF cürufu", "sourceId": "fhwa-rd-97-148-ss", "locator": "ssa1.cfm, Table 18-2" },
+    { "id": "fhwa-bof-metallicFe", "materialId": "sms", "key": "metallicFe", "min": 0.5, "max": 10, "mean": null, "unit": "%", "context": "Tipik BOF cürufu", "sourceId": "fhwa-rd-97-148-ss", "locator": "ssa1.cfm, Table 18-2" },
+    { "id": "bf-bof-freeCaO", "materialId": "sms", "key": "freeCaO", "min": 1, "max": 10, "mean": null, "unit": "%", "context": "BOF cürufu (derleme)", "sourceId": "brand-fanijo-2020", "locator": "Derleme metni" },
+    { "id": "bf-eaf-freeCaO", "materialId": "sms", "key": "freeCaO", "min": 0, "max": 4, "mean": null, "unit": "%", "context": "EAF cürufu (derleme)", "routeFilter": "Elektrik ark ocağı (EAF)", "sourceId": "brand-fanijo-2020", "locator": "Derleme metni" }
+  ]
+}

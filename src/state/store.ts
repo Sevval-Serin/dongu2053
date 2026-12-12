@@ -21,6 +21,10 @@ interface AppState {
   activeFlowId: string | null;
   selectedNode: string | null;
   render: '3d' | '2d';
+  /** Rule set for the compatibility stage: verified reference rules, or demo (assumed) thresholds. */
+  ruleset: 'reference' | 'demo';
+  /** Buyer specification entered by the user for configurable rules (requirementId → threshold). */
+  buyerSpec: Record<string, number>;
 
   openProvince(code: number): void;
   backToAtlas(): void;
@@ -34,6 +38,8 @@ interface AppState {
   setActiveFlow(id: string | null): void;
   selectNode(id: string | null): void;
   setRender(r: '3d' | '2d'): void;
+  setRuleset(r: 'reference' | 'demo'): void;
+  setBuyerSpec(spec: Record<string, number>): void;
 }
 
 export const useApp = create<AppState>((set) => ({
@@ -48,6 +54,8 @@ export const useApp = create<AppState>((set) => ({
   activeFlowId: null,
   selectedNode: null,
   render: '3d',
+  ruleset: 'reference',
+  buyerSpec: {},
 
   openProvince: (code) => set({ view: { name: 'province', code }, transitioning: null, selectedNode: null }),
   backToAtlas: () => set({ view: { name: 'atlas' }, panel: 'none', selectedNode: null, flowMaterial: null, activeFlowId: null }),
@@ -61,4 +69,6 @@ export const useApp = create<AppState>((set) => ({
   setActiveFlow: (activeFlowId) => set({ activeFlowId }),
   selectNode: (selectedNode) => set({ selectedNode }),
   setRender: (render) => set({ render }),
+  setRuleset: (ruleset) => set({ ruleset }),
+  setBuyerSpec: (buyerSpec) => set({ buyerSpec }),
 }));

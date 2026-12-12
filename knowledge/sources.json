@@ -1,0 +1,469 @@
+{
+  "$schema": "./schema/sources.schema.json",
+  "description": "Bilgi tabanının kaynak kaydı. accessStatus: READ = belge metni okundu; PARTIAL = yalnızca belirtilen bölümler okundu; IDENTIFIED = kaynak tespit edildi ancak içeriği okunmadı/çıkarılmadı; NOT_ACCESSIBLE = otomatik erişim başarısız (nedeni not alanında). Her claim, sayfa/tablo konumu ile birlikte kaynağın desteklediği iddiayı kaydeder.",
+  "accessedOn": "2026-12-12",
+  "sources": [
+    {
+      "id": "kardemir-sr-2021",
+      "title": "Kardemir Sürdürülebilirlik Raporu 2021",
+      "authors": [],
+      "publisher": "Kardemir Karabük Demir Çelik San. ve Tic. A.Ş.",
+      "published": "2022-06-29",
+      "year": 2021,
+      "kind": "company-report",
+      "url": "https://www.kardemir.com/dosyalar/sayfalar/1338/29062022/2022062916412466_sayfalar_1338_29062022.pdf",
+      "license": "Şirket yayını (lisans belirtilmedi)",
+      "accessStatus": "READ",
+      "note": "PDF metni bu oturumda çıkarıldı (36 PDF sayfası; her PDF sayfası iki basılı sayfa içerir). Yayın tarihi dosya yolundaki 29.06.2022 tarihinden çıkarıldı. Raporda cüruf veya tufal miktarı ayrı olarak verilmiyor.",
+      "claims": [
+        { "id": "kd21-first-bf", "claim": "İlk yüksek fırın 9 Eylül 1939'da ateşlendi.", "locator": "PDF s. 6 (rapor s. 8–9), 'Kardemir Hakkında'" },
+        { "id": "kd21-products", "claim": "Ürün grupları: profil, inşaat çeliği, kangal, SBQ, demiryolu rayı, demiryolu tekerleği, platina, pik demir, maden direği, köşebent; kok yan ürünleri.", "locator": "PDF s. 6 (rapor s. 8–9), 'Temel Ürün Grupları'" },
+        { "id": "kd21-process-gases", "claim": "Proseslerde açığa çıkan kok gazı, yüksek fırın gazı ve konverter gazı yakıt olarak değerlendiriliyor (kok fırını, yüksek fırın ve konverterin varlığını doğrular).", "locator": "PDF s. 20 (rapor s. 38–39), '30 MW Turbo Jeneratör Yatırımı'" },
+        { "id": "kd21-rolling-mills", "claim": "Kontinü ve Ray Profil haddehaneleri (KHH, RPH) mevcuttur.", "locator": "PDF s. 20 (rapor s. 38–39)" },
+        { "id": "kd21-wire-rod", "claim": "Çubuk Kangal Haddehanesi mevcuttur.", "locator": "PDF s. 15 (rapor s. 28–29), Ar-Ge proje listesi" },
+        { "id": "kd21-steelshop", "claim": "Çelikhane ve Sürekli Döküm operasyonları çevrim içi üretim takip ekranlarıyla izleniyor.", "locator": "PDF s. 18 (rapor s. 34–35)" },
+        { "id": "kd21-coke", "claim": "Kok bataryaları 1/2, 3/4 ve 5/6 olmak üzere üç monoblok bataryadan oluşur (1968, 1986, 2013).", "locator": "PDF s. 20 (rapor s. 38–39)" },
+        { "id": "kd21-sinter", "claim": "Sinter tesislerinde yaklaşık %80 oranında yüksek kükürtlü yerli cevher kullanılıyor; SO2 için 2019'da MEROS sistemi devreye alındı.", "locator": "PDF s. 24 (rapor s. 44–45)" },
+        { "id": "kd21-raw-materials", "claim": "2021 hammadde kullanımı: cevher 4.030.786 t, kömür 2.010.623 t, geri dönüştürülmüş hammadde 318.823 t.", "locator": "PDF s. 23 (rapor s. 42–43), tablo 'Hammadde Kullanımı (Ton)'" },
+        { "id": "kd21-solid-waste", "claim": "2021 toplam katı atık 1.372.388 t; yeniden kullanım 1.366.202 t; geri dönüşüm 4.821 t; bertaraf 1.365 t; geri kazanılan tehlikesiz 1.247.542 t, tehlikeli 124.846 t.", "locator": "PDF s. 23 (rapor s. 42–43), tablo 'Katı Atık Yönetimi'" },
+        { "id": "kd21-waste-share", "claim": "2021'de oluşan katı atığın %99,9'u geri dönüşüm veya yeniden kullanımla üretim süreçlerine döndürüldü.", "locator": "PDF s. 24 (rapor s. 44–45), 'Katı Atıklar ve Döngüsel Ekonomi Uygulamaları'" }
+      ]
+    },
+    {
+      "id": "celik-kardemir-sr-2024",
+      "title": "Kardemir's 2024 Sustainability Report Published (haber özeti)",
+      "authors": [],
+      "publisher": "Türkiye Çelik Üreticileri Derneği (celik.org.tr)",
+      "published": null,
+      "year": 2024,
+      "kind": "industry-association",
+      "url": "https://celik.org.tr/en/members/news/kardemir-s-2024-sustainability-report-published",
+      "license": "Belirtilmedi",
+      "accessStatus": "READ",
+      "note": "İkincil özet. Raporun kendisi okunmadı. Atık tanımları 2021 raporundaki 'katı atık' tablosuyla aynı olmayabilir; iki yıl doğrudan karşılaştırılmamalıdır.",
+      "claims": [
+        { "id": "cel24-waste", "claim": "2024 döneminde 137.645 t tehlikeli ve 7.478 t tehlikesiz atık yönetildi; tehlikesiz atığın tamamı geri kazanıma gönderildi; tehlikeli atığın 7.216 t'u geri kazanıldı, 130.429 t'u düzenli depolamaya gönderildi.", "locator": "Haber metni" },
+        { "id": "cel24-route", "claim": "Kardemir yüksek fırın ve bazik oksijen fırını altyapısına sahip entegre bir tesistir.", "locator": "Haber metni" }
+      ]
+    },
+    {
+      "id": "kap-kardemir",
+      "title": "KAP — Kardemir Karabük Demir Çelik San. ve Tic. A.Ş. şirket özeti",
+      "authors": [],
+      "publisher": "Kamuyu Aydınlatma Platformu",
+      "published": null,
+      "year": null,
+      "kind": "registry",
+      "url": "https://www.kap.org.tr/en/sirket-bilgileri/ozet/4028e4a140f2ed7201412ace3ada0707",
+      "license": "Kamuya açık kayıt",
+      "accessStatus": "READ",
+      "note": "Faz 01'de okundu.",
+      "claims": [
+        { "id": "kap-name", "claim": "Ticari unvan: Kardemir Karabük Demir Çelik San. ve Tic. A.Ş.; adres: Fabrika Sahası 78170 Karabük; sektör: Ana Metal.", "locator": "Şirket özeti sayfası" }
+      ]
+    },
+    {
+      "id": "kardemir-web",
+      "title": "KARDEMİR kurumsal web sitesi",
+      "authors": [],
+      "publisher": "KARDEMİR",
+      "published": null,
+      "year": null,
+      "kind": "company",
+      "url": "https://www.kardemir.com/",
+      "license": "Belirtilmedi",
+      "accessStatus": "PARTIAL",
+      "note": "Faz 01'de yalnızca ana sayfa okundu.",
+      "claims": [
+        { "id": "kdweb-wire-rod", "claim": "'Çubuk ve Kangal Haddehanesi' ifadesi ana sayfada yer alıyor.", "locator": "Ana sayfa" }
+      ]
+    },
+    {
+      "id": "erdemir-web",
+      "title": "Erdemir — Kurumsal ve Tarihçe sayfaları",
+      "authors": [],
+      "publisher": "Ereğli Demir ve Çelik Fabrikaları T.A.Ş.",
+      "published": null,
+      "year": null,
+      "kind": "company",
+      "url": "https://www.erdemir.com.tr/kurumsal/tarihce",
+      "license": "Belirtilmedi",
+      "accessStatus": "READ",
+      "note": "Faz 01'de okundu.",
+      "claims": [
+        { "id": "erd-processes", "claim": "Karadeniz Ereğli tesislerinde yüksek fırınlar, çelikhane ve kok tesisleri anılıyor; yaklaşık 4 milyon ton ham çelik kapasitesi beyan ediliyor.", "locator": "Tarihçe ve kurumsal sayfalar" }
+      ]
+    },
+    {
+      "id": "isdemir-web",
+      "title": "İsdemir — Kurumsal sayfa",
+      "authors": [],
+      "publisher": "İskenderun Demir ve Çelik A.Ş.",
+      "published": null,
+      "year": null,
+      "kind": "company",
+      "url": "https://www.isdemir.com.tr/kurumsal/kurumsal-alt-sayfa",
+      "license": "Belirtilmedi",
+      "accessStatus": "READ",
+      "note": "Faz 01'de okundu.",
+      "claims": [
+        { "id": "isd-chain", "claim": "Payas (Yakacık) tesislerinde kok – sinter – yüksek fırın – çelikhane – sürekli döküm – sıcak haddeleme zinciri; beyan edilen yan ürünler arasında granüle cüruf; 5,8 milyon t/yıl sıvı çelik kapasitesi.", "locator": "Kurumsal alt sayfa" }
+      ]
+    },
+    {
+      "id": "natural-earth",
+      "title": "Natural Earth 1:10m Admin-1 States & Provinces",
+      "authors": [],
+      "publisher": "Natural Earth (kamu malı)",
+      "published": null,
+      "year": null,
+      "kind": "dataset",
+      "url": "https://www.naturalearthdata.com/",
+      "license": "Public domain",
+      "accessStatus": "READ",
+      "note": "Harita geometrisi.",
+      "claims": []
+    },
+    {
+      "id": "fhwa-rd-97-148-bfs",
+      "title": "User Guidelines for Waste and Byproduct Materials in Pavement Construction (FHWA-RD-97-148) — Blast Furnace Slag, Material Description",
+      "authors": [],
+      "publisher": "U.S. Federal Highway Administration",
+      "published": "1997",
+      "year": 1997,
+      "kind": "institution",
+      "url": "https://www.fhwa.dot.gov/publications/research/infrastructure/structures/97148/bfs1.cfm",
+      "license": "ABD kamu yayını",
+      "accessStatus": "READ",
+      "note": "Yayın yılı rapor numarasından çıkarıldı; sayfa son güncelleme tarihi 03/08/2016. ABD bağlamıdır; TS EN kabul sınırı değildir.",
+      "claims": [
+        { "id": "fhwa-bfs-t32", "claim": "NSA anketine göre 1985 yılı yüksek fırın cürufu bileşimi (ortalama, aralık): CaO 39 (34–43), SiO2 36 (27–38), Al2O3 10 (7–12), MgO 12 (7–15), Fe 0,5 (0,2–1,6), MnO 0,44 (0,15–0,76), S 1,4 (1,0–1,9) %.", "locator": "Table 3-2" },
+        { "id": "fhwa-bfs-types", "claim": "Hava soğutmalı, genleştirilmiş/köpüklü, peletlenmiş ve granüle olmak üzere soğutma yöntemine göre farklı cüruf ürünleri oluşur; hava soğutmalı cüruf agrega olarak kullanılır.", "locator": "Bölüm 'Origin' ve 'Current Management Options'" },
+        { "id": "fhwa-bfs-leachate", "claim": "Hava soğutmalı cürufun suyla temasında oluşan sızıntı suyu pH 8–10 aralığında olabilir, kükürt kokusu ve sarı-yeşil renk görülebilir.", "locator": "Bölüm 'Chemical Properties'" }
+      ]
+    },
+    {
+      "id": "fhwa-rd-97-148-ss",
+      "title": "User Guidelines for Waste and Byproduct Materials in Pavement Construction (FHWA-RD-97-148) — Steel Slag, Material Description ve Asphalt Concrete",
+      "authors": [],
+      "publisher": "U.S. Federal Highway Administration",
+      "published": "1997",
+      "year": 1997,
+      "kind": "institution",
+      "url": "https://www.fhwa.dot.gov/publications/research/infrastructure/structures/97148/ssa1.cfm",
+      "license": "ABD kamu yayını",
+      "accessStatus": "READ",
+      "note": "ssa1.cfm (malzeme tanımı), ssa2.cfm (asfalt agregası) ve ssa3.cfm (granüler temel) sayfaları okundu. ABD bağlamıdır; TS EN kabul sınırı değildir.",
+      "claims": [
+        { "id": "fhwa-ss-t182", "claim": "Tipik bazik oksijen fırını cürufu bileşimi (%): CaO 40–52, SiO2 10–19, FeO 10–40 (%70–80 FeO, %20–30 Fe2O3), MnO 5–8, MgO 5–10, Al2O3 1–3, P2O5 0,5–1, S <0,1, metalik Fe 0,5–10.", "locator": "ssa1.cfm, Table 18-2" },
+        { "id": "fhwa-ss-expansion", "claim": "Serbest kireç ve magnezya hidratasyonu nedeniyle hacim genleşmesi oluşabilir; genleşen oksitlerin hidratasyonu için 18 aya kadar açık havada bekletme gerekebilir.", "locator": "ssa1.cfm" },
+        { "id": "fhwa-ss-pcc", "claim": "Çelik cürufu agregaları portland çimentolu betonda veya beton döşeme altı sıkıştırılmış dolguda kullanıma uygun değildir.", "locator": "ssa1.cfm" },
+        { "id": "fhwa-ss-d4792", "claim": "Kanada değerlendirmesinde ASTM D4792 7 günlük daldırma deneyi için en fazla %1 genleşme sınırı önerilir.", "locator": "ssa2.cfm" },
+        { "id": "fhwa-ss-ph", "claim": "Çelik cürufu sızıntı suyunun pH değeri 11'i aşabilir; alüminyum veya galvanizli çelik borulara korozif olabilir.", "locator": "ssa3.cfm" },
+        { "id": "fhwa-ss-confined", "claim": "Çelik cürufu, yapıların arkasındaki dolgu ve hendekler gibi sınırlandırılmış uygulamalarda kullanılmamalıdır.", "locator": "ssa3.cfm" }
+      ]
+    },
+    {
+      "id": "ovcacikova-2020",
+      "title": "The Effect of Temperature and Milling Process on Steel Scale Utilized as a Pigment for Ceramic Glaze",
+      "authors": ["Hana Ovčačíková", "Jozef Vlček", "Vlastimil Matějka", "Jan Juřica", "Petra Maierová", "Petr Mlčoch"],
+      "publisher": "Materials (MDPI) 13(8):1814",
+      "published": "2020-04-12",
+      "year": 2020,
+      "kind": "peer-reviewed",
+      "doi": "10.3390/ma13081814",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7216004",
+      "license": "CC BY",
+      "accessStatus": "READ",
+      "note": "Tablolar web sayfası metninden otomatik aktarıldı; uzman kontrolü bekliyor.",
+      "claims": [
+        { "id": "ovc-t3", "claim": "Třinecké železárny (Çekya) kaynaklı 'SC' tufal numunesinin ED-XRF oksit bileşimi.", "locator": "Table 3, Bölüm 3.1" },
+        { "id": "ovc-t4", "claim": "SC numunesinin lazer granülometri sonucu: d10 1,78; d50 13,20; d90 64,80 µm.", "locator": "Table 4, Bölüm 3.2" },
+        { "id": "ovc-xrd", "claim": "Ana faz Fe3O4; CaCO3, FeO ve SiO2 de tanımlandı (nicel değil).", "locator": "Figure 3a, Bölüm 3.1" }
+      ]
+    },
+    {
+      "id": "iluțiu-varvara-2020",
+      "title": "Reuse of the Steel Mill Scale for Sustainable Industrial Applications",
+      "authors": ["Dana-Adriana Iluțiu-Varvara", "Marius Tintelecan", "Claudiu Aciu", "Ioana-Monica Sas-Boca"],
+      "publisher": "Proceedings (MDPI) 63(1):14",
+      "published": "2020-12-11",
+      "year": 2020,
+      "kind": "peer-reviewed",
+      "doi": "10.3390/proceedings2020063014",
+      "url": "https://www.mdpi.com/2504-3900/63/1/14",
+      "license": "CC BY",
+      "accessStatus": "READ",
+      "note": "Konferans bildirisi. Tablo web sayfası metninden otomatik aktarıldı; uzman kontrolü bekliyor.",
+      "claims": [
+        { "id": "ilu-t1", "claim": "Romanya, Sălaj ilindeki bir boru haddeleme tesisinden alınan tufalin ICP ile element bileşimi.", "locator": "Table 1" }
+      ]
+    },
+    {
+      "id": "alghtani-2022",
+      "title": "Characterization of Iron Powder Produced by Reduction of Hot-Rolled Mill Scale In Hydrogen Gas",
+      "authors": ["Abdulaziz H. Alghtani", "M. Alsharef", "Kh. Abd El-Aziz"],
+      "publisher": "Materials Research 25",
+      "published": "2022-03-28",
+      "year": 2022,
+      "kind": "peer-reviewed",
+      "doi": "10.1590/1980-5373-MR-2021-0575",
+      "url": "https://www.scielo.br/j/mr/a/DcWKnd9tzcnxqRkSwv7DQGj/?format=pdf&lang=en",
+      "license": "CC BY 4.0",
+      "accessStatus": "READ",
+      "note": "PDF metni bu oturumda çıkarıldı. Tabloda Mn değeri 'o.310' olarak basılmış (yazım hatası); 0,310 olarak kaydedildi.",
+      "claims": [
+        { "id": "alg-t1", "claim": "ALWEFAK Iron and Steel Co. (Suudi Arabistan) sıcak haddeleme tufalinin ortalama element bileşimi (EDXRF, Uniquant): O 30,029; Fe 69,37; Mn 0,310; Ca 0,111 kütle-%.", "locator": "Table 1, s. 4" },
+        { "id": "alg-prep", "claim": "Numune 220 °C'de kurutuldu ve 75 µm altına öğütüldü; ana fazlar hematit ve manyetit, metalik Fe önemsiz.", "locator": "Bölüm 2 ve 3.1, s. 3–4" }
+      ]
+    },
+    {
+      "id": "diaz-piloneta-2022",
+      "title": "Application of Steel Slag for Degraded Land Remediation",
+      "authors": ["Marina Díaz-Piloneta", "Francisco Ortega-Fernández", "Marta Terrados-Cristos", "Jose Valeriano Álvarez-Cabal"],
+      "publisher": "Land (MDPI) 11(2):224",
+      "published": "2022-02-02",
+      "year": 2022,
+      "kind": "peer-reviewed",
+      "doi": "10.3390/land11020224",
+      "url": "https://www.mdpi.com/2073-445X/11/2/224",
+      "license": "CC BY 4.0",
+      "accessStatus": "READ",
+      "note": "PDF metni bu oturumda çıkarıldı.",
+      "claims": [
+        { "id": "dp-t1", "claim": "İspanyol bir çelik üreticisinden alınan BOF cürufunun iki tane boyutu fraksiyonu için XRF bileşimi.", "locator": "Table 1, s. 4" },
+        { "id": "dp-t2", "claim": "Serbest kireç: işlenmemiş 8,03 ± 0,07 (0–20 mm) ve 7,54 ± 0,07 (20–50 mm); bir ay yaşlandırma/sulama sonrası 4,39 ± 0,07 ve 4,52 ± 0,04 %.", "locator": "Table 2, s. 4" },
+        { "id": "dp-process", "claim": "Tesiste katılaşan cüruf kırılıyor, metalik demir manyetik ayırma ile geri kazanılıyor ve iki boyuta sınıflandırılıyor.", "locator": "Bölüm 2.1, s. 3" }
+      ]
+    },
+    {
+      "id": "yusslee-2023",
+      "title": "Yusslee & Beskhyroun 2023 — One-part alkali-activated mortars (Heliyon)",
+      "authors": ["E. Yusslee", "S. Beskhyroun"],
+      "publisher": "Heliyon 9(1):e12983",
+      "published": "2023-01-14",
+      "year": 2023,
+      "kind": "peer-reviewed",
+      "doi": "10.1016/j.heliyon.2023.e12983",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9938476/",
+      "license": "CC BY (PMC açık erişim)",
+      "accessStatus": "READ",
+      "note": "Makalenin tam başlığı bu kayıtta doğrulanmadı. Cüruf kaynağı belirtilmemiş. Tablolar web sayfasından otomatik aktarıldı; uzman kontrolü bekliyor.",
+      "claims": [
+        { "id": "yus-t2", "claim": "GGBFS XRF bileşimi: SiO2 35,91; Al2O3 16,56; Fe2O3 1,52; CaO 35,28; P2O5 0,36; MgO 6,01; TiO2 0,59; SO3 0,36; Na2O 1,76 %.", "locator": "Table 2" },
+        { "id": "yus-t4", "claim": "GGBFS lazer kırınımı tane boyutu: D10 2,819; d50 19,99; D90 57,25 µm.", "locator": "Table 4" }
+      ]
+    },
+    {
+      "id": "chen-2026",
+      "title": "Effect of Chemical Composition of Granulated Blast Furnace Slag on Its Cementitious Properties",
+      "authors": ["Haiyan Chen", "Zhihua Ou", "Hai Lin", "Jingjing Wu", "Min He"],
+      "publisher": "Buildings (MDPI) 16(11):2073",
+      "published": "2026-05-23",
+      "year": 2026,
+      "kind": "peer-reviewed",
+      "doi": "10.3390/buildings16112073",
+      "url": "https://www.mdpi.com/2075-5309/16/11/2073",
+      "license": "CC BY",
+      "accessStatus": "READ",
+      "note": "PDF metni bu oturumda çıkarıldı. Üç cüruf Hunan bölgesinden (Çin); tesis adı yok.",
+      "claims": [
+        { "id": "chen-t3", "claim": "S1, S2, S3 granüle cüruflarının XRF bileşimi, kızdırma kaybı ve modülleri.", "locator": "Table 3, s. 4–5" },
+        { "id": "chen-phys", "claim": "Özgül yüzey alanı 420,5 / 452,0 / 420,8 m²/kg; nem %0,7 / 1,0 / 0,7; yoğunluk 2,84 / 2,91 / 2,89 g/cm³.", "locator": "Bölüm 3.1, s. 5" },
+        { "id": "chen-glass", "claim": "GB/T 18046-2017'ye göre camsı faz içeriği S1 %98,72, S2 %95,28, S3 %98,53.", "locator": "Bölüm 3.1, s. 5" },
+        { "id": "chen-glass-activity", "claim": "Camsı faz cüruf aktivitesinin kaynağıdır; alkaliler ve CaO/MgO aktiviteyi artırır.", "locator": "Bölüm 3.2, s. 7" }
+      ]
+    },
+    {
+      "id": "humad-2019",
+      "title": "Effects of Fineness and Chemical Composition of Blast Furnace Slag on Properties of Alkali-Activated Binder",
+      "authors": ["Abeer M. Humad", "Karin Habermehl-Cwirzen", "Andrzej Cwirzen"],
+      "publisher": "Materials (MDPI) 12(20):3447",
+      "published": "2019-10-21",
+      "year": 2019,
+      "kind": "peer-reviewed",
+      "doi": "10.3390/ma12203447",
+      "url": "https://www.mdpi.com/1996-1944/12/20/3447",
+      "license": "CC BY",
+      "accessStatus": "READ",
+      "note": "PDF metni bu oturumda çıkarıldı. Oksit analiz yöntemi metinde belirtilmemiş. S16 ve S12: Merit 5000 (Merox AB, İsveç); S8: Thomas Cement (Bremen, Almanya).",
+      "claims": [
+        { "id": "hum-t1", "claim": "S16, S12, S8 öğütülmüş granüle cürufların kimyasal bileşimi, özgül yüzey alanı ve yoğunluğu.", "locator": "Table 1, s. 3" },
+        { "id": "hum-finding", "claim": "Tane boyutu dağılımı ve aktivatör tipi, alkali ile aktive edilmiş bağlayıcı özelliklerini kimyasal bileşimden daha güçlü etkiledi.", "locator": "Özet, s. 1" }
+      ]
+    },
+    {
+      "id": "brand-fanijo-2020",
+      "title": "Brand & Fanijo 2020 — çelik fırını cürufu türlerine ilişkin derleme (Applied Sciences)",
+      "authors": ["Alexander S. Brand", "Ebenezer O. Fanijo"],
+      "publisher": "Applied Sciences (MDPI) 10(22):8210",
+      "published": "2020",
+      "year": 2020,
+      "kind": "peer-reviewed",
+      "doi": "10.3390/app10228210",
+      "url": "https://www.mdpi.com/2076-3417/10/22/8210",
+      "license": "CC BY",
+      "accessStatus": "PARTIAL",
+      "note": "Derleme makalesi. Değerler başka çalışmalardan aktarılmıştır; bu nedenle numune olarak değil, literatür aralığı olarak kaydedildi. Makale başlığı bu oturumda doğrulanmadı.",
+      "claims": [
+        { "id": "bf-freecao", "claim": "Tipik serbest CaO: BOF cürufunda %1–10, EAF cürufunda %0–4 (derleme).", "locator": "Metin, derleme bölümü" }
+      ]
+    },
+    {
+      "id": "lan-2022",
+      "title": "Lan, He, Hu 2022 — BOF slag oxidation and magnetic separation",
+      "authors": ["Mo Lan", "Zhanwei He", "Xiaojun Hu"],
+      "publisher": "Metals (MDPI) 12(5):742",
+      "published": "2022-04-27",
+      "year": 2022,
+      "kind": "peer-reviewed",
+      "doi": "10.3390/met12050742",
+      "url": "https://www.mdpi.com/2075-4701/12/5/742",
+      "license": "CC BY (doğrulanmadı)",
+      "accessStatus": "NOT_ACCESSIBLE",
+      "note": "Table 1 web sayfasında görsel olarak yer alıyor; PDF 10 MB indirme sınırını aştı. Tablo değerleri doğrulanamadığı için bilgi tabanına alınmadı.",
+      "claims": []
+    },
+    {
+      "id": "vollprecht-2022",
+      "title": "Vollprecht & Wohlmuth 2022 — BOF slag (voestalpine Donawitz)",
+      "authors": ["Daniel Vollprecht", "Daniel Wohlmuth"],
+      "publisher": "Recycling (MDPI) 7(6):84",
+      "published": "2022",
+      "year": 2022,
+      "kind": "peer-reviewed",
+      "doi": "10.3390/recycling7060084",
+      "url": "https://www.mdpi.com/2313-4321/7/6/84",
+      "license": "CC BY (doğrulanmadı)",
+      "accessStatus": "PARTIAL",
+      "note": "Tablo 1 literatür derlemesi olabilir ve sızma değerlerinde metin/özet tutarsızlığı görüldü. Doğrulanamadığı için numune olarak alınmadı.",
+      "claims": []
+    },
+    {
+      "id": "euroslag",
+      "title": "EUROSLAG — The European Slag Association",
+      "authors": [],
+      "publisher": "EUROSLAG",
+      "published": null,
+      "year": null,
+      "kind": "industry-association",
+      "url": "https://www.euroslag.com/",
+      "license": "Belirtilmedi",
+      "accessStatus": "IDENTIFIED",
+      "note": "Bu fazda içerik çıkarılmadı. Faz 03 RAG kaynak listesinde.",
+      "claims": []
+    },
+    {
+      "id": "jrc-bref-is",
+      "title": "Best Available Techniques (BAT) Reference Document for Iron and Steel Production (2013)",
+      "authors": [],
+      "publisher": "European Commission, Joint Research Centre",
+      "published": "2013",
+      "year": 2013,
+      "kind": "institution",
+      "url": "https://bureau-industrial-transformation.jrc.ec.europa.eu/",
+      "license": "© Avrupa Birliği",
+      "accessStatus": "IDENTIFIED",
+      "note": "Belge yüzlerce sayfalık bir PDF; bu fazda sayfa/tablo düzeyinde çıkarım yapılmadı. Hiçbir kural veya değer bu kaynağa dayandırılmadı.",
+      "claims": []
+    },
+    {
+      "id": "jrc-pubs",
+      "title": "JRC Publications Repository",
+      "authors": [],
+      "publisher": "European Commission JRC",
+      "published": null,
+      "year": null,
+      "kind": "institution",
+      "url": "https://publications.jrc.ec.europa.eu/",
+      "license": "Belirtilmedi",
+      "accessStatus": "IDENTIFIED",
+      "note": "Arama yapılmadı.",
+      "claims": []
+    },
+    {
+      "id": "sbb",
+      "title": "Strateji ve Bütçe Başkanlığı yayınları",
+      "authors": [],
+      "publisher": "T.C. Cumhurbaşkanlığı Strateji ve Bütçe Başkanlığı",
+      "published": null,
+      "year": null,
+      "kind": "institution",
+      "url": "https://www.sbb.gov.tr/",
+      "license": "Belirtilmedi",
+      "accessStatus": "IDENTIFIED",
+      "note": "Bu fazda içerik çıkarılmadı.",
+      "claims": []
+    },
+    {
+      "id": "ts-en-15167-1",
+      "title": "TS EN 15167-1 — Beton, harç ve şerbette kullanım için öğütülmüş granüle yüksek fırın cürufu — Bölüm 1",
+      "authors": [],
+      "publisher": "TSE / CEN",
+      "published": null,
+      "year": null,
+      "kind": "standard",
+      "url": "https://www.tse.org.tr/",
+      "license": "Ücretli standart",
+      "accessStatus": "NOT_ACCESSIBLE",
+      "note": "Güncel sürüm, kapsam ve maddeler otomatik olarak doğrulanamadı (TSE/CEN/iTeh sayfaları dinamik). Hiçbir kabul eşiği bu standarttan çıkarılmadı. Yalnızca başlığın tanımladığı malzeme türü (öğütülmüş granüle yüksek fırın cürufu) kullanıldı.",
+      "claims": []
+    },
+    {
+      "id": "ts-en-197-1",
+      "title": "TS EN 197-1 — Çimento — Bölüm 1: Genel çimentolar",
+      "authors": [],
+      "publisher": "TSE / CEN",
+      "published": null,
+      "year": null,
+      "kind": "standard",
+      "url": "https://www.tse.org.tr/",
+      "license": "Ücretli standart",
+      "accessStatus": "NOT_ACCESSIBLE",
+      "note": "Güncel sürüm ve maddeler doğrulanamadı. Hiçbir kabul eşiği çıkarılmadı.",
+      "claims": []
+    },
+    {
+      "id": "ts-en-13242",
+      "title": "TS EN 13242 — İnşaat mühendisliği ve yol yapımında bağlayıcısız ve hidrolik bağlayıcılı malzemeler için agregalar",
+      "authors": [],
+      "publisher": "TSE / CEN",
+      "published": null,
+      "year": null,
+      "kind": "standard",
+      "url": "https://www.tse.org.tr/",
+      "license": "Ücretli standart",
+      "accessStatus": "NOT_ACCESSIBLE",
+      "note": "Güncel sürüm ve maddeler doğrulanamadı. Hiçbir kabul eşiği çıkarılmadı.",
+      "claims": []
+    },
+    {
+      "id": "ts-en-13043",
+      "title": "TS EN 13043 — Yollar, havaalanları ve diğer trafik alanlarında bitümlü karışımlar ve yüzey uygulamaları için agregalar",
+      "authors": [],
+      "publisher": "TSE / CEN",
+      "published": null,
+      "year": null,
+      "kind": "standard",
+      "url": "https://www.tse.org.tr/",
+      "license": "Ücretli standart",
+      "accessStatus": "NOT_ACCESSIBLE",
+      "note": "Güncel sürüm ve maddeler doğrulanamadı. Hiçbir kabul eşiği çıkarılmadı.",
+      "claims": []
+    },
+    {
+      "id": "en-1744-1",
+      "title": "EN 1744-1 — Agregaların kimyasal özellikleri için deneyler — Bölüm 1: Kimyasal analiz",
+      "authors": [],
+      "publisher": "CEN",
+      "published": null,
+      "year": null,
+      "kind": "standard",
+      "url": "https://standards.cencenelec.eu/",
+      "license": "Ücretli standart",
+      "accessStatus": "NOT_ACCESSIBLE",
+      "note": "Deney yöntemi standardıdır; güncel sürüm ve maddeler doğrulanamadı. Hiçbir eşik çıkarılmadı.",
+      "claims": []
+    }
+  ]
+}

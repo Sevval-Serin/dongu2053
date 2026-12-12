@@ -203,7 +203,9 @@ export function TurkeyMap({ material, focusCode, frame, dimOthers, onHover, onSe
       </g>
 
       <path d={COUNTRY} fill="url(#dots)" pointerEvents="none" />
+      {/* Province borders: a dark groove under a light hairline keeps each boundary legible on dark and coloured fills. */}
       <path d={BORDERS} className="map__borders" />
+      <path d={BORDERS} className="map__borders-hl" />
       <path d={COUNTRY} className="map__coast" />
 
       {lifted && (

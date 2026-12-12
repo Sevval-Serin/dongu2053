@@ -1,0 +1,93 @@
+{
+  "description": "Ortak test vektörleri: Python (backend/tests) ve TypeScript (src/engine) kural motorları aynı girdiler için aynı kararı ve aynı ölçüt durumlarını üretmelidir.",
+  "cases": [
+    {
+      "name": "Gerçek GBFS numunesi (Chen S2) — referans kural seti: eşikler doğrulanmadığı için koşullu",
+      "materialId": "bfs", "routeId": "bfs-cement", "sampleId": "lit-bfs-chen2026-s2", "measurements": [], "ruleset": "reference", "buyerSpec": {},
+      "expect": { "verdict": "conditional", "statuses": { "r-bfs-c-gran": "pass", "r-bfs-c-cao": "pass", "r-bfs-c-glass": "unverified", "r-bfs-c-basic": "unverified", "r-bfs-c-mgo": "unverified", "r-bfs-c-sulfide": "missing", "r-bfs-c-moist": "unverified", "r-bfs-c-fine": "unverified", "r-bfs-c-act": "missing" }, "provenanceCategory": "CALCULATED" }
+    },
+    {
+      "name": "Aynı numune — demo varsayım eşikleri",
+      "materialId": "bfs", "routeId": "bfs-cement", "sampleId": "lit-bfs-chen2026-s2", "measurements": [], "ruleset": "demo", "buyerSpec": {},
+      "expect": { "verdict": "conditional", "statuses": { "r-bfs-c-glass": "pass", "r-bfs-c-basic": "pass", "r-bfs-c-mgo": "pass", "r-bfs-c-moist": "pass", "r-bfs-c-fine": "pass", "r-bfs-c-sulfide": "missing" }, "provenanceCategory": "ASSUMED" }
+    },
+    {
+      "name": "Granüle olmayan cüruf çimento rotasında uygun değil",
+      "materialId": "bfs", "routeId": "bfs-cement", "measurements": [
+        { "key": "granulated", "value": false }, { "key": "CaO", "value": 40 }, { "key": "SiO2", "value": 35 }, { "key": "MgO", "value": 8 }
+      ], "ruleset": "reference", "buyerSpec": {},
+      "expect": { "verdict": "unsuitable", "statuses": { "r-bfs-c-gran": "fail" } }
+    },
+    {
+      "name": "GBFS numunesi agrega rotasında: soğutma yöntemi ve sızma testi yok",
+      "materialId": "bfs", "routeId": "bfs-aggregate", "sampleId": "lit-bfs-chen2026-s2", "measurements": [], "ruleset": "reference", "buyerSpec": {},
+      "expect": { "verdict": "insufficient", "statuses": { "r-bfs-a-cool": "missing", "r-bfs-a-leach": "missing" } }
+    },
+    {
+      "name": "Gerçek BOF cürufu (0–20 mm) yol agregası: genleşme deneyi yok",
+      "materialId": "sms", "routeId": "sms-road-aggregate", "sampleId": "lit-sms-diazpiloneta2022-0-20", "measurements": [], "ruleset": "reference", "buyerSpec": {},
+      "expect": { "verdict": "insufficient", "statuses": { "r-sms-r-route": "pass", "r-sms-r-fcao-p": "pass", "r-sms-r-exp-p": "missing", "r-sms-r-exp-g": "missing", "r-sms-r-fcao": "unverified", "r-sms-r-leach": "missing" } }
+    },
+    {
+      "name": "ASTM D4792 genleşmesi literatür önerisinin altında",
+      "materialId": "sms", "routeId": "sms-road-aggregate", "measurements": [
+        { "key": "productionRoute", "value": "Bazik oksijen konverteri (BOF)" }, { "key": "freeCaO", "value": 3 },
+        { "key": "expansion", "value": 0.6, "method": "ASTM D4792, 7 gün" }, { "key": "leachingTest", "value": true }
+      ], "ruleset": "reference", "buyerSpec": {},
+      "expect": { "verdict": "conditional", "statuses": { "r-sms-r-exp-g": "pass", "r-sms-r-fcao": "unverified" }, "provenanceCategory": "CALCULATED" }
+    },
+    {
+      "name": "ASTM D4792 genleşmesi önerinin üstünde → yaşlandırma",
+      "materialId": "sms", "routeId": "sms-road-aggregate", "measurements": [
+        { "key": "productionRoute", "value": "Bazik oksijen konverteri (BOF)" }, { "key": "freeCaO", "value": 7 },
+        { "key": "expansion", "value": 2.5, "method": "ASTM D4792" }, { "key": "leachingTest", "value": true }
+      ], "ruleset": "reference", "buyerSpec": {},
+      "expect": { "verdict": "conditional", "statuses": { "r-sms-r-exp-g": "fail" }, "requiredPretreatment": ["Yaşlandırma"] }
+    },
+    {
+      "name": "Farklı deney yöntemiyle ölçülen genleşme literatür önerisiyle karşılaştırılmaz",
+      "materialId": "sms", "routeId": "sms-road-aggregate", "measurements": [
+        { "key": "productionRoute", "value": "Bazik oksijen konverteri (BOF)" }, { "key": "freeCaO", "value": 3 },
+        { "key": "expansion", "value": 0.6, "method": "EN 1744-1 buhar deneyi" }, { "key": "leachingTest", "value": true }
+      ], "ruleset": "reference", "buyerSpec": {},
+      "expect": { "verdict": "conditional", "statuses": { "r-sms-r-exp-g": "unverified" } }
+    },
+    {
+      "name": "Gerçek tufal numunesi (Alghtani) sinter: yağ ölçülmemiş",
+      "materialId": "mill-scale", "routeId": "ms-sinter", "sampleId": "lit-ms-alghtani2022", "measurements": [], "ruleset": "reference", "buyerSpec": {},
+      "expect": { "verdict": "insufficient", "statuses": { "r-ms-fe-p": "pass", "r-ms-fe": "unverified", "r-ms-oil-p": "missing", "r-ms-cont": "missing" } }
+    },
+    {
+      "name": "Alıcı spesifikasyonu girilmiş tufal — tüm koşullar sağlanıyor",
+      "materialId": "mill-scale", "routeId": "ms-sinter", "measurements": [
+        { "key": "totalFe", "value": 70 }, { "key": "oil", "value": 0.3 }, { "key": "moisture", "value": 2 },
+        { "key": "particleSize", "value": 5 }, { "key": "contaminantsReport", "value": true }
+      ], "ruleset": "reference", "buyerSpec": { "r-ms-fe": 65, "r-ms-oil": 0.5, "r-ms-moist": 4, "r-ms-size": 10 },
+      "expect": { "verdict": "suitable", "statuses": { "r-ms-fe": "pass", "r-ms-oil": "pass", "r-ms-moist": "pass", "r-ms-size": "pass" }, "provenanceCategory": "CALCULATED" }
+    },
+    {
+      "name": "Toplam Fe alıcı alt sınırının altında → uygun değil",
+      "materialId": "mill-scale", "routeId": "ms-sinter", "measurements": [
+        { "key": "totalFe", "value": 60 }, { "key": "oil", "value": 0.3 }, { "key": "moisture", "value": 2 },
+        { "key": "particleSize", "value": 5 }, { "key": "contaminantsReport", "value": true }
+      ], "ruleset": "reference", "buyerSpec": { "r-ms-fe": 65, "r-ms-oil": 0.5, "r-ms-moist": 4, "r-ms-size": 10 },
+      "expect": { "verdict": "unsuitable", "statuses": { "r-ms-fe": "fail" } }
+    },
+    {
+      "name": "Yağlı tufal → yağ giderme ile koşullu",
+      "materialId": "mill-scale", "routeId": "ms-sinter", "measurements": [
+        { "key": "totalFe", "value": 70 }, { "key": "oil", "value": 1.6 }, { "key": "moisture", "value": 2 },
+        { "key": "particleSize", "value": 5 }, { "key": "contaminantsReport", "value": true }
+      ], "ruleset": "reference", "buyerSpec": { "r-ms-fe": 65, "r-ms-oil": 0.5, "r-ms-moist": 4, "r-ms-size": 10 },
+      "expect": { "verdict": "conditional", "statuses": { "r-ms-oil": "fail" }, "requiredPretreatment": ["Yağ giderme"] }
+    },
+    {
+      "name": "Simüle girdi sonucu simülasyon olarak işaretlenir",
+      "materialId": "mill-scale", "routeId": "ms-sinter", "measurements": [
+        { "key": "totalFe", "value": 70, "provenance": "SIMULATED" }, { "key": "oil", "value": 0.3 }, { "key": "moisture", "value": 2 },
+        { "key": "particleSize", "value": 5 }, { "key": "contaminantsReport", "value": true }
+      ], "ruleset": "reference", "buyerSpec": { "r-ms-fe": 65, "r-ms-oil": 0.5, "r-ms-moist": 4, "r-ms-size": 10 },
+      "expect": { "verdict": "suitable", "provenanceCategory": "SIMULATED" }
+    }
+  ]
+}

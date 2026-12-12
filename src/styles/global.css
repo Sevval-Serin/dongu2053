@@ -164,17 +164,17 @@ a:hover {
   flex: none;
 }
 
-.ptag[data-cat='verified-facility'] { color: var(--paper); }
-.ptag[data-cat='verified-facility']::before { background: var(--paper); }
-.ptag[data-cat='secondary-source']::before { background: linear-gradient(90deg, var(--paper-dim) 50%, transparent 50%); }
-.ptag[data-cat='literature']::before { border-radius: 50%; }
-.ptag[data-cat='simulation'],
-.ptag[data-cat='assumption'] { color: var(--warn); }
-.ptag[data-cat='simulation']::before,
-.ptag[data-cat='assumption']::before { border-style: dashed; }
-.ptag[data-cat='unknown'] { color: var(--paper-mute); }
-.ptag[data-cat='user-provided'] { color: #9fc3d9; }
-.ptag[data-cat='user-provided']::before { background: currentColor; transform: rotate(45deg) scale(0.8); }
+.ptag[data-cat='VERIFIED_FACILITY'] { color: var(--paper); }
+.ptag[data-cat='VERIFIED_FACILITY']::before { background: var(--paper); }
+.ptag[data-cat='SECONDARY_SOURCE']::before { background: linear-gradient(90deg, var(--paper-dim) 50%, transparent 50%); }
+.ptag[data-cat='LITERATURE_REFERENCE']::before { border-radius: 50%; }
+.ptag[data-cat='SIMULATED'],
+.ptag[data-cat='ASSUMED'] { color: var(--warn); }
+.ptag[data-cat='SIMULATED']::before,
+.ptag[data-cat='ASSUMED']::before { border-style: dashed; }
+.ptag[data-cat='UNKNOWN'] { color: var(--paper-mute); }
+.ptag[data-cat='USER_PROVIDED'] { color: #9fc3d9; }
+.ptag[data-cat='USER_PROVIDED']::before { background: currentColor; transform: rotate(45deg) scale(0.8); }
 
 /* ── Verdict stamp ── */
 .stamp {

@@ -3,6 +3,7 @@ import { Atlas } from './features/atlas/Atlas';
 import { ProvincePanel } from './features/province/ProvincePanel';
 import { PILOT_PROVINCE_CODE, PROVINCE_BY_CODE } from './data/provinces';
 import { useApp } from './state/store';
+import { useData } from './state/data';
 import { useReducedMotion } from './ui/useMedia';
 
 const KarabukView = lazy(() => import('./features/karabuk/KarabukView'));
@@ -17,6 +18,11 @@ export default function App() {
   const { view, transitioning, openProvince, backToAtlas, setTransitioning } = useApp();
   const reduced = useReducedMotion();
   const timer = useRef<number | undefined>(undefined);
+
+  // Data layer: try the FastAPI backend once; fall back to the bundled knowledge base (offline demo) if unreachable.
+  useEffect(() => {
+    void useData.getState().init();
+  }, []);
 
   // Deep links: #/il/78
   useEffect(() => {

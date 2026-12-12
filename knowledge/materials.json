@@ -1,0 +1,109 @@
+{
+  "description": "Üç malzemenin tip tanımları ve ölçüm alanları. 'basis' kimyasal sonuçların kuru (DRY) veya ıslak/teslim alındığı hâliyle (AS_RECEIVED) bazda olduğunu belirtir; kaynak belirtmiyorsa NOT_STATED kaydedilir. 'expressedAs' XRF gibi yöntemlerde elementin hangi oksit olarak ifade edildiğini kaydeder: XRF'te 'Fe2O3' toplam demirin Fe2O3 cinsinden ifadesidir, hematit fazı DEĞİLDİR.",
+  "basisValues": ["DRY", "AS_RECEIVED", "NOT_STATED"],
+  "materials": [
+    {
+      "id": "bfs",
+      "name": "Yüksek fırın cürufu",
+      "nameEn": "Blast furnace slag",
+      "origin": "blast-furnace",
+      "color": "#d9c49a",
+      "summary": "Demir üretiminde yüksek fırında oluşan yan ürün. Soğutma yöntemi ürünü belirler: su ile hızlı soğutma (granülasyon) camsı, öğütüldüğünde bağlayıcı özellik gösterebilen granüle cüruf; hava ile yavaş soğutma kristal yapılı, agrega olarak değerlendirilebilen cüruf üretir.",
+      "routeIds": ["bfs-cement", "bfs-aggregate"],
+      "fields": [
+        { "key": "coolingMethod", "label": "Soğutma yöntemi", "unit": "", "kind": "enum", "group": "proses", "options": ["Su ile granülasyon", "Hava ile soğutma", "Peletleme", "Bilinmiyor"] },
+        { "key": "granulated", "label": "Granüle edilmiş", "unit": "", "kind": "boolean", "group": "proses" },
+        { "key": "CaO", "label": "CaO", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "SiO2", "label": "SiO₂", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "Al2O3", "label": "Al₂O₃", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "MgO", "label": "MgO", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "Fe2O3", "label": "Fe₂O₃ (XRF, toplam Fe oksit olarak)", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "TiO2", "label": "TiO₂", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "MnO", "label": "MnO", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "Na2O", "label": "Na₂O", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "K2O", "label": "K₂O", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "SO3", "label": "SO₃ (toplam kükürt oksit olarak)", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "sulfide", "label": "Sülfür (S²⁻)", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true, "hint": "Sülfür ve SO₃ ayrı büyüklüklerdir; birbirine dönüştürülmez." },
+        { "key": "LOI", "label": "Kızdırma kaybı", "unit": "%", "kind": "number", "group": "kimyasal" },
+        { "key": "glassContent", "label": "Camsı faz oranı", "unit": "%", "kind": "number", "group": "fiziksel" },
+        { "key": "moisture", "label": "Nem", "unit": "%", "kind": "number", "group": "fiziksel" },
+        { "key": "fineness", "label": "Özgül yüzey (Blaine)", "unit": "m²/kg", "kind": "number", "group": "fiziksel" },
+        { "key": "d50", "label": "Medyan tane boyutu d50", "unit": "µm", "kind": "number", "group": "fiziksel" },
+        { "key": "density", "label": "Yoğunluk", "unit": "g/cm³", "kind": "number", "group": "fiziksel" },
+        { "key": "activityIndex28d", "label": "28 günlük aktivite indeksi", "unit": "%", "kind": "number", "group": "fiziksel" },
+        { "key": "leachingTest", "label": "Sızma testi raporu", "unit": "", "kind": "boolean", "group": "proses" }
+      ]
+    },
+    {
+      "id": "sms",
+      "name": "Çelikhane cürufu",
+      "nameEn": "Steelmaking slag",
+      "origin": "steelmaking-bof",
+      "color": "#c06a45",
+      "summary": "Çelik üretiminde (bazik oksijen konverteri veya elektrik ark ocağı) oluşan yan ürün. Metalik demir manyetik ayırma ile geri kazanılabilir; serbest CaO/MgO kaynaklı hacim genleşmesi kontrol altına alınırsa yol agregası olarak değerlendirilebilir.",
+      "routeIds": ["sms-metal-recovery", "sms-road-aggregate"],
+      "fields": [
+        { "key": "productionRoute", "label": "Üretim yöntemi", "unit": "", "kind": "enum", "group": "proses", "options": ["Bazik oksijen konverteri (BOF)", "Elektrik ark ocağı (EAF)", "Pota metalurjisi", "Bilinmiyor"] },
+        { "key": "CaO", "label": "CaO", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "SiO2", "label": "SiO₂", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "Al2O3", "label": "Al₂O₃", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "FeO", "label": "FeO", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "Fe2O3", "label": "Fe₂O₃", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "totalFe", "label": "Toplam Fe (element)", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true, "hint": "Toplam demir, FeO veya Fe₂O₃ değeriyle aynı şey değildir." },
+        { "key": "MgO", "label": "MgO", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "MnO", "label": "MnO", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "P2O5", "label": "P₂O₅", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "TiO2", "label": "TiO₂", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "freeCaO", "label": "Serbest CaO", "unit": "%", "kind": "number", "group": "kimyasal" },
+        { "key": "freeMgO", "label": "Serbest MgO", "unit": "%", "kind": "number", "group": "kimyasal" },
+        { "key": "metallicFe", "label": "Metalik demir", "unit": "%", "kind": "number", "group": "kimyasal" },
+        { "key": "expansion", "label": "Hacim genleşmesi", "unit": "%", "kind": "number", "group": "fiziksel", "hint": "Deney yöntemi (ör. buhar deneyi, ASTM D4792) mutlaka kaydedilmelidir." },
+        { "key": "leachingTest", "label": "Sızma testi raporu", "unit": "", "kind": "boolean", "group": "proses" },
+        { "key": "particleSizeMin", "label": "Tane boyutu alt sınır", "unit": "mm", "kind": "number", "group": "fiziksel" },
+        { "key": "particleSize", "label": "Tane boyutu üst sınır", "unit": "mm", "kind": "number", "group": "fiziksel" },
+        { "key": "pretreatment", "label": "Ön işlem durumu", "unit": "", "kind": "enum", "group": "proses", "options": ["İşlenmemiş", "Kırılmış / elenmiş", "Yaşlandırılmış", "Manyetik ayrılmış", "Manyetik ayrılmış ve elenmiş"] }
+      ]
+    },
+    {
+      "id": "mill-scale",
+      "name": "Tufal",
+      "nameEn": "Mill scale",
+      "origin": "rolling-mill",
+      "color": "#7f9bb8",
+      "summary": "Çeliğin sıcak haddelenmesi ve dökümü sırasında yüzeyde oluşan, vüstit (FeO), manyetit (Fe₃O₄) ve hematitten (Fe₂O₃) oluşan demir oksit tabakası. Yağ ve nem giderme gibi ön işlemlerden sonra sinterlemede demir kaynağı olabilir.",
+      "routeIds": ["ms-sinter"],
+      "fields": [
+        { "key": "totalFe", "label": "Toplam Fe (element)", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true, "hint": "Toplam demir; oksit fazlarının toplamı değildir." },
+        { "key": "metallicFe", "label": "Metalik Fe", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "FeO", "label": "FeO (vüstit / kimyasal FeO)", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "Fe3O4", "label": "Fe₃O₄ (manyetit fazı)", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "Fe2O3", "label": "Fe₂O₃ (hematit fazı)", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "Fe2O3_xrf", "label": "Fe₂O₃ olarak ifade edilmiş toplam demir (XRF)", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true, "hint": "Hematit fazı değildir; toplam demirin oksit cinsinden ifadesidir." },
+        { "key": "SiO2", "label": "SiO₂", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "CaO", "label": "CaO", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "Al2O3", "label": "Al₂O₃", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "MnO", "label": "MnO", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "Mn", "label": "Mn (element)", "unit": "%", "kind": "number", "group": "kimyasal", "basisRequired": true },
+        { "key": "oil", "label": "Yağ oranı", "unit": "%", "kind": "number", "group": "kimyasal" },
+        { "key": "moisture", "label": "Nem", "unit": "%", "kind": "number", "group": "fiziksel" },
+        { "key": "particleSize", "label": "Tane boyutu üst sınır", "unit": "mm", "kind": "number", "group": "fiziksel" },
+        { "key": "d50", "label": "Medyan tane boyutu d50", "unit": "µm", "kind": "number", "group": "fiziksel" },
+        { "key": "contaminantsReport", "label": "Kirletici analizi raporu", "unit": "", "kind": "boolean", "group": "proses" },
+        { "key": "pretreatment", "label": "Ön işlem durumu", "unit": "", "kind": "enum", "group": "proses", "options": ["İşlenmemiş", "Yağı giderilmiş", "Kurutulmuş", "Elenmiş"] }
+      ]
+    }
+  ],
+  "routes": [
+    { "id": "bfs-cement", "materialId": "bfs", "name": "Granülasyon ve öğütme → çimento / beton bileşeni", "targetSector": "cimento-beton", "targetProcess": "cement", "steps": ["blast-furnace", "slag-granulation", "cement"], "pretreatment": ["Su ile granülasyon", "Kurutma", "Öğütme"], "standardRefs": ["ts-en-15167-1", "ts-en-197-1"] },
+    { "id": "bfs-aggregate", "materialId": "bfs", "name": "Hava ile soğutma → agrega", "targetSector": "yol-altyapi", "targetProcess": "aggregate", "steps": ["blast-furnace", "aggregate", "road"], "pretreatment": ["Kırma", "Eleme"], "standardRefs": ["ts-en-13242", "ts-en-13043", "en-1744-1"] },
+    { "id": "sms-metal-recovery", "materialId": "sms", "name": "Kırma + manyetik ayırma → metal geri kazanımı", "targetSector": "geri-kazanim", "targetProcess": "metal-recovery", "steps": ["steelmaking-bof", "slag-processing", "metal-recovery", "steelmaking-bof"], "pretreatment": ["Kırma", "Manyetik ayırma"], "standardRefs": [] },
+    { "id": "sms-road-aggregate", "materialId": "sms", "name": "Metal ayırma + yaşlandırma + kırma/eleme → yol agregası", "targetSector": "yol-altyapi", "targetProcess": "aggregate", "steps": ["steelmaking-bof", "slag-processing", "aggregate", "road"], "pretreatment": ["Metal ayırma", "Yaşlandırma", "Kırma / eleme"], "standardRefs": ["ts-en-13242", "ts-en-13043", "en-1744-1"] },
+    { "id": "ms-sinter", "materialId": "mill-scale", "name": "Yağ giderme + kurutma + eleme → sinter karışımı", "targetSector": "demir-celik", "targetProcess": "sinter", "steps": ["rolling-mill", "scale-pretreatment", "sinter", "blast-furnace"], "pretreatment": ["Yağ giderme", "Kurutma", "Eleme"], "standardRefs": [] }
+  ],
+  "sectorLabels": {
+    "demir-celik": "Demir-çelik",
+    "cimento-beton": "Çimento ve beton",
+    "yol-altyapi": "Yol ve altyapı",
+    "geri-kazanim": "Endüstriyel geri kazanım"
+  }
+}

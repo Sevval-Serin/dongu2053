@@ -6,16 +6,19 @@ import { PROVINCES, PROVINCE_BY_CODE, searchProvinces } from '../data/provinces'
 import { DEMO_DEMANDS, DEMO_ECONOMICS, DEMO_PASSPORTS, UNKNOWN_EMISSIONS } from '../data/demo';
 import { MATERIALS, ROUTE_BY_ID } from '../data/materials';
 import { REQUIREMENTS } from '../data/requirements';
+import { SAMPLES } from '../knowledge';
+import { sampleToPassport } from '../knowledge/samples';
+import vectors from '../../knowledge/test-vectors/compatibility.json';
 import { KARABUK_NETWORK } from '../data/karabuk-network';
 import { FACILITIES, PROFILES } from '../data/facilities';
 import { SOURCE_BY_ID } from '../data/sources';
-import { evaluateRoute, missingCriticalFields } from './compatibility';
+import { evaluateMeasurements, evaluateRoute, missingCriticalFields } from './compatibility';
 import { matchPassport } from './matching';
 import { discoverFlows, findCycles } from './graph';
 import { optimizeAllocation } from './optimization';
 import { computeImpact } from './impact';
 import { deriveProvenance, isSimulated, prov } from '../domain/provenance';
-import type { MaterialPassport, ResourceNetwork } from '../domain/models';
+import type { DataCategory, MaterialMeasurement, MaterialPassport, NetworkEdge, ResourceNetwork } from '../domain/models';
 
 describe('geography', () => {
   const t = topo as unknown as Topology<{ provinces: GeometryCollection<{ code: number }> }>;
@@ -54,11 +57,24 @@ describe('data integrity', () => {
   });
 
   it('no real facility carries a simulated or unknown provenance as verified', () => {
-    for (const f of FACILITIES) expect(f.provenance.category).toBe('verified-facility');
+    for (const f of FACILITIES) expect(f.provenance.category).toBe('VERIFIED_FACILITY');
   });
 
-  it('every rule set entry is marked as an unverified demo assumption', () => {
-    for (const r of REQUIREMENTS) expect(r.provenance.category).toBe('assumption');
+  it('no numeric threshold is taken from a standard whose full text was not accessed', () => {
+    for (const r of REQUIREMENTS) {
+      const src = r.sourceRef ? SOURCE_BY_ID.get(r.sourceRef.sourceId) : undefined;
+      if ((r.kind === 'THRESHOLD' || r.kind === 'GUIDANCE') && src?.kind === 'standard') expect(r.value, r.id).toBeNull();
+      if (r.verification === 'NOT_ACCESSIBLE' || r.verification === 'BUYER_SPEC_REQUIRED') expect(r.value, r.id).toBeNull();
+    }
+  });
+
+  it('literature samples are never KARDEMİR samples and always cite a read source with a table locator', () => {
+    for (const s of SAMPLES) {
+      expect(s.isKardemir).toBe(false);
+      const src = SOURCE_BY_ID.get(s.sourceId)!;
+      expect(['READ', 'PARTIAL']).toContain(src.accessStatus);
+      for (const m of s.measurements) expect(m.locator, `${s.id}.${m.key}`).toBeTruthy();
+    }
   });
 
   it('every route referenced by materials and rules exists', () => {
@@ -69,29 +85,45 @@ describe('data integrity', () => {
   it('demo passports are flagged as demo and simulation', () => {
     for (const p of Object.values(DEMO_PASSPORTS)) {
       expect(p.isDemo).toBe(true);
-      for (const m of p.measurements) expect(m.provenance.category).toBe('simulation');
+      for (const m of p.measurements) expect(m.provenance.category).toBe('SIMULATED');
     }
   });
 });
 
+const DEMO = { ruleset: 'demo' as const };
+
 describe('compatibility engine', () => {
-  it('BFS demo → cement is conditional (drying + grinding), aggregate unsuitable (granulated, not air-cooled)', () => {
-    const c = evaluateRoute(DEMO_PASSPORTS.bfs, 'bfs-cement');
+  it('BFS demo → cement is conditional (drying), aggregate unsuitable (granulated, not air-cooled)', () => {
+    const c = evaluateRoute(DEMO_PASSPORTS.bfs, 'bfs-cement', DEMO);
     expect(c.verdict).toBe('conditional');
-    expect(c.requiredPretreatment).toEqual(expect.arrayContaining(['Kurutma', 'Öğütme']));
-    expect(evaluateRoute(DEMO_PASSPORTS.bfs, 'bfs-aggregate').verdict).toBe('unsuitable');
+    expect(c.requiredPretreatment).toEqual(['Kurutma']);
+    expect(evaluateRoute(DEMO_PASSPORTS.bfs, 'bfs-aggregate', DEMO).verdict).toBe('unsuitable');
+  });
+
+  it('reference rules never decide on an unverified threshold', () => {
+    const c = evaluateRoute(DEMO_PASSPORTS.bfs, 'bfs-cement');
+    expect(c.criteria.find((x) => x.requirementId === 'r-bfs-c-glass')!.status).toBe('unverified');
+    expect(c.verdict).toBe('conditional');
+    expect(c.unverifiedThresholds.length).toBeGreaterThan(0);
   });
 
   it('missing critical measurement never yields a definite verdict', () => {
-    const r = evaluateRoute(DEMO_PASSPORTS.sms, 'sms-road-aggregate');
+    const r = evaluateRoute(DEMO_PASSPORTS.sms, 'sms-road-aggregate', DEMO);
     expect(r.verdict).toBe('insufficient');
-    expect(r.missingCritical).toEqual(expect.arrayContaining(['Hacim kararlılığı — genleşme', 'Sızma testi raporu']));
+    expect(r.missingCritical).toEqual(expect.arrayContaining(['Hacim genleşmesi deneyi yapılmış olmalı', 'Sızma testi raporu mevcut olmalı']));
+  });
+
+  it('every criterion carries a reasoning and a rule source', () => {
+    for (const c of evaluateRoute(DEMO_PASSPORTS['mill-scale'], 'ms-sinter').criteria) {
+      expect(c.reasoning.length).toBeGreaterThan(5);
+      expect(c.ruleSource.verification).toBeTruthy();
+    }
   });
 
   it('computes basicity from CaO, MgO, SiO2 and fails it when low', () => {
     const p: MaterialPassport = structuredClone(DEMO_PASSPORTS.bfs);
     p.measurements = p.measurements.map((m) => (m.key === 'CaO' ? { ...m, value: 20 } : m));
-    const r = evaluateRoute(p, 'bfs-cement');
+    const r = evaluateRoute(p, 'bfs-cement', DEMO);
     expect(r.criteria.find((c) => c.requirementId === 'r-bfs-c-basic')!.status).toBe('fail');
     expect(r.verdict).toBe('unsuitable');
   });
@@ -105,6 +137,25 @@ describe('compatibility engine', () => {
   it('result provenance is simulation when inputs are simulated', () => {
     expect(isSimulated(evaluateRoute(DEMO_PASSPORTS.bfs, 'bfs-cement').provenance)).toBe(true);
   });
+});
+
+describe('shared test vectors (same file as backend/tests)', () => {
+  type V = (typeof vectors.cases)[number] & { sampleId?: string; buyerSpec: Record<string, number> };
+  for (const v of vectors.cases as V[]) {
+    it(v.name, () => {
+      const base: MaterialMeasurement[] = v.sampleId ? sampleToPassport(SAMPLES.find((s) => s.id === v.sampleId)!).measurements : [];
+      const byKey = new Map(base.map((m) => [m.key, m]));
+      for (const m of v.measurements as { key: string; value: number | string | boolean; method?: string; provenance?: DataCategory }[]) {
+        byKey.set(m.key, { key: m.key, value: m.value, unit: '', method: m.method, sampleId: 'v', provenance: prov(m.provenance ?? 'USER_PROVIDED') });
+      }
+      const r = evaluateMeasurements(v.routeId, [...byKey.values()], { ruleset: v.ruleset as 'reference' | 'demo', buyerSpec: v.buyerSpec });
+      const exp = v.expect as { verdict: string; statuses?: Record<string, string>; requiredPretreatment?: string[]; provenanceCategory?: string };
+      expect(r.verdict, r.summary).toBe(exp.verdict);
+      for (const [id, st] of Object.entries(exp.statuses ?? {})) expect(r.criteria.find((c) => c.requirementId === id)!.status, id).toBe(st);
+      if (exp.requiredPretreatment) expect(r.requiredPretreatment).toEqual(exp.requiredPretreatment);
+      if (exp.provenanceCategory) expect(r.provenance.category).toBe(exp.provenanceCategory);
+    });
+  }
 });
 
 describe('smart match', () => {
@@ -127,7 +178,7 @@ describe('loop discovery (graph)', () => {
     const flows = discoverFlows(KARABUK_NETWORK, 'bfs');
     expect(flows.length).toBe(2);
     expect(flows.every((f) => f.pattern === 'multi-stage')).toBe(true);
-    expect(flows.find((f) => f.routeId === 'bfs-cement')!.nodeIds.at(-1)).toBe('ext-cement');
+    expect(flows.find((f) => f.routeId === 'bfs-cement')!.nodeIds).toEqual(['kd-bf', 'rep-granulation', 'rep-grinding', 'reg-cement']);
   });
 
   it('steel slag metal recovery returns to the steel shop: closed loop; road route stays open', () => {
@@ -148,9 +199,13 @@ describe('loop discovery (graph)', () => {
         { ...KARABUK_NETWORK.nodes[0], id: 'a' },
         { ...KARABUK_NETWORK.nodes[0], id: 'b' },
       ],
-      edges: [{ id: 'x', from: 'a', to: 'b', kind: 'byproduct', carrier: 'c', materials: ['bfs'], routeIds: ['r'], provenance: prov('literature') }],
+      edges: [{ ...(KARABUK_NETWORK.edges.find((e) => e.kind === 'byproduct') as NetworkEdge), id: 'x', from: 'a', to: 'b', materials: ['bfs'], routeIds: ['r'] }],
     };
     expect(discoverFlows(net, 'bfs')[0].pattern).toBe('direct');
+  });
+
+  it('the not-recommended relation (steel slag → concrete) is in the knowledge graph but never drawn as a flow', () => {
+    expect(KARABUK_NETWORK.edges.some((e) => e.id === 'x-sms-pcc')).toBe(false);
   });
 
   it('cycle finder detects the internal loops', () => {
@@ -192,7 +247,7 @@ describe('optimization & impact', () => {
   });
 
   it('does not credit already-recovered tonnes as new savings', () => {
-    const factors = { avoidedPerTonne: { 'ms-sinter': 100 }, transportPerTonneKm: 0, pretreatmentPerTonne: { 'ms-sinter': 0 }, provenance: prov('user-provided') };
+    const factors = { avoidedPerTonne: { 'ms-sinter': 100 }, transportPerTonneKm: 0, pretreatmentPerTonne: { 'ms-sinter': 0 }, provenance: prov('USER_PROVIDED') };
     const full = computeImpact(scenario, DEMO_DEMANDS, factors, { alreadyRecoveredTonnes: 0 }, () => 'ms-sinter');
     const half = computeImpact(scenario, DEMO_DEMANDS, factors, { alreadyRecoveredTonnes: 500 }, () => 'ms-sinter');
     expect(half.environmental.netCo2eTonnes.value!).toBeLessThan(full.environmental.netCo2eTonnes.value!);
@@ -202,11 +257,11 @@ describe('optimization & impact', () => {
 
 describe('provenance', () => {
   it('a calculation over verified + simulated inputs is flagged simulation', () => {
-    const d = deriveProvenance([prov('verified-facility', ['kap-kardemir']), prov('simulation')]);
-    expect(d.category).toBe('simulation');
+    const d = deriveProvenance([prov('VERIFIED_FACILITY', ['kap-kardemir']), prov('SIMULATED')]);
+    expect(d.category).toBe('SIMULATED');
     expect(d.sourceIds).toEqual(['kap-kardemir']);
   });
   it('a calculation over verified inputs only is "calculated"', () => {
-    expect(deriveProvenance([prov('verified-facility'), prov('literature')]).category).toBe('calculated');
+    expect(deriveProvenance([prov('VERIFIED_FACILITY'), prov('LITERATURE_REFERENCE')]).category).toBe('CALCULATED');
   });
 });

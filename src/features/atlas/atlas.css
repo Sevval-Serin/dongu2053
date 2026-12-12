@@ -202,7 +202,18 @@
 .map__borders {
   fill: none;
   stroke: #0d0c0b;
-  stroke-width: 1.1;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.map__borders-hl {
+  fill: none;
+  stroke: var(--paper);
+  stroke-opacity: 0.42;
+  stroke-width: 0.75;
+  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }

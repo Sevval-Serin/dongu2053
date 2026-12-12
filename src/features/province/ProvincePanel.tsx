@@ -128,7 +128,7 @@ export function ProvincePanel({ code, onClose, onOpenPilot }: { code: number; on
                     <span className="roles__role">{r ? ROLE_TEXT[r.role] : 'Veri yok'}</span>
                     {r && <span className="roles__basis">{r.basis}</span>}
                   </div>
-                  {r ? <ProvenanceTag p={r.provenance} /> : <ProvenanceTag p={{ category: 'unknown', sourceIds: [] }} />}
+                  {r ? <ProvenanceTag p={r.provenance} /> : <ProvenanceTag p={{ category: 'UNKNOWN', sourceIds: [] }} />}
                 </li>
               );
             })}

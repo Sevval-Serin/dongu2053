@@ -1,0 +1,3 @@
+# Python runtime for the Vercel function api/index.py (FastAPI backend in backend/dongu_api).
+fastapi==0.115.14
+pydantic>=2.7,<3

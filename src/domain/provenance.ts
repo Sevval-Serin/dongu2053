@@ -1,21 +1,23 @@
 import type { DataCategory, DataProvenance } from './models';
 
-/** Display metadata for every data category. Rank: lower = more trustworthy. */
+/**
+ * Display metadata for every data category. Rank: lower = more trustworthy.
+ * Must match CATEGORY_RANK in backend/dongu_api/models.py.
+ */
 export const CATEGORY_META: Record<DataCategory, { label: string; short: string; rank: number }> = {
-  'verified-facility': { label: 'Doğrulanmış tesis bilgisi', short: 'DOĞRULANMIŞ', rank: 0 },
-  'experimental-sample': { label: 'Gerçek deneysel numune', short: 'NUMUNE', rank: 1 },
-  literature: { label: 'Literatür referansı', short: 'LİTERATÜR', rank: 2 },
-  'secondary-source': { label: 'İkincil kaynak — birincil doğrulama bekliyor', short: 'İKİNCİL', rank: 3 },
-  'user-provided': { label: 'Kullanıcı tarafından sağlandı', short: 'KULLANICI', rank: 4 },
-  'ai-extracted': { label: 'AI tarafından çıkarıldı', short: 'AI ÇIKARIM', rank: 5 },
-  calculated: { label: 'Hesaplanan', short: 'HESAP', rank: 6 },
-  assumption: { label: 'Varsayım', short: 'VARSAYIM', rank: 7 },
-  simulation: { label: 'Simülasyon', short: 'SİMÜLASYON', rank: 8 },
-  unknown: { label: 'Bilinmiyor', short: 'BİLİNMİYOR', rank: 9 },
+  VERIFIED_FACILITY: { label: 'Doğrulanmış tesis bilgisi', short: 'DOĞRULANMIŞ', rank: 0 },
+  EXPERIMENTAL_SAMPLE: { label: 'Gerçek deneysel numune (literatür)', short: 'NUMUNE', rank: 1 },
+  LITERATURE_REFERENCE: { label: 'Literatür referansı', short: 'LİTERATÜR', rank: 2 },
+  USER_PROVIDED: { label: 'Kullanıcı tarafından sağlandı', short: 'KULLANICI', rank: 3 },
+  AI_EXTRACTED: { label: 'AI tarafından çıkarıldı', short: 'AI ÇIKARIM', rank: 4 },
+  CALCULATED: { label: 'Hesaplanan', short: 'HESAP', rank: 5 },
+  ASSUMED: { label: 'Varsayım', short: 'VARSAYIM', rank: 6 },
+  SIMULATED: { label: 'Simülasyon', short: 'SİMÜLASYON', rank: 7 },
+  UNKNOWN: { label: 'Bilinmiyor', short: 'BİLİNMİYOR', rank: 8 },
 };
 
-export function prov(category: DataCategory, sourceIds: string[] = [], note?: string): DataProvenance {
-  return { category, sourceIds, note };
+export function prov(category: DataCategory, sourceIds: string[] = [], note?: string, locator?: string): DataProvenance {
+  return locator ? { category, sourceIds, note, locator } : { category, sourceIds, note };
 }
 
 /**
@@ -25,21 +27,18 @@ export function prov(category: DataCategory, sourceIds: string[] = [], note?: st
  */
 export function deriveProvenance(inputs: DataProvenance[], note?: string): DataProvenance {
   const cats = inputs.flatMap((p) => (p.derivedFrom ? [p.category, ...p.derivedFrom] : [p.category]));
-  const unique = [...new Set(cats)];
-  const weakest = unique.reduce<DataCategory>(
-    (acc, c) => (CATEGORY_META[c].rank > CATEGORY_META[acc].rank ? c : acc),
-    'calculated',
-  );
-  // The result is "calculated" unless an input is weaker than a calculation.
-  const category: DataCategory = CATEGORY_META[weakest].rank > CATEGORY_META.calculated.rank ? weakest : 'calculated';
+  const unique = [...new Set(cats)].sort((a, b) => CATEGORY_META[a].rank - CATEGORY_META[b].rank);
+  const weakest = unique.reduce<DataCategory>((acc, c) => (CATEGORY_META[c].rank > CATEGORY_META[acc].rank ? c : acc), 'CALCULATED');
+  const category: DataCategory = CATEGORY_META[weakest].rank > CATEGORY_META.CALCULATED.rank ? weakest : 'CALCULATED';
   return {
     category,
-    sourceIds: [...new Set(inputs.flatMap((p) => p.sourceIds))],
+    sourceIds: [...new Set(inputs.flatMap((p) => p.sourceIds))].sort(),
     derivedFrom: unique,
     note,
   };
 }
 
 export function isSimulated(p: DataProvenance): boolean {
-  return p.category === 'simulation' || p.category === 'assumption' || (p.derivedFrom ?? []).some((c) => c === 'simulation' || c === 'assumption');
+  const weak = (c: DataCategory) => c === 'SIMULATED' || c === 'ASSUMED';
+  return weak(p.category) || (p.derivedFrom ?? []).some(weak);
 }

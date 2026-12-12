@@ -1,17 +1,27 @@
 import { useMemo } from 'react';
-import type { MaterialId, ResourceFlow, Verdict } from '../../domain/models';
-import { KARABUK_NETWORK } from '../../data/karabuk-network';
+import type { MaterialId, NetworkEdge, NetworkNode, ResourceFlow, Verdict } from '../../domain/models';
 import { MATERIAL_BY_ID } from '../../data/materials';
 import { evaluatePassport } from '../../engine/compatibility';
 import { discoverFlows } from '../../engine/graph';
 import { useApp } from '../../state/store';
+import { useNetwork } from '../../state/data';
 
 export const EDGE_STEP = 0.85; // seconds between consecutive edges of a chain
 export const EDGE_DRAW = 0.8; // seconds to draw one edge
 
+/** Saturated variants of the material colours: the UI swatches are pale and vanish on the bright maquette. */
+export const SCENE_TINT: Record<MaterialId, string> = {
+  bfs: '#c08a17',
+  sms: '#b9512a',
+  'mill-scale': '#2f6aa3',
+};
+
 export interface FlowPlan {
   material: MaterialId | null;
+  /** UI colour (swatches) */
   color: string;
+  /** Scene colour (3D/2D flows) */
+  sceneColor: string;
   flows: ResourceFlow[];
   /** edgeId → reveal delay (s) */
   schedule: Map<string, number>;
@@ -25,10 +35,11 @@ export interface FlowPlan {
 
 export function useFlowPlan(): FlowPlan {
   const { flowMaterial, activeFlowId, passport } = useApp();
+  const network = useNetwork();
   return useMemo(() => {
-    const empty: FlowPlan = { material: null, color: '#fff', flows: [], schedule: new Map(), activeNodes: new Set(), verdicts: new Map(), mutedEdges: new Set(), totalDuration: 0 };
+    const empty: FlowPlan = { material: null, color: '#fff', sceneColor: '#ff6b2c', flows: [], schedule: new Map(), activeNodes: new Set(), verdicts: new Map(), mutedEdges: new Set(), totalDuration: 0 };
     if (!flowMaterial) return empty;
-    const flows = discoverFlows(KARABUK_NETWORK, flowMaterial);
+    const flows = discoverFlows(network, flowMaterial);
     const verdicts = new Map<string, Verdict>();
     if (passport && passport.sample.materialId === flowMaterial) {
       for (const r of evaluatePassport(passport, MATERIAL_BY_ID[flowMaterial].routeIds)) verdicts.set(r.routeId, r.verdict);
@@ -54,13 +65,48 @@ export function useFlowPlan(): FlowPlan {
       const v = f.routeId ? verdicts.get(f.routeId) : undefined;
       if (!(v === 'unsuitable' || v === 'insufficient')) f.edgeIds.forEach((id) => mutedEdges.delete(id));
     }
-    return { material: flowMaterial, color: MATERIAL_BY_ID[flowMaterial].color, flows, schedule, activeNodes, verdicts, mutedEdges, totalDuration: total };
-  }, [flowMaterial, activeFlowId, passport]);
+    return {
+      material: flowMaterial,
+      color: MATERIAL_BY_ID[flowMaterial].color,
+      sceneColor: SCENE_TINT[flowMaterial],
+      flows,
+      schedule,
+      activeNodes,
+      verdicts,
+      mutedEdges,
+      totalDuration: total,
+    };
+  }, [flowMaterial, activeFlowId, passport, network]);
+}
+
+/** Lookup helpers over the live network (API graph when reachable, bundled graph otherwise). */
+export function useNetworkIndex() {
+  const network = useNetwork();
+  return useMemo(
+    () => ({
+      network,
+      nodeById: new Map<string, NetworkNode>(network.nodes.map((n) => [n.id, n])),
+      edgeById: new Map<string, NetworkEdge>(network.edges.map((e) => [e.id, e])),
+    }),
+    [network],
+  );
 }
 
 export const EVIDENCE_LABEL = {
-  verified: 'Doğrulanmış tesis birimi',
-  secondary: 'Gerçek tesis · süreç ikincil kaynaklı',
-  representative: 'Temsili süreç (doğrulanmadı)',
-  'external-potential': 'Şehir dışı potansiyel alıcı (temsili)',
+  verified: 'Doğrulanmış KARDEMİR süreci (yerleşim stilize)',
+  representative: 'Temsili işleme adımı (Karabük’te doğrulanmadı)',
+  'external-potential': 'Bölgesel potansiyel alıcı (temsili profil)',
 } as const;
+
+export const AT_FACILITY_LABEL: Record<NetworkEdge['atFacility'], string> = {
+  VERIFIED_EXISTING: 'KARDEMİR’de mevcut (kaynakla doğrulandı)',
+  NOT_VERIFIED: 'KARDEMİR’de uygulandığı doğrulanmadı',
+  PROPOSED: 'Önerilen ilişki',
+};
+
+export const RELATION_EVIDENCE_LABEL: Record<NetworkEdge['relationEvidence'], string> = {
+  ESTABLISHED: 'Literatürde yerleşik',
+  CONDITIONAL: 'Koşullu (gereksinimler sağlanırsa)',
+  NOT_RECOMMENDED: 'Literatürde önerilmiyor',
+  UNVERIFIED: 'Kaynakla desteklenmedi',
+};
