@@ -5,7 +5,11 @@ import type { KnowledgeGraphJson } from '../knowledge';
  * Client for the DÖNGÜ2053 FastAPI (backend/dongu_api). Same origin by default (`/api/v1`, served by the Vercel
  * function or the Vite dev proxy). Only a public base URL is configured here — no secrets live in the frontend.
  */
-export const API_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) || '/api/v1').replace(/\/$/, '');
+export const API_BASE = (
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
+  (import.meta.env.VITE_API_BASE as string | undefined) ||
+  '/api/v1'
+).replace(/\/$/, '');
 
 export class ApiError extends Error {
   constructor(
@@ -61,11 +65,4 @@ export const api = {
   knowledgeGraph: () => request<KnowledgeGraphJson>('/knowledge-graph'),
   checkCompatibility: (req: CompatibilityRequest) =>
     request<CompatibilityResponse>('/compatibility/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req) }),
-  /** Phase 03 integration point — answers 501 in Phase 02. */
-  extractPassport: (file: File, material: string) => {
-    const fd = new FormData();
-    fd.append('file', file);
-    fd.append('material', material);
-    return request<unknown>('/passports/extract', { method: 'POST', body: fd });
-  },
 };

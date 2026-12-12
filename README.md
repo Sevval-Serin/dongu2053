@@ -5,7 +5,8 @@
 DÖNGÜ2053 bir karar destek sistemidir. Demir-çelik yan ürünlerinin (yüksek fırın cürufu, çelikhane cürufu, tufal) başka üretim süreçlerinde ikincil ham madde olarak kullanılmasını analiz eder, eşleştirir ve optimize eder.
 
 - **Faz 01:** Endüstriyel zekâ temeli.
-- **Faz 02:** Bilimsel veri temeli ve endüstriyel dijital ikiz (bu sürüm).
+- **Faz 02:** Bilimsel veri temeli ve endüstriyel dijital ikiz.
+- **Faz 03:** Endüstriyel Malzeme Pasaportu AI ve bilimsel RAG (bu sürüm).
 
 ## Çalıştırma
 
@@ -27,7 +28,8 @@ python -m venv .venv
   - `vercel.json`, Vite çıktısını (`dist`) ve `api/index.py` Python fonksiyonunu birlikte yayınlar.
   - `/api/v1/*` istekleri bu fonksiyona yönlenir.
   - Bilgi tabanı salt okunur JSON olarak pakete dahil edilir. SQLite veya kalıcı disk varsayılmaz.
-- **Gizli anahtarlar:** Frontend'e veya depoya hiçbir gizli anahtar konmaz. `VITE_API_BASE` yalnızca herkese açık API adresidir (`.env.example`).
+- **Gizli anahtarlar:** Frontend'e veya depoya hiçbir gizli anahtar konmaz. `VITE_API_BASE_URL` yalnızca herkese açık API adresidir (`.env.example`).
+- **Yapay zekâ:** `backend/.env` (git'e girmez) veya barındırma ortamına `GEMINI_API_KEY` eklenir. Anahtar yoksa analiz uç noktaları `503 ai_not_configured` döner ve arayüz "Yapılandırma gerekli" der; sahte sonuç üretilmez.
 
 ## Mimari
 
@@ -87,7 +89,11 @@ src/
 | `GET /knowledge-graph` (`?format=triples`) | Dönüşüm bilgi grafı (sahne ve RAG için) |
 | `GET /sources` | Kaynak kaydı |
 | `POST /compatibility/check` | Kural motoru: `{materialId, routeId?, sampleId?, measurements, ruleset, buyerSpec}` |
-| `POST /passports/extract`, `/analysis/rag` | Faz 03 yer tutucuları (501) |
+| `GET /ai/status` | Sağlayıcı, model, bilgi tabanı sayıları, erişim yöntemi, sınırlar, gizlilik bildirimi |
+| `POST /passports/extract` | PDF / fotoğraf / metin → Malzeme Pasaportu. Çok parçalı form (`file` veya `text`, `materialHint`, `consent=true`). Yanıt NDJSON: gerçek aşama olayları, sonunda `result` veya `error` |
+| `POST /passports/validate` | Deterministik doğrulama (yapay zekâ yok): kullanıcı düzeltmeleri, birimler, kurallar, kritik eksikler |
+| `POST /passports/explain` | Seçilen numune için RAG + kaynaklı açıklama; atıflar getirilen parçalarla denetlenir |
+| `POST /knowledge/search` | Bilimsel bilgi tabanında arama (BM25; gömme indeksi varsa hibrit RRF) + bilgi grafı ilişkileri |
 
 ## Karabük dijital ikizi
 
@@ -103,11 +109,13 @@ src/
   - Alıcıda biten yollar açık zincir olarak gösterilir.
 - **Erişilebilirlik:** WebGL yoksa, düşük güçlü cihazda veya hata olursa aynı graftan çizilen 2B şema kullanılır. `prefers-reduced-motion` desteklenir.
 
-## Faz 03 entegrasyon noktaları
+## Faz 03 — Malzeme Pasaportu AI
 
-- **`POST /api/v1/passports/extract`:** PDF/OCR/çok kipli çıkarım. Sonuçlar `AI_EXTRACTED` kategorisiyle ve uzman onayı bekleyen durumda döner.
-- **`POST /api/v1/analysis/rag`:** RAG. `GET /knowledge-graph?format=triples` ve `sources.json` içindeki iddia ve konum kayıtları kaynak belge olarak kullanılır.
-- **`requirements.json`:**
-  - Standart tam metinlerine erişilince eşik, sürüm ve madde doldurulur.
-  - `verification` alanı `NOT_ACCESSIBLE` yerine `VERIFIED_FROM_SOURCE` olarak güncellenir.
-- **`facilities.json → regionalCandidates`:** Doğrulanabilir bölgesel alıcılar (çimento, sinter, agrega) eklenir.
+- **Akış:** PDF metin katmanı ve tablolar (PyMuPDF, satır/sütun korunur) → yalnızca taranmış sayfalar görüntü olarak Gemini'ye → Gemini değerleri **belgede yazıldığı gibi**, sayfa ve birebir alıntıyla döndürür (JSON Schema) → Python: parametre eşleme, birim/baz normalizasyonu (`units.py`), alıntının sayfa metninde bulunması, aralık denetimi → kural motoru → eksik kritik alanlar → RAG ile kaynaklı açıklama.
+- **Yapay zekâ ↔ deterministik ayrım:** Kararları yalnızca kural motoru verir. Kaynak metinde doğrulanmayan veya kullanıcı onaylamayan değer kurallara girmez. Eksik değerler literatürden veya tahminle doldurulmaz.
+- **Bilimsel bilgi tabanı:** `knowledge/corpus/manifest.json` (17 açık erişimli belge, lisansları ile) → `scripts/build_corpus.py` → `knowledge/corpus/chunks.jsonl` (430 parça). Telifli TS EN / EN standartları indekslenmez. İsteğe bağlı gömme indeksi: `scripts/build_embeddings.py`.
+- **Atıf denetimi:** Yapay zekânın verdiği her `chunkId`, o istek için getirilen parçalarla karşılaştırılır; listede olmayanlar silinir ve sayısı raporlanır.
+- **Güvenlik:** Belge içeriği güvenilmeyen veri olarak işaretlenir; talimat benzeri alıntılardan gelen değerler reddedilir (`instruction_text`). Dosyalar yalnızca bellekte işlenir, içerik günlüğe yazılmaz. IP başına saatlik sınır ve günlük bütçe (`AI_RATE_PER_HOUR`, `AI_DAILY_LIMIT`). CORS yalnızca `CORS_ORIGINS`.
+- **Test belgeleri:** `backend/tests/fixtures/` — açıkça **SENTETİK** işaretli raporlar; değerler kaynağı belirtilmiş açık erişimli literatür numunelerinden (KARDEMİR değil). Beklenen değerler `expected.json`.
+- **Testler:** `pytest` (sahte sağlayıcı ile deterministik boru hattı) ve `scripts/live_eval.py` (gerçek Gemini uçtan uca; anahtar gerekir). Sahte sağlayıcı testlerinin başarısı gerçek yapay zekâ başarısı değildir.
+- **Kural denetimi:** `scripts/audit_rules.py` → `docs/phase-03/rule_audit.md`.

@@ -6,7 +6,7 @@ import Scheme2D from './Scheme2D';
 import { NodeDrawer } from './NodeDrawer';
 import { MaterialDock } from './NetworkPanel';
 import { Journey } from '../journey/Journey';
-import { EVIDENCE_LABEL } from './flowPlan';
+import { EVIDENCE_LABEL, useFlowPlan } from './flowPlan';
 import './karabuk.css';
 
 const Scene3D = lazy(() => import('./Scene3D'));
@@ -108,6 +108,7 @@ export default function KarabukView({ onExit }: { onExit(): void }) {
           <span className="evidence__mark" aria-hidden />
           Yol, ray, stok sahası: stilize çevre
         </div>
+        <PassportLegend />
       </aside>
 
       {!journeyOpen && panel !== 'journey-min' && (
@@ -124,5 +125,29 @@ export default function KarabukView({ onExit }: { onExit(): void }) {
 
       {selectedNode && <NodeDrawer id={selectedNode} onClose={() => selectNode(null)} />}
     </section>
+  );
+}
+
+/** Shown when a passport for the highlighted material exists: three states that must never be confused. */
+function PassportLegend() {
+  const plan = useFlowPlan();
+  const passport = useApp((s) => s.passport);
+  if (!plan.material || plan.verdicts.size === 0) return null;
+  return (
+    <div className="evidence__passport">
+      <div className="evidence__title mono">Pasaport: {passport?.sample.label}</div>
+      <div className="evidence__row evidence__row--fit">
+        <span className="evidence__mark" aria-hidden />
+        Tanımlı kriterlerde uygun / koşullu uygun (kural motoru)
+      </div>
+      <div className="evidence__row evidence__row--cand">
+        <span className="evidence__mark" aria-hidden />
+        Aday dönüşüm · veri yetersiz veya uygun değil
+      </div>
+      <div className="evidence__row evidence__row--real">
+        <span className="evidence__mark" aria-hidden />
+        Gerçek malzeme transferi: veri yok, gösterilmiyor
+      </div>
+    </div>
   );
 }

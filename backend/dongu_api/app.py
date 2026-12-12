@@ -1,21 +1,29 @@
 """DÖNGÜ2053 Industrial Intelligence API — FastAPI application.
 
-Read-only knowledge base endpoints + the rule-based compatibility check. No AI runs in Phase 02; the Phase 03
-integration points answer 501 so that clients can already code against them.
+Read-only knowledge base endpoints, the rule-based compatibility check and (Phase 03) the Material Passport AI:
+document/photo/text extraction with Google Gemini, deterministic validation and source-referenced retrieval (RAG).
 """
 
 from __future__ import annotations
 
 import csv
 import io
+import json
+import logging
+import os
+import time
 from typing import Literal, Optional
 
-from fastapi import FastAPI, HTTPException, Path, Query, Request
+from fastapi import FastAPI, File, Form, HTTPException, Path, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
+from pydantic import BaseModel, Field
 
 from . import __version__
+from .ai import AIError, get_provider
+from .ai import status as ai_status
+from .documents import UploadRejected, inspect_pdf, validate_upload, MAX_TEXT_CHARS
 from .engine import DISCLAIMER, evaluate_route
 from .kb import load
 from .models import (
@@ -38,7 +46,10 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=f"{API}/openapi.json",
 )
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+DEFAULT_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,https://dongu2053.vercel.app"
+CORS_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", DEFAULT_ORIGINS).split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+log = logging.getLogger("dongu_api")
 
 
 def _error(status: int, code: str, message: str, details: object = None) -> JSONResponse:
@@ -79,7 +90,7 @@ def health() -> dict:
         "version": __version__,
         "storage": "static-json (salt okunur bilgi tabanı)",
         "ruleset": kb.ruleset_id,
-        "ai": "Faz 02'de yapay zekâ entegrasyonu yok",
+        "ai": ai_status()["mode"],
         "counts": {
             "sources": len(kb.sources),
             "materials": len(kb.materials),
@@ -333,19 +344,195 @@ def compatibility_check(req: CompatibilityRequest) -> CompatibilityResponse:
     return CompatibilityResponse(materialId=req.materialId, sampleId=req.sampleId, results=results, disclaimer=DISCLAIMER)
 
 
-# ── Phase 03 integration points (not implemented on purpose) ────────────────
+# ── Phase 03: Material Passport AI ───────────────────────────────────────────
+# Uploaded files and texts are processed in memory only and never logged; only sizes and timings are.
+
+from . import passport_ai as pai  # noqa: E402
+from .rag import corpus, graph_context  # noqa: E402
+from .ratelimit import ai_limiter, search_limiter  # noqa: E402
+
+PRIVACY_NOTICE = (
+    "Yüklediğiniz belge, fotoğraf veya metin analiz için Google Gemini API'ye (harici yapay zekâ sağlayıcısı) gönderilir. "
+    "Dosyalar sunucuda kalıcı olarak saklanmaz, yalnızca bellekte işlenir ve içerikleri günlüğe yazılmaz. "
+    "Gizli/ticari belgeleri göndermeden önce bunu değerlendirin."
+)
 
 
-PHASE3 = "Faz 03 entegrasyon noktası — bu fazda yapay zekâ çalıştırılmıyor."
+def _client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for")
+    return (fwd.split(",")[0].strip() if fwd else None) or (request.client.host if request.client else "unknown")
 
 
-@app.post(f"{API}/passports/extract", tags=["Faz 03"], status_code=501)
-def extract_passport() -> None:
-    """PDF/görsel laboratuvar raporundan OCR + çok kipli yapay zekâ ile yapılandırılmış ölçüm çıkarımı (Faz 03)."""
-    raise HTTPException(status_code=501, detail=PHASE3)
+def _require_ai(request: Request, cost: int = 1):
+    provider = get_provider()
+    if provider is None:
+        raise _ApiError(503, "ai_not_configured", ai_status()["message"])
+    ok, msg = ai_limiter.check(_client_ip(request), cost)
+    if not ok:
+        raise _ApiError(429, "rate_limited", msg or "Sınır aşıldı.")
+    return provider
 
 
-@app.post(f"{API}/analysis/rag", tags=["Faz 03"], status_code=501)
-def rag_analysis() -> None:
-    """Bilgi grafı + kaynak belgeleri üzerinde kaynak referanslı analiz (Faz 03)."""
-    raise HTTPException(status_code=501, detail=PHASE3)
+class _ApiError(Exception):
+    def __init__(self, status: int, code: str, message: str):
+        super().__init__(message)
+        self.status, self.code, self.message = status, code, message
+
+
+@app.exception_handler(_ApiError)
+async def _api_error(_: Request, exc: _ApiError) -> JSONResponse:
+    return _error(exc.status, exc.code, exc.message)
+
+
+@app.exception_handler(AIError)
+async def _ai_error(_: Request, exc: AIError) -> JSONResponse:
+    return _error(exc.status, exc.code, exc.message)
+
+
+@app.get(f"{API}/ai/status", tags=["Yapay zekâ"])
+def get_ai_status() -> dict:
+    c = corpus()
+    st = ai_status()
+    return {
+        **st,
+        "retrieval": {
+            "documents": c.documents,
+            "chunks": len(c.chunks),
+            "documentChunks": sum(1 for x in c.chunks if x.kind == "document"),
+            "claimChunks": sum(1 for x in c.chunks if x.kind == "claim"),
+            "method": "hybrid-rrf(bm25+gemini-embedding)" if (c.vectors is not None and st["configured"]) else "bm25",
+            "embeddingsIndexed": c.vectors is not None,
+        },
+        "limits": {"ai": ai_limiter.snapshot(), "pdfMaxMB": 10, "pdfMaxPages": 15, "imageMaxMB": 8, "textMaxChars": MAX_TEXT_CHARS},
+        "privacyNotice": PRIVACY_NOTICE,
+        "demoModeSeparate": "Demo ve literatür numuneleri yapay zekâ kullanmaz; yapay zekâ analizi yalnızca yapılandırılmış sağlayıcıyla çalışır.",
+    }
+
+
+def _event(**kw) -> str:
+    return json.dumps(kw, ensure_ascii=False, default=str) + "\n"
+
+
+@app.post(f"{API}/passports/extract", tags=["Yapay zekâ"])
+async def passports_extract(
+    request: Request,
+    file: Optional[UploadFile] = File(default=None, description="PDF (≤10 MB, ≤15 sayfa) veya fotoğraf (PNG/JPEG/WEBP, ≤8 MB)"),
+    text: Optional[str] = Form(default=None, description="Doğal dilde teknik veri (≤8000 karakter)"),
+    materialHint: Optional[Literal["bfs", "sms", "mill-scale"]] = Form(default=None),
+    consent: bool = Form(default=False, description="Kullanıcı, içeriğin harici yapay zekâ sağlayıcısına gönderileceğini onayladı"),
+    explain: bool = Form(default=True, description="Tek numune varsa kaynak referanslı açıklamayı da üret"),
+):
+    """Material Passport AI. Yanıt NDJSON akışıdır: her satır bir olaydır (`stage` → gerçek işlem adımları, sonunda
+    `result` veya `error`). Ön koşul hataları (yapılandırma, onay, dosya) akış başlamadan HTTP hata koduyla döner."""
+    if not consent:
+        raise _ApiError(400, "consent_required", "Analiz için içeriğin harici yapay zekâ sağlayıcısına (Google Gemini) gönderilmesine onay verilmelidir.")
+    if (file is None) == (not (text or "").strip()):
+        raise _ApiError(400, "bad_input", "Bir dosya veya bir metin gönderin (ikisi birden değil).")
+    data = await file.read() if file is not None else None
+    if text is not None and len(text) > MAX_TEXT_CHARS:
+        raise _ApiError(413, "text_too_long", f"Metin en fazla {MAX_TEXT_CHARS} karakter olabilir.")
+    kind: str = "text"
+    insp = None
+    try:
+        if data is not None:
+            kind = validate_upload(data, file.content_type if file else None)
+            if kind == "pdf":
+                insp = inspect_pdf(data)
+    except UploadRejected as exc:
+        status = 413 if exc.code in ("too_large", "too_many_pages") else 415 if exc.code in ("unsupported_type", "type_mismatch") else 422
+        raise _ApiError(status, exc.code, exc.message) from exc
+    provider = _require_ai(request, cost=2 if explain else 1)
+    log.info("extract kind=%s bytes=%s pages=%s", kind, len(data) if data else len(text or ""), insp.page_count if insp else None)
+
+    def run():
+        t0 = time.time()
+        try:
+            if kind == "image":
+                yield _event(type="stage", stage="reading", status="done", detail="Fotoğraf doğrulandı.")
+                yield _event(type="stage", stage="extracting", status="running", detail="Görsel özellikler yapay zekâ ile inceleniyor (kimyasal bileşim çıkarılmaz).")
+                mime = {"\x89P": "image/png"}.get(data[:2].decode("latin1"), None) or ("image/jpeg" if data[:3] == b"\xff\xd8\xff" else "image/webp")
+                ph = pai.analyse_photo(provider, data, mime)
+                yield _event(type="stage", stage="extracting", status="done", detail=f"{len(ph.candidates)} aday malzeme kategorisi.")
+                p = pai.photo_to_passport(provider, ph)
+                yield _event(type="stage", stage="preparing", status="done", detail="Fotoğraf gözlemi hazırlandı; ölçüm içermez.")
+                yield _event(type="result", inputKind="image", passports=[p.model_dump()], photo=ph.model_dump(), elapsedMs=int((time.time() - t0) * 1000))
+                return
+            detail = (f"{insp.page_count} sayfa · metin katmanı: {len(insp.text_pages)} sayfa · taranmış (görüntü olarak gönderilecek): {len(insp.scanned_pages)} sayfa"
+                      if insp else f"{len(text or '')} karakter metin")
+            yield _event(type="stage", stage="reading", status="done", detail=detail)
+            yield _event(type="stage", stage="extracting", status="running", detail="Teknik ölçümler çıkarılıyor.")
+            signals = pai.doc_injection_signals(insp, text)
+            ex = pai.extract_document(provider, insp=insp, text=text, material_hint=materialHint)
+            yield _event(type="stage", stage="extracting", status="done", detail=f"{len(ex.samples)} numune, {sum(len(s.measurements) for s in ex.samples)} ölçüm bulundu.")
+            yield _event(type="stage", stage="validating", status="running", detail="Birimler, bazlar ve kaynak alıntıları doğrulanıyor.")
+            passports = pai.passports_from_extraction(ex, input_kind=kind, material_hint=materialHint, insp=insp, user_text=text, provider=provider, doc_signals=signals)
+            n_ver = sum(1 for p in passports for m in p.measurements if m.extraction_status == "verified_in_source_text")
+            yield _event(type="stage", stage="validating", status="done", detail=f"{n_ver} ölçüm kaynak metinde doğrulandı; kural motoru çalıştı.")
+            supported = [p for p in passports if p.material_type]
+            if explain and len(supported) == 1 and len(passports) == 1:
+                yield _event(type="stage", stage="searching", status="running", detail="Bilimsel kaynaklar aranıyor.")
+                try:
+                    pai.explain(provider, supported[0])
+                    yield _event(type="stage", stage="searching", status="done", detail=f"{supported[0].retrieval['chunksRetrieved'] if supported[0].retrieval else 0} kaynak parçası; {len(supported[0].evidence_references)} atıf doğrulandı.")
+                except AIError as exc:
+                    supported[0].explanation_status = "failed"
+                    supported[0].explanation_limitations = [exc.message]
+                    yield _event(type="stage", stage="searching", status="failed", detail=exc.message)
+            elif len(passports) > 1:
+                yield _event(type="stage", stage="searching", status="skipped", detail="Birden fazla numune bulundu: kaynak araması seçtiğiniz numune için yapılacak.")
+            yield _event(type="stage", stage="preparing", status="done", detail="Malzeme pasaportu hazırlandı.")
+            yield _event(type="result", inputKind=kind, passports=[p.model_dump() for p in passports], documentKind=ex.document_kind, elapsedMs=int((time.time() - t0) * 1000))
+        except AIError as exc:
+            yield _event(type="error", code=exc.code, message=exc.message)
+        except Exception:  # noqa: BLE001
+            log.exception("extract failed")
+            yield _event(type="error", code="internal", message="Analiz sırasında beklenmeyen bir hata oluştu.")
+
+    return StreamingResponse(run(), media_type="application/x-ndjson", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+class PassportBody(BaseModel):
+    passport: pai.MaterialPassportAI
+    ruleset: Literal["reference", "demo"] = "reference"
+    buyerSpec: dict[str, float] = Field(default_factory=dict)
+
+
+@app.post(f"{API}/passports/validate", tags=["Yapay zekâ"], response_model=pai.MaterialPassportAI)
+def passports_validate(body: PassportBody) -> pai.MaterialPassportAI:
+    """Deterministik doğrulama (yapay zekâ çağrısı yok): kullanıcı düzeltmelerini normalize eder, kuralları uygular,
+    kritik eksikleri ve uyarıları yeniden hesaplar."""
+    for key in body.buyerSpec:
+        rule = load().requirement(key)
+        if rule is None or not rule.configurable:
+            raise HTTPException(status_code=400, detail=f"'{key}' ayarlanabilir bir kural değil.")
+    return pai.validate_passport(body.passport, ruleset=body.ruleset, buyer_spec=body.buyerSpec)
+
+
+@app.post(f"{API}/passports/explain", tags=["Yapay zekâ"], response_model=pai.MaterialPassportAI)
+def passports_explain(request: Request, body: PassportBody) -> pai.MaterialPassportAI:
+    """Seçilen numune için kaynak referanslı açıklama (RAG + yapay zekâ). Atıflar getirilen parçalarla karşılaştırılır."""
+    provider = _require_ai(request)
+    p = pai.validate_passport(body.passport, ruleset=body.ruleset, buyer_spec=body.buyerSpec)
+    return pai.explain(provider, p)
+
+
+class SearchBody(BaseModel):
+    query: str = Field(min_length=2, max_length=500)
+    materialId: Optional[Literal["bfs", "sms", "mill-scale"]] = None
+    process: Optional[str] = None
+    kinds: Optional[list[Literal["document", "claim"]]] = None
+    k: int = Field(default=8, ge=1, le=20)
+
+
+@app.post(f"{API}/knowledge/search", tags=["Yapay zekâ"])
+def knowledge_search(request: Request, body: SearchBody) -> dict:
+    """Bilimsel bilgi tabanında arama (BM25; gömme indeksi varsa hibrit). Malzemeye göre dönüşüm ilişkilerini de döndürür."""
+    ok, msg = search_limiter.check(_client_ip(request))
+    if not ok:
+        raise _ApiError(429, "rate_limited", msg or "Sınır aşıldı.")
+    res = corpus().search(body.query, material=body.materialId, process=body.process, kinds=body.kinds, k=body.k)
+    res["graph"] = graph_context(body.materialId) if body.materialId else []
+    res["note"] = "Sonuçlar açık erişimli bilimsel belgelerden ve kaynak kataloğundaki iddia kayıtlarından gelir; telifli standartlar indekslenmemiştir."
+    if not res["results"]:
+        res["note"] += " Bu sorgu için yeterli kanıt bulunamadı."
+    return res

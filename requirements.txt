@@ -1,3 +1,8 @@
 # Python runtime for the Vercel function api/index.py (FastAPI backend in backend/dongu_api).
 fastapi==0.115.14
 pydantic>=2.7,<3
+# Phase 03 — Material Passport AI
+google-genai>=1.20            # Gemini API (structured output, multimodal, embeddings)
+pymupdf>=1.24                 # PDF text layer, tables, page rendering for scanned pages
+python-multipart>=0.0.9       # multipart uploads
+numpy>=1.26                   # optional embedding index (knowledge/corpus/embeddings.npy)

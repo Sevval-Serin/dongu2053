@@ -1,0 +1,32 @@
+{
+  "description": "Bilimsel RAG külliyatı (Faz 03). Yalnızca tam metnine yasal olarak erişilebilen açık erişimli belgeler indekslenir. Telifli standartlar (TS EN …) indekslenmez. scripts/build_corpus.py bu listeyi indirir, sayfa/bölüm/tablo metadata'sıyla parçalara böler ve knowledge/corpus/chunks.jsonl dosyasını üretir. Belge metinleri lisans koşullarına göre (atıf, değiştirmeden) saklanır.",
+  "documents": [
+    { "sourceId": "chen-2026", "kind": "pdf", "url": "https://www.mdpi.com/2075-5309/16/11/2073/pdf", "license": "CC BY 4.0", "materials": ["bfs"], "processes": ["slag-granulation", "slag-grinding", "cement"] },
+    { "sourceId": "humad-2019", "kind": "pdf", "url": "https://www.mdpi.com/1996-1944/12/20/3447/pdf", "license": "CC BY 4.0", "materials": ["bfs"], "processes": ["slag-grinding", "cement"] },
+    { "sourceId": "yusslee-2023", "kind": "pmc-xml", "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9938476/fullTextXML", "license": "CC BY-NC-ND 4.0 (ticari olmayan kullanım; metin değiştirilmeden saklanır)", "materials": ["bfs"], "processes": ["cement"] },
+    { "sourceId": "diaz-piloneta-2022", "kind": "pdf", "url": "https://www.mdpi.com/2073-445X/11/2/224/pdf", "license": "CC BY 4.0", "materials": ["sms"], "processes": ["slag-processing", "metal-recovery", "aggregate"] },
+    { "sourceId": "brand-fanijo-2020", "kind": "pdf", "url": "https://www.mdpi.com/2076-3417/10/22/8210/pdf", "license": "CC BY 4.0", "materials": ["sms"], "processes": ["aggregate", "slag-processing"] },
+    { "sourceId": "lan-2022", "kind": "pdf", "url": "https://www.mdpi.com/2075-4701/12/5/742/pdf", "license": "CC BY 4.0", "materials": ["sms"], "processes": ["slag-processing", "aggregate"] },
+    { "sourceId": "vollprecht-2022", "kind": "pdf", "url": "https://www.mdpi.com/2313-4321/7/6/84/pdf", "license": "CC BY 4.0", "materials": ["sms"], "processes": ["aggregate"] },
+    { "sourceId": "ovcacikova-2020", "kind": "pmc-xml", "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7216004/fullTextXML", "license": "CC BY 4.0", "materials": ["mill-scale"], "processes": ["scale-pretreatment", "sinter"] },
+    { "sourceId": "iluțiu-varvara-2020", "kind": "pdf", "url": "https://www.mdpi.com/2504-3900/63/1/14/pdf", "license": "CC BY 4.0", "materials": ["mill-scale"], "processes": ["scale-pretreatment"] },
+    { "sourceId": "alghtani-2022", "kind": "pdf", "url": "https://www.scielo.br/j/mr/a/DcWKnd9tzcnxqRkSwv7DQGj/?format=pdf&lang=en", "license": "CC BY 4.0", "materials": ["mill-scale"], "processes": ["scale-pretreatment", "sinter"] },
+    { "sourceId": "fhwa-rd-97-148-bfs", "kind": "html", "url": "https://www.fhwa.dot.gov/publications/research/infrastructure/structures/97148/bfs1.cfm", "license": "ABD federal kamu malı (public domain)", "materials": ["bfs"], "processes": ["aggregate", "slag-granulation"] },
+    { "sourceId": "fhwa-rd-97-148-bfs", "kind": "html", "url": "https://www.fhwa.dot.gov/publications/research/infrastructure/structures/97148/bfs2.cfm", "license": "ABD federal kamu malı (public domain)", "materials": ["bfs"], "processes": ["aggregate", "road"] },
+    { "sourceId": "fhwa-rd-97-148-bfs", "kind": "html", "url": "https://www.fhwa.dot.gov/publications/research/infrastructure/structures/97148/bfs3.cfm", "license": "ABD federal kamu malı (public domain)", "materials": ["bfs"], "processes": ["aggregate", "road"] },
+    { "sourceId": "fhwa-rd-97-148-bfs", "kind": "html", "url": "https://www.fhwa.dot.gov/publications/research/infrastructure/structures/97148/bfs4.cfm", "license": "ABD federal kamu malı (public domain)", "materials": ["bfs"], "processes": ["aggregate", "road"] },
+    { "sourceId": "fhwa-rd-97-148-ss", "kind": "html", "url": "https://www.fhwa.dot.gov/publications/research/infrastructure/structures/97148/ssa1.cfm", "license": "ABD federal kamu malı (public domain)", "materials": ["sms"], "processes": ["aggregate", "metal-recovery", "slag-processing"] },
+    { "sourceId": "fhwa-rd-97-148-ss", "kind": "html", "url": "https://www.fhwa.dot.gov/publications/research/infrastructure/structures/97148/ssa2.cfm", "license": "ABD federal kamu malı (public domain)", "materials": ["sms"], "processes": ["aggregate", "road"] },
+    { "sourceId": "fhwa-rd-97-148-ss", "kind": "html", "url": "https://www.fhwa.dot.gov/publications/research/infrastructure/structures/97148/ssa3.cfm", "license": "ABD federal kamu malı (public domain)", "materials": ["sms"], "processes": ["aggregate", "road"] }
+  ],
+  "excluded": [
+    { "sourceId": "ts-en-15167-1", "reason": "Telifli standart; tam metin erişimi yok — indekslenmedi." },
+    { "sourceId": "ts-en-197-1", "reason": "Telifli standart; tam metin erişimi yok — indekslenmedi." },
+    { "sourceId": "ts-en-13242", "reason": "Telifli standart; tam metin erişimi yok — indekslenmedi." },
+    { "sourceId": "ts-en-13043", "reason": "Telifli standart; tam metin erişimi yok — indekslenmedi." },
+    { "sourceId": "en-1744-1", "reason": "Telifli standart; tam metin erişimi yok — indekslenmedi." },
+    { "sourceId": "kardemir-sr-2021", "reason": "Açık lisanslı değil; tam metin depoda saklanmaz. Yalnızca sources.json'daki sayfa referanslı iddia kayıtları 'claim' parçası olarak indekslenir." },
+    { "sourceId": "euroslag", "reason": "Yalnızca kurum sitesi belirlendi; belge işlenmedi." },
+    { "sourceId": "jrc-bref-is", "reason": "Yalnızca kurum sitesi belirlendi; belge işlenmedi." }
+  ]
+}

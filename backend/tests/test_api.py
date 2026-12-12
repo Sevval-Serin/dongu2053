@@ -115,8 +115,9 @@ def test_requirements_filter():
     assert {x["id"] for x in r["requirements"]} == {"r-ms-fe", "r-ms-oil", "r-ms-moist", "r-ms-size"}
 
 
-def test_phase3_points_are_not_implemented():
-    assert client.post("/api/v1/passports/extract").status_code == 501
+def test_extract_requires_consent():
+    r = client.post("/api/v1/passports/extract", data={"text": "CaO 40"})
+    assert r.status_code == 400 and r.json()["error"]["code"] == "consent_required"
 
 
 def test_compatibility_validation_errors():

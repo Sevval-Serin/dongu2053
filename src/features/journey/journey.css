@@ -728,3 +728,51 @@
   color: var(--scale);
   border-color: var(--scale);
 }
+
+/* ── Phase 03: Material Passport AI ── */
+.passport__demo--ai { color: var(--ok); border-color: var(--ok); }
+.aip { display: grid; gap: 12px; }
+.aip__steps { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--paper-mute); }
+.aip__steps li { flex: 1; padding: 6px 8px; border: 1px solid var(--line-soft); border-radius: var(--radius); }
+.aip__steps li.is-on { color: var(--paper); border-color: var(--paper-dim); }
+.aip__text {
+  width: 100%; box-sizing: border-box; background: var(--ink-0); color: inherit; font: inherit; font-size: 13px;
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; resize: vertical; margin-bottom: 10px;
+}
+.aip__check { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--paper-mute); margin: 8px 0; }
+.aip__consent { color: var(--paper); border-left: 2px solid var(--warn); padding-left: 8px; }
+.aip__model { display: block; margin-top: 6px; font-size: 11px; }
+.aip__stages { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; font-size: 13px; }
+.aip__stages li { display: grid; grid-template-columns: 12px 1fr; column-gap: 8px; align-items: center; color: var(--paper-mute); }
+.aip__stages li[data-status='done'] { color: var(--paper); }
+.aip__stages li[data-status='failed'] { color: var(--bad); }
+.aip__detail { grid-column: 2; font-size: 11px; color: var(--paper-mute); }
+.aip__dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--paper-mute); }
+.aip__stages li[data-status='running'] .aip__dot { border-color: var(--warn); background: var(--warn); animation: aip-pulse 1s ease-in-out infinite alternate; }
+.aip__stages li[data-status='done'] .aip__dot { background: var(--ok); border-color: var(--ok); }
+.aip__stages li[data-status='failed'] .aip__dot { background: var(--bad); border-color: var(--bad); }
+.aip__stages li[data-status='skipped'] .aip__dot { border-style: dashed; }
+@keyframes aip-pulse { from { opacity: 0.35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .aip__stages li[data-status='running'] .aip__dot { animation: none; } }
+.aip__review { display: grid; gap: 14px; }
+.aip__summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 0; }
+.aip__summary dt { font-size: 11px; color: var(--paper-mute); text-transform: uppercase; letter-spacing: 0.04em; }
+.aip__summary dd { margin: 2px 0 0; }
+.aip__block h4 { margin: 0 0 6px; font-size: 13px; }
+.aip__warnings, .aip__limits { margin: 0; padding-left: 18px; font-size: 12px; color: var(--warn); display: grid; gap: 4px; }
+.aip__limits { color: var(--paper-mute); }
+.aip__tablewrap { overflow-x: auto; }
+.aip__table { font-size: 12px; min-width: 640px; }
+.aip__table tr[data-usable='false'] td:first-child { opacity: 0.75; }
+.aip__table td { vertical-align: top; }
+.aip__val, .aip__unit {
+  background: var(--ink-0); color: inherit; border: 1px solid var(--line); border-radius: var(--radius); font: inherit; padding: 3px 5px;
+}
+.aip__val { width: 76px; }
+.aip__unit { width: 54px; margin-left: 4px; }
+.aip__src q { font-size: 11px; color: var(--paper-mute); quotes: '“' '”'; }
+.aip__missing, .aip__claims, .aip__refs { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; }
+.aip__claims { font-size: 12px; margin-top: 4px; }
+.aip__route { margin-bottom: 10px; }
+.aip__cite { font-size: 11px; color: var(--ok); white-space: normal; }
+.aip__samples p { margin: 0 0 6px; }

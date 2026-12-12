@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { MaterialId, MaterialMeasurement, MaterialPassport } from '../../domain/models';
 import { prov } from '../../domain/provenance';
 import { DEMO_PASSPORTS } from '../../data/demo';
@@ -6,11 +6,14 @@ import { MATERIALS, MATERIAL_BY_ID, ROUTE_BY_ID } from '../../data/materials';
 import { evaluatePassport, VERDICT_META } from '../../engine/compatibility';
 import { SAMPLES, SOURCE_BY_ID } from '../../knowledge';
 import { sampleToPassport } from '../../knowledge/samples';
-import { extractPassport } from '../../services/intelligence';
+import { downloadJson } from '../../services/passportAI';
 import { useApp } from '../../state/store';
 import { ProvenanceTag, QuantityValue } from '../../ui/Provenance';
+import { AIPassportFlow, ExplanationBlock } from './AIPassportFlow';
 
-type Source = 'sample' | 'demo' | 'file' | 'manual';
+type Source = 'sample' | 'demo' | 'ai' | 'manual';
+
+const VERIFICATION_LABEL = { ai_extracted_unverified: 'kullanıcı onayı yok', partially_user_verified: 'kısmen onaylandı', user_verified: 'kullanıcı onayladı' } as const;
 
 const BASIS_LABEL = { DRY: 'kuru baz', AS_RECEIVED: 'teslim alındığı hâliyle', NOT_STATED: 'baz belirtilmemiş' } as const;
 
@@ -63,7 +66,7 @@ export function PassportStage() {
               [
                 ['sample', 'Gerçek numune'],
                 ['demo', 'Demo numune'],
-                ['file', 'Rapor / fotoğraf'],
+                ['ai', 'Yapay zekâ analizi'],
                 ['manual', 'Manuel ölçüm'],
               ] as [Source, string][]
             ).map(([k, label]) => (
@@ -74,7 +77,7 @@ export function PassportStage() {
           </div>
           {source === 'sample' && <SampleSource material={material} />}
           {source === 'demo' && <DemoSource material={material} />}
-          {source === 'file' && <FileSource material={material} />}
+          {source === 'ai' && <AIPassportFlow material={material} />}
           {source === 'manual' && <ManualSource material={material} />}
         </div>
       )}
@@ -128,63 +131,6 @@ function DemoSource({ material }: { material: MaterialId }) {
       <button className="btn btn--primary" onClick={() => setPassport(structuredClone(DEMO_PASSPORTS[material]))}>
         Demo pasaportu yükle
       </button>
-    </div>
-  );
-}
-
-function FileSource({ material }: { material: MaterialId }) {
-  // `material` is the hint passed to the Phase 03 extraction service.
-  const setPassport = useApp((s) => s.setPassport);
-  const [file, setFile] = useState<File | null>(null);
-  const [url, setUrl] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-
-  useEffect(() => () => {
-    if (url) URL.revokeObjectURL(url);
-  }, [url]);
-
-  const onFile = async (f: File | undefined) => {
-    if (!f) return;
-    if (url) URL.revokeObjectURL(url);
-    setFile(f);
-    setUrl(URL.createObjectURL(f));
-    const r = await extractPassport();
-    setMessage(r.status === 'unavailable' ? r.reason : null);
-  };
-
-  return (
-    <div className="source">
-      <label className="dropzone">
-        <input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => void onFile(e.target.files?.[0])} />
-        <span className="dropzone__title">Laboratuvar raporu (PDF) veya fotoğraf seçin</span>
-        <span className="dropzone__hint">Dosya yalnızca tarayıcınızda önizlenir; sunucuya gönderilmez.</span>
-      </label>
-      {file && url && (
-        <div className="preview">
-          <div className="preview__meta mono">
-            {file.name} · {(file.size / 1024).toFixed(0)} KB
-          </div>
-          {file.type === 'application/pdf' ? (
-            <object data={url} type="application/pdf" className="preview__doc" aria-label="PDF önizleme">
-              <p>PDF önizlemesi bu tarayıcıda desteklenmiyor.</p>
-            </object>
-          ) : (
-            <img src={url} alt="Yüklenen görsel önizlemesi" className="preview__img" />
-          )}
-          {message && <p className="notice">{message}</p>}
-          <button
-            className="btn"
-            onClick={() => {
-              const p = emptyPassport(material, file.name);
-              p.attachments = [{ name: file.name, mime: file.type, size: file.size, previewUrl: url, extraction: 'unavailable' }];
-              setPassport(p);
-            }}
-          >
-            Dosyayı ekleyerek boş pasaport oluştur
-          </button>
-          <p className="journey__hint">Fotoğraftan kimyasal bileşim, tehlike sınıfı veya teknik uygunluk çıkarılmaz. Ölçümleri sonraki adımda elle girebilirsiniz.</p>
-        </div>
-      )}
     </div>
   );
 }
@@ -276,7 +222,7 @@ function ManualSource({ material, existing }: { material: MaterialId; existing?:
 }
 
 function PassportCard({ passport }: { passport: MaterialPassport }) {
-  const { setPassport, setStage, ruleset, buyerSpec } = useApp();
+  const { setPassport, setStage, ruleset, buyerSpec, setFlowMaterial, setPanel } = useApp();
   const [editing, setEditing] = useState(false);
   const def = MATERIAL_BY_ID[passport.sample.materialId];
   const results = evaluatePassport(passport, def.routeIds, { ruleset, buyerSpec });
@@ -305,6 +251,7 @@ function PassportCard({ passport }: { passport: MaterialPassport }) {
         <span className="mono passport__kicker">Dijital Malzeme Pasaportu</span>
         {passport.isDemo && <span className="passport__demo mono">Demo · simülasyon</span>}
         {literature && <span className="passport__demo passport__demo--lit mono">Literatür numunesi · KARDEMİR değil</span>}
+        {passport.ai && <span className="passport__demo passport__demo--ai mono">Yapay zekâ analizi · {VERIFICATION_LABEL[passport.ai.verification_status]}</span>}
       </header>
       <h3 className="passport__name">{def.name}</h3>
       <p className="passport__sample">{passport.sample.label}</p>
@@ -375,6 +322,8 @@ function PassportCard({ passport }: { passport: MaterialPassport }) {
         </ul>
       </div>
 
+      {passport.ai && <ExplanationBlock p={passport.ai} />}
+
       <details className="passport__details">
         <summary>Teknik ayrıntılar ({measured} ölçüm)</summary>
         <table className="ledger">
@@ -408,20 +357,39 @@ function PassportCard({ passport }: { passport: MaterialPassport }) {
             ))}
           </tbody>
         </table>
-        {passport.attachments.map((a) => (
-          <p key={a.name} className="passport__fine">
-            Ek: {a.name} — çıkarım yapılmadı (Faz 03).
+        {passport.ai && (
+          <p className="passport__fine">
+            Yapay zekâ çıkarımı: {passport.ai.provenance.provider as string} · {passport.ai.provenance.model as string} · doğrulama:{' '}
+            {VERIFICATION_LABEL[passport.ai.verification_status]}. Tabloda yalnızca kaynak metinde doğrulanan veya kullanıcının onayladığı değerler yer alır.
           </p>
-        ))}
+        )}
       </details>
 
       <div className="passport__actions">
         <button className="btn btn--primary btn--small" onClick={() => setStage(1)}>
           Uygunluğu değerlendir →
         </button>
-        <button className="btn btn--small" onClick={() => setEditing(true)}>
-          Ölçümleri düzenle
-        </button>
+        {passport.ai ? (
+          <>
+            <button
+              className="btn btn--small"
+              onClick={() => {
+                setFlowMaterial(passport.sample.materialId);
+                setPanel('journey-min');
+              }}
+              title="İlgili süreçleri ve aday dönüşümleri Karabük sahnesinde vurgula"
+            >
+              Karabük’te göster
+            </button>
+            <button className="btn btn--small" onClick={() => downloadJson(passport.ai!)}>
+              JSON indir
+            </button>
+          </>
+        ) : (
+          <button className="btn btn--small" onClick={() => setEditing(true)}>
+            Ölçümleri düzenle
+          </button>
+        )}
         <button className="btn btn--ghost btn--small" onClick={() => setPassport(null)}>
           Yeni pasaport
         </button>

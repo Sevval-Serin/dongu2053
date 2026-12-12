@@ -1,3 +1,5 @@
+import type { AIPassport } from '../services/passportAI';
+
 /**
  * DÖNGÜ2053 — central domain model.
  * Every value that can be shown to a user carries a DataProvenance so that verified facility data,
@@ -191,6 +193,8 @@ export interface MaterialPassport {
   measurements: MaterialMeasurement[];
   attachments: Attachment[];
   createdAt: string;
+  /** Phase 03: the full Material Passport AI record (extraction, verification, citations) when created by AI analysis. */
+  ai?: AIPassport;
 }
 
 // ───────────────────────────── Industry ─────────────────────────────

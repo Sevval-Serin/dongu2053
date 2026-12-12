@@ -8,26 +8,13 @@ import { api } from './api';
  * Service boundary between UI and intelligence.
  * Phase 02: the rule engine runs on the FastAPI backend when it is reachable and in the browser otherwise; both
  * implementations are tested against the same vectors (knowledge/test-vectors/compatibility.json).
- * Phase 03: document extraction (OCR + multimodal AI), RAG over the knowledge graph and source-referenced analysis plug
- * into `extractPassport` / the API's 501 integration points. Secrets live only on the server.
+ * Phase 03: document/photo/text analysis with real AI, validation and cited retrieval live in ./passportAI.ts (backend
+ * only — secrets never reach the browser).
  */
-export type ExtractionResult =
-  | { status: 'unavailable'; reason: string }
-  | { status: 'done'; passport: MaterialPassport };
 
 export interface EvaluationOutcome {
   results: CompatibilityResult[];
   engine: 'api' | 'browser';
-}
-
-const UNAVAILABLE: ExtractionResult = {
-  status: 'unavailable',
-  reason: 'Belge ve fotoğraftan teknik veri çıkarımı (OCR + çok kipli yapay zekâ) Faz 03’te etkinleşecek. Bu dosyadan hiçbir değer üretilmedi.',
-};
-
-export async function extractPassport(): Promise<ExtractionResult> {
-  // Deliberately NOT producing any values from an uploaded file in Phase 02.
-  return UNAVAILABLE;
 }
 
 export async function evaluate(passport: MaterialPassport, routeIds: string[], opts: EvalOptions): Promise<EvaluationOutcome> {

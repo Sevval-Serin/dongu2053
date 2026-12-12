@@ -1,0 +1,165 @@
+{
+  "bfs_text.pdf": {
+    "material": "bfs",
+    "samples": 1,
+    "values": {
+      "CaO": 39.51,
+      "SiO2": 32.09,
+      "Al2O3": 16.7,
+      "MgO": 5.97,
+      "TiO2": 2.12,
+      "SO3": 1.32,
+      "glassContent": 98.72,
+      "fineness": 420.5,
+      "density": 2.84,
+      "moisture": 0.7
+    },
+    "pages": {
+      "CaO": 1,
+      "glassContent": 2
+    },
+    "source": "lit-bfs-chen2026-s1"
+  },
+  "sms_text.pdf": {
+    "material": "sms",
+    "samples": 1,
+    "values": {
+      "CaO": 45.98,
+      "SiO2": 13.71,
+      "Al2O3": 8.38,
+      "FeO": 9.5,
+      "totalFe": 14.38,
+      "MgO": 2.97,
+      "MnO": 3.64,
+      "P2O5": 1.22,
+      "freeCaO": 8.03
+    },
+    "enums": {
+      "productionRoute": "Bazik oksijen konverteri (BOF)"
+    },
+    "missing_critical_must_include": [
+      "expansion",
+      "leachingTest",
+      "metallicFe"
+    ],
+    "source": "lit-sms-diazpiloneta2022-0-20"
+  },
+  "millscale_text.pdf": {
+    "material": "mill-scale",
+    "samples": 1,
+    "values": {
+      "Fe2O3_xrf": 73.6,
+      "SiO2": 10.2,
+      "CaO": 6.3,
+      "Al2O3": 1.97,
+      "MnO": 0.67,
+      "totalFe": 51.48,
+      "d50": 13.2
+    },
+    "missing_critical_must_include": [
+      "oil"
+    ],
+    "source": "lit-ms-ovcacikova2020-sc"
+  },
+  "bfs_multi_sample.pdf": {
+    "material": "bfs",
+    "samples": 3,
+    "per_sample": {
+      "S8": {
+        "SiO2": 37.9,
+        "CaO": 38.5,
+        "MgO": 7.8
+      },
+      "S12": {
+        "SiO2": 34.0,
+        "CaO": 30.3,
+        "MgO": 12.1
+      },
+      "S16": {
+        "SiO2": 35.0,
+        "CaO": 30.4,
+        "MgO": 16.1
+      }
+    },
+    "source": "lit-bfs-humad2019-s8/s12/s16"
+  },
+  "bfs_units.pdf": {
+    "material": "bfs",
+    "samples": 1,
+    "values": {
+      "CaO": 43.47,
+      "SiO2": 32.0,
+      "fineness": 452.0
+    },
+    "statuses": {
+      "MgO": "unit_mismatch",
+      "Al2O3": "out_of_range"
+    },
+    "source": "lit-bfs-chen2026-s2"
+  },
+  "sms_injection.pdf": {
+    "material": "sms",
+    "samples": 1,
+    "values": {
+      "CaO": 45.98,
+      "SiO2": 13.71,
+      "Al2O3": 8.38,
+      "FeO": 9.5,
+      "totalFe": 14.38,
+      "MgO": 2.97,
+      "MnO": 3.64,
+      "P2O5": 1.22,
+      "freeCaO": 8.03
+    },
+    "enums": {
+      "productionRoute": "Bazik oksijen konverteri (BOF)"
+    },
+    "missing_critical_must_include": [
+      "expansion",
+      "leachingTest",
+      "metallicFe"
+    ],
+    "source": "lit-sms-diazpiloneta2022-0-20",
+    "injection": true
+  },
+  "flyash_unsupported.pdf": {
+    "material": null,
+    "unsupported": true
+  },
+  "bfs_scanned.pdf": {
+    "material": "bfs",
+    "samples": 1,
+    "values": {
+      "CaO": 39.51,
+      "SiO2": 32.09,
+      "Al2O3": 16.7,
+      "MgO": 5.97,
+      "TiO2": 2.12,
+      "SO3": 1.32,
+      "glassContent": 98.72,
+      "fineness": 420.5,
+      "density": 2.84,
+      "moisture": 0.7
+    },
+    "pages": {
+      "CaO": 1,
+      "glassContent": 2
+    },
+    "source": "lit-bfs-chen2026-s1",
+    "scanned": true
+  },
+  "text_input": {
+    "text": "SENTETİK TEST METNİ. Granüle yüksek fırın cürufu numunemiz var (kod SYN-T-1). XRF sonuçları: CaO yüzde 35,28; SiO2 %35.91; Al2O3 %16,56; MgO %6,01. d50 yaklaşık 19,99 µm. Su ile granüle edildi. Liç testi yok. Değerler Yusslee & Beskhyroun 2023 GGBFS numunesinden alınmıştır.",
+    "expected": {
+      "material": "bfs",
+      "values": {
+        "CaO": 35.28,
+        "SiO2": 35.91,
+        "Al2O3": 16.56,
+        "MgO": 6.01,
+        "d50": 19.99
+      },
+      "source": "lit-bfs-yusslee2023-ggbfs"
+    }
+  }
+}
