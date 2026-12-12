@@ -2,7 +2,7 @@
 
 Method (hackathon scale, ~430 chunks, no external vector DB):
   1. BM25 keyword retrieval (always available, deterministic, offline).
-  2. Optional semantic retrieval: if knowledge/corpus/embeddings.npy exists (scripts/build_embeddings.py, Gemini
+  2. Optional semantic retrieval: if knowledge/corpus/embeddings.json exists (scripts/build_embeddings.py, Gemini
      embeddings) and the AI provider is configured, the query is embedded and cosine similarity is fused with BM25 by
      reciprocal-rank fusion (RRF). The response always states which method actually ran.
   3. Metadata filter on material (and optionally process / source kind).
@@ -114,6 +114,12 @@ class Chunk:
 SEMANTIC_MIN = 0.62  # cosine; semantic-only hits below this are dropped
 
 
+def _unit(v) -> list[float]:
+    vals = [float(x) for x in v]
+    n = math.sqrt(math.fsum(x * x for x in vals)) or 1e-9
+    return [x / n for x in vals]
+
+
 class Corpus:
     K1 = 1.4
     B = 0.75
@@ -134,19 +140,20 @@ class Corpus:
         self._load_vectors()
 
     def _load_vectors(self) -> None:
-        base = knowledge_dir() / "corpus"
-        vec, ids = base / "embeddings.npy", base / "embeddings.ids.json"
-        if vec.is_file() and ids.is_file():
-            try:
-                import numpy as np
-
-                self.vectors = np.load(vec).astype("float32")
-                meta = json.loads(ids.read_text(encoding="utf-8"))
-                self.vector_ids = meta["ids"] if isinstance(meta, dict) else meta
-                norms = np.linalg.norm(self.vectors, axis=1, keepdims=True)
-                self.vectors = self.vectors / np.maximum(norms, 1e-9)
-            except Exception:  # noqa: BLE001 - embeddings are optional
-                self.vectors = None
+        # Precomputed with scripts/build_embeddings.py and stored as JSON, so the serverless bundle needs no numpy.
+        path = knowledge_dir() / "corpus" / "embeddings.json"
+        if not path.is_file():
+            return
+        try:
+            meta = json.loads(path.read_text(encoding="utf-8"))
+            ids, rows = meta["ids"], meta["vectors"]
+            if len(ids) != len(rows):
+                return
+            self.vectors = [_unit(r) for r in rows]
+            self.vector_ids = list(ids)
+        except Exception:  # noqa: BLE001 - embeddings are optional
+            self.vectors = None
+            self.vector_ids = []
 
     @property
     def documents(self) -> int:
@@ -178,17 +185,13 @@ class Corpus:
             qv = p.embed([expand_query(query)], kind="query")[0]
         except AIError:
             return None
-        import numpy as np
-
-        v = np.asarray(qv, dtype="float32")
-        v = v / max(float(np.linalg.norm(v)), 1e-9)
-        sims = self.vectors @ v
+        v = _unit(qv)
         idx = {cid: i for i, cid in enumerate(self.vector_ids)}
         out = []
         for ci, c in enumerate(self.chunks):
             j = idx.get(c.id)
-            if j is not None:
-                out.append((ci, float(sims[j])))
+            if j is not None and len(self.vectors[j]) == len(v):
+                out.append((ci, math.fsum(a * b for a, b in zip(self.vectors[j], v))))
         return sorted(out, key=lambda x: -x[1])
 
     def search(self, query: str, *, material: Optional[str] = None, process: Optional[str] = None, kinds: Optional[list[str]] = None,

@@ -1,17 +1,18 @@
-"""Build the optional dense index for hybrid retrieval: knowledge/corpus/embeddings.npy + embeddings.ids.json.
+"""Build the optional dense index for hybrid retrieval: knowledge/corpus/embeddings.json.
 
 Embeds every chunk of knowledge/corpus/chunks.jsonl with the configured provider (Gemini embedding model,
-task RETRIEVAL_DOCUMENT, 768 dims). Without this file retrieval is BM25 only (still fully functional).
+task RETRIEVAL_DOCUMENT, 768 dims) and stores the unit-normalised vectors as JSON. The serverless function only
+reads this file (pure Python cosine), so it needs neither numpy nor a local embedding model.
+Without this file retrieval is BM25 only (still fully functional).
 Requires GEMINI_API_KEY in backend/.env. Never prints the key.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
-
-import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
@@ -29,11 +30,14 @@ def main() -> int:
     chunks = [json.loads(line) for line in (corpus_dir / "chunks.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
     texts = [f"{c['title']} — {c.get('section') or ''}\n{c['text']}"[:6000] for c in chunks]
     vecs = provider.embed(texts, kind="document")
-    arr = np.asarray(vecs, dtype=np.float32)
-    arr /= np.linalg.norm(arr, axis=1, keepdims=True) + 1e-9
-    np.save(corpus_dir / "embeddings.npy", arr)
-    (corpus_dir / "embeddings.ids.json").write_text(json.dumps({"model": provider.embed_model, "ids": [c["id"] for c in chunks]}), encoding="utf-8")
-    print(f"{arr.shape[0]} parça · {arr.shape[1]} boyut · model {provider.embed_model}")
+    rows = []
+    for v in vecs:
+        n = math.sqrt(math.fsum(float(x) * float(x) for x in v)) or 1e-9
+        rows.append([round(float(x) / n, 6) for x in v])
+    dim = len(rows[0]) if rows else 0
+    out = {"model": provider.embed_model, "dim": dim, "ids": [c["id"] for c in chunks], "vectors": rows}
+    (corpus_dir / "embeddings.json").write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
+    print(f"{len(rows)} parça · {dim} boyut · model {provider.embed_model}")
     return 0
 
 

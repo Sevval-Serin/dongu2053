@@ -1,8 +1,12 @@
 # Python runtime for the Vercel function api/index.py (FastAPI backend in backend/dongu_api).
+# Keep this list small: Vercel caps a function bundle at 500 MB unpacked (target < 250 MB).
+# No local ML stack (torch / transformers / sentence-transformers / numpy): embeddings come from the provider API
+# and the corpus vectors are precomputed into knowledge/corpus/embeddings.json (scripts/build_embeddings.py).
 fastapi==0.115.14
 pydantic>=2.7,<3
 # Phase 03 — Material Passport AI
 google-genai>=1.20            # Gemini API (structured output, multimodal, embeddings)
-pymupdf>=1.24                 # PDF text layer, tables, page rendering for scanned pages
+# PDF text layer, tables, page rendering for scanned pages. Stay on 1.x: pymupdf 2.x hard-depends on
+# pymupdf-layout/pymupdf4llm, which pull in onnxruntime + numpy + networkx (~190 MB more unpacked).
+pymupdf>=1.24,<2
 python-multipart>=0.0.9       # multipart uploads
-numpy>=1.26                   # optional embedding index (knowledge/corpus/embeddings.npy)
