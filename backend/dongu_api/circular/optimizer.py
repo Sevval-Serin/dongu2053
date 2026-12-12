@@ -146,6 +146,9 @@ def build_context(req: CircularRequest, *, kb: Optional[KnowledgeBase] = None, f
     for k in list(req.parameters.capacity) + list(req.parameters.distanceKm):
         if ":" in k and not any(ln.candidateId == k for ln in links) and not any(c.candidateId == k for c in d.excluded):
             raise ValueError(f"Bilinmeyen aday: {k}")
+    for k in req.candidateIds or []:
+        if not any(ln.candidateId == k for ln in links) and not any(c.candidateId == k for c in d.excluded):
+            raise ValueError(f"Bilinmeyen aday: {k}")
     excluded = [{"candidateId": c.candidateId, "facilityName": c.facility["name"], "kind": c.kind, "routeId": c.route["id"], "status": c.status,
                  "reasons": ["Faz 04 eşleştirmesinde elendi: " + "; ".join(h.detail for h in c.hardConstraints if h.blocking and h.status == "fail")]}
                 for c in d.excluded]
@@ -564,6 +567,12 @@ def optimize(req: OptimizeRequest, *, ctx: Optional[Context] = None, link_filter
         return _base_result(ctx, objective, "undetermined", requiredData=_required({}, ctx.supply),
                             notAdmitted=_not_admitted(ctx, {ln.candidateId: ln.reasons for ln in ctx.links if ln.reasons}))
     vars_, reasons = admissible_vars(ctx, objective)
+    if ctx.req.candidateIds:
+        chosen = set(ctx.req.candidateIds)
+        for v in vars_:
+            if v.link.candidateId not in chosen:
+                reasons.setdefault(v.link.candidateId, ["Seçilen döngünün dışında (kullanıcı tahsisi seçilen adaylarla sınırladı)."])
+        vars_ = [v for v in vars_ if v.link.candidateId in chosen]
     if link_filter is not None:
         for v in vars_:
             if v.link.candidateId not in link_filter:

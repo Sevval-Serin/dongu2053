@@ -43,6 +43,8 @@ class CircularRequest(DiscoverRequest):
     scenarioId: Literal["demo-v1"] = "demo-v1"
     parameters: ParameterOverrides = Field(default_factory=ParameterOverrides)
     allowRail: bool = Field(default=False, description="Demiryolu senaryosunu değerlendir (bağlantı doğrulanmadı; sonuç SIMULATED).")
+    candidateIds: Optional[list[str]] = Field(default=None, min_length=1, max_length=50,
+                                              description="İsteğe bağlı: tahsisi bu adaylarla sınırla (ör. Aşama 4'te seçilen döngünün adayları). Boş: tüm adaylar.")
 
     def factor_set(self) -> str:
         return self.factorSet or ("scenario" if self.capacityMode == "scenario_simulation" else "verified")

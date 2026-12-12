@@ -337,3 +337,74 @@
   padding-left: 18px;
   font-size: 12.5px;
 }
+
+.circ__chosen {
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--molten);
+}
+
+.circ__nocand {
+  align-self: center;
+  margin: 0;
+}
+
+.circ__scenewarn {
+  color: var(--warn);
+}
+
+.circ__dot[data-flow='blocked'] {
+  background: var(--bad);
+}
+
+.circ__dot[data-flow='simulated'] {
+  background: repeating-linear-gradient(90deg, var(--warn) 0 3px, transparent 3px 5px);
+}
+
+.circ__looptag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--paper-dim);
+  margin: 0 0 8px;
+}
+
+.circ__modes td.is-rec {
+  color: var(--molten);
+}
+
+.circ__modes tr.is-na td {
+  color: var(--paper-mute);
+}
+
+.scenepath__key {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  vertical-align: middle;
+  background: var(--molten);
+}
+
+.scenepath__key--blocked {
+  background: #b8503a;
+}
+
+.scenepath__key--sim {
+  background: repeating-linear-gradient(90deg, var(--warn) 0 3px, transparent 3px 5px);
+}
+
+.circ__rerun {
+  padding: 4px 0;
+}
+
+.circ__estimate,
+.circ__capwarn {
+  font-size: 12.5px;
+}
+
+.circ__linklog + .circ__linklog {
+  margin-top: 6px;
+}

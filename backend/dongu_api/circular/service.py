@@ -63,6 +63,7 @@ def logistics_plan(req: LogisticsRequest, **kw: Any) -> LogisticsResponse:
             raise KeyError(cid)
     out: list[LinkLogisticsOut] = []
     all_ships: list[ShipmentPlan] = []
+    incomplete = False
     for ln in ctx.links:
         if given and ln.candidateId not in given:
             continue
@@ -100,15 +101,17 @@ def logistics_plan(req: LogisticsRequest, **kw: Any) -> LogisticsResponse:
         rec = next((s for s in ships if chosen and s.mode == chosen.mode), None)
         if rec:
             all_ships.append(rec)
+        else:
+            incomplete = True
         out.append(LinkLogisticsOut(candidateId=ln.candidateId, facilityName=ln.facilityName, kind=ln.kind, routeId=ln.routeId, status=ln.status,
                                     statusLabel=ln.statusLabel, sameSite=ln.logistics.sameSite, greatCircleKm=ln.logistics.greatCircleKm, tonnes=tq,
                                     modes=ln.logistics.modes, shipments=ships, recommendedMode=chosen.mode if chosen else None,
                                     feasible=chosen is not None and not any("aşıyor" in i for i in issues if chosen and chosen.label in i),
                                     issues=issues, dataClass=rec.dataClass if rec else "UNKNOWN"))
     totals = {
-        "cost": _sum([s.cost for s in all_ships], "TL/ay"),
-        "co2e": _sum([s.co2e for s in all_ships], "t CO₂e/ay"),
-        "tonneKm": _sum([s.tonneKm for s in all_ships], "t·km/ay"),
+        "cost": _sum([s.cost for s in all_ships], "TL/ay", incomplete),
+        "co2e": _sum([s.co2e for s in all_ships], "t CO₂e/ay", incomplete),
+        "tonneKm": _sum([s.tonneKm for s in all_ships], "t·km/ay", incomplete),
     }
     lim = ["Toplamlar, her bağlantı için önerilen moddaki tek başına değerlendirmenin toplamıdır; arz bağlantılar arasında bölüştürülmediği sürece "
            "bir tahsis planı değildir (tahsis için /loops/optimize kullanın)."] if not given else []
@@ -120,9 +123,11 @@ def logistics_plan(req: LogisticsRequest, **kw: Any) -> LogisticsResponse:
                              disclaimer="Lojistik sonuçları planlama tahminidir; gerçek nakliye teklifi, rota veya araç planı değildir.")
 
 
-def _sum(xs: list[Q], unit: str) -> Q:
+def _sum(xs: list[Q], unit: str, incomplete: bool = False) -> Q:
+    if incomplete:
+        return Q(value=None, unit=unit, dataClass="UNKNOWN", note="En az bir bağlantı için sevkiyat hesaplanamadı; toplam verilmedi (sıfır sayılmaz).")
     if not xs:
-        return q(0.0, unit, "CALCULATED")
+        return Q(value=None, unit=unit, dataClass="UNKNOWN", note="Değerlendirilecek bağlantı yok.")
     if any(not x.known for x in xs):
         return Q(value=None, unit=unit, dataClass="UNKNOWN", note="En az bir bağlantıda bilinmiyor; toplam verilmedi.")
     return q(sum(x.value for x in xs), unit, combine(*[x.dataClass for x in xs]))  # type: ignore[misc]

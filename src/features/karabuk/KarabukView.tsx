@@ -255,6 +255,16 @@ function ScenePlanBanner() {
           {lp.companies.length > 0 && <>İşletmeler: {lp.companies.join(', ').replace(/\.$/, '')}. </>}
           {lp.classNote} Sahnede yalnızca Karabük maketinde temsil edilen adımlar çizilir; bir graf döngüsü fiziksel olarak doğrulanmış bir endüstriyel döngü değildir.
         </p>
+      {plan.sceneMismatch.length > 0 && (
+        <p className="scenepath__note circ__scenewarn" role="note">
+          Sahne uyarısı: {plan.sceneMismatch.length} adım sahnede çizilemiyor — {plan.sceneMismatch.slice(0, 3).join('; ')}
+          {plan.sceneMismatch.length > 3 ? '…' : ''}. Bu adımlar için sahnede bağlantı üretilmez.
+        </p>
+      )}
+      <p className="scenepath__note">
+        <span className="scenepath__key scenepath__key--active" aria-hidden /> aktif / aday · <span className="scenepath__key scenepath__key--blocked" aria-hidden /> bloklu (kritik veri
+        eksik) · <span className="scenepath__key scenepath__key--sim" aria-hidden /> simülasyon
+      </p>
         <button className="btn btn--small" onClick={() => setPanel('journey')}>
           Kaynak akışına dön
         </button>
@@ -294,6 +304,16 @@ function ScenePlanBanner() {
         {r.simulationShare != null && r.simulationShare > 0 && <> · tahsisin %{fmtNum(r.simulationShare * 100)}’i simülasyon verisine dayanır</>}. Hat kalınlığı tahsis edilen tonajı
         gösterir; sahnedeki alıcı düğümleri temsilidir, aday tesislerin gerçek konumu harita üzerindedir.
       </p>
+    {plan.sceneMismatch.length > 0 && (
+      <p className="scenepath__note circ__scenewarn" role="note">
+        Sahne uyarısı: {plan.sceneMismatch.length} adım sahnede çizilemiyor — {plan.sceneMismatch.slice(0, 3).join('; ')}
+        {plan.sceneMismatch.length > 3 ? '…' : ''}. Bu adımlar için sahnede bağlantı üretilmez.
+      </p>
+    )}
+    <p className="scenepath__note">
+      <span className="scenepath__key scenepath__key--active" aria-hidden /> aktif / aday · <span className="scenepath__key scenepath__key--blocked" aria-hidden /> bloklu (kritik veri
+      eksik) · <span className="scenepath__key scenepath__key--sim" aria-hidden /> simülasyon
+    </p>
       <button className="btn btn--small" onClick={() => setPanel('journey')}>
         Optimizasyona dön
       </button>

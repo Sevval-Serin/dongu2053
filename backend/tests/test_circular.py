@@ -399,6 +399,48 @@ def test_real_data_loops():
         assert len({x.loopId for x in bfs.loops}) == len(bfs.loops)
 
 
+def test_loop_steps_carry_scene_ends_and_flow_status():
+    kb_edges = {e.id: e for e in KB.edges}
+    for mid in ("bfs", "sms", "mill-scale"):
+        for lp in loop_discovery.discover_loops(LoopDiscoverRequest.model_validate({"passport": passport(mid)})).loops:
+            for s in lp.steps:
+                if s.sceneEdgeId:  # scene ends come only from the scene edge the step maps to
+                    ge = kb_edges[s.sceneEdgeId]
+                    assert (s.sceneFromNodeId, s.sceneToNodeId) == (ge.source_node, ge.target_node)
+                else:
+                    assert s.sceneFromNodeId is None and s.sceneToNodeId is None
+                if s.simulated or any(n.id == s.toId and n.category == "SIMULATED" for n in lp.nodes):
+                    assert s.flowStatus == "simulated"
+                elif s.technicalStatus == "insufficient_data":
+                    assert s.flowStatus == "blocked"
+                else:
+                    assert s.flowStatus == ("active" if s.verified else "candidate")
+    sms = loop_discovery.discover_loops(LoopDiscoverRequest.model_validate({"passport": passport("sms")}))
+    assert any(s.flowStatus == "simulated" for lp in sms.loops for s in lp.steps)
+
+
+def test_optimisation_restricted_to_selected_loop():
+    full = run(syn(objective="min_cost"))
+    assert tonnes(full, A) > 0 and tonnes(full, B) > 0
+    r = run(syn(objective="min_cost", candidateIds=[B]))
+    assert r.status == "optimal" and tonnes(r, A) == 0 and tonnes(r, B) == pytest.approx(500)
+    assert r.unallocated.value == pytest.approx(500)
+    assert any(n["candidateId"] == A and "Seçilen döngünün dışında" in n["reasons"][0] for n in r.notAdmitted)
+    c = comparison.compare(syn(LoopsCompareRequest, candidateIds=[B]), facilities=FACS, buyers=[])
+    assert all(tonnes(a.result, A) == 0 for a in c.alternatives if a.status == "optimal")
+    with pytest.raises(ValueError):
+        run(syn(objective="min_cost", candidateIds=["nowhere:bfs-cement"]))
+
+
+def test_logistics_totals_unknown_not_zero_when_supply_unknown():
+    body = {"passport": passport(qty=None), "capacityMode": "scenario_simulation"}
+    r = client.post("/api/v1/logistics/optimize", json=body).json()
+    assert r["supply"]["value"] is None
+    for k in ("cost", "co2e", "tonneKm"):
+        assert r["totals"][k]["value"] is None and r["totals"][k]["dataClass"] == "UNKNOWN"
+    assert all(ln["shipments"] == [] for ln in r["links"])
+
+
 def test_loop_sources_are_literature_not_measurements():
     ms = loop_discovery.discover_loops(LoopDiscoverRequest.model_validate({"passport": passport("mill-scale")}))
     srcs = {s["sourceId"] for lp in ms.loops for s in lp.sources}

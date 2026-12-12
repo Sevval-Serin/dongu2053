@@ -86,6 +86,7 @@ export default function Scheme2D() {
         const d = e && pathFor(e, nodeById);
         if (!d) return null;
         const muted = plan.mutedEdges.has(id);
+        const status = plan.edgeStatus.get(id);
         const t = plan.edgeTonnes.get(id);
         const w = t != null && plan.maxTonnes > 0 ? t / plan.maxTonnes : null;
         return (
@@ -93,9 +94,11 @@ export default function Scheme2D() {
             <path
               d={d}
               pathLength={1}
-              className={`edge2d edge2d--flow${muted ? ' is-muted' : ''}`}
+              className={`edge2d edge2d--flow${muted ? ' is-muted' : ''}${status ? ` edge2d--${status}` : ''}`}
+              data-status={status}
               style={{
-                stroke: muted ? undefined : plan.sceneColor,
+                stroke: status === 'blocked' ? '#b8503a' : muted ? undefined : plan.sceneColor,
+                strokeDasharray: status === 'simulated' ? '0.04 0.025' : undefined,
                 strokeWidth: w != null && !muted ? 0.25 + 0.55 * w : undefined,
                 animationDelay: `${reduced ? 0 : delay}s`,
                 animationDuration: `${reduced ? 0 : EDGE_DRAW}s`,

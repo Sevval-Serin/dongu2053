@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { MaterialPassport } from '../../domain/models';
 import { MATERIAL_BY_ID } from '../../data/materials';
-import { LOOP_CLASS_META, type DiscoveredLoop, type LoopClass } from '../../services/circular';
+import { SOURCE_BY_ID } from '../../data/sources';
+import { FLOW_STATUS_META, LOOP_CLASS_META, type DiscoveredLoop, type LoopClass } from '../../services/circular';
 import { useCircular } from '../../state/circular';
 import { useMatch } from '../../state/match';
 import { useApp } from '../../state/store';
@@ -9,6 +10,11 @@ import { LocalFlowStage } from '../journey/Stages';
 import './circular.css';
 
 const STEP_TONE: Record<string, 'ok' | 'warn' | 'unknown' | 'bad'> = { eligible: 'ok', conditional: 'warn', insufficient_data: 'unknown', excluded: 'bad' };
+
+/** Steps of a loop that the stylised Karabük scene does not represent (shown as a warning, never drawn). */
+export function unrepresentedSteps(lp: DiscoveredLoop) {
+  return lp.steps.filter((s) => !s.sceneEdgeId || !s.sceneFromNodeId || !s.sceneToNodeId);
+}
 const KIND_LABEL: Record<string, string> = { byproduct: 'yan ürün', treatment: 'işleme', supply: 'tedarik', return: 'üretime dönüş', mainline: 'ana hat' };
 
 /**
@@ -115,10 +121,16 @@ export function LoopStage({ passport }: { passport: MaterialPassport }) {
 
 function LoopCard({ lp, materialId }: { lp: DiscoveredLoop; materialId: MaterialPassport['sample']['materialId'] }) {
   const [open, setOpen] = useState(false);
-  const { setFlowMaterial, setActiveFlow, setPanel } = useApp();
-  const { sceneLoopId, showLoop } = useCircular();
+  const { setFlowMaterial, setActiveFlow, setPanel, setStage } = useApp();
+  const { sceneLoopId, showLoop, selectedLoopId, selectLoop } = useCircular();
   const meta = LOOP_CLASS_META[lp.loopClass];
   const inScene = sceneLoopId === lp.loopId;
+  const chosen = selectedLoopId === lp.loopId;
+  const missing = unrepresentedSteps(lp);
+  const toOptimisation = () => {
+    selectLoop(lp.loopId);
+    setStage(4);
+  };
   const goScene = () => {
     useMatch.getState().showInScene(null);
     setFlowMaterial(materialId);
@@ -128,7 +140,7 @@ function LoopCard({ lp, materialId }: { lp: DiscoveredLoop; materialId: Material
   };
   const last = lp.nodes[lp.nodes.length - 1];
   return (
-    <li className={`circ__loop${inScene ? ' is-selected' : ''}`} data-class={lp.loopClass}>
+    <li className={`circ__loop${inScene || chosen ? ' is-selected' : ''}`} data-class={lp.loopClass} data-loop={lp.loopId}>
       <header className="circ__loophead">
         <span className="stamp" data-tone={meta.tone === 'plain' ? undefined : meta.tone}>
           {meta.label}
@@ -139,12 +151,13 @@ function LoopCard({ lp, materialId }: { lp: DiscoveredLoop; materialId: Material
             Simüle alıcı
           </span>
         )}
+        {chosen && <span className="mono circ__chosen">Optimizasyonda</span>}
       </header>
       <ol className="circ__chain" aria-label="Dönüşüm adımları">
         <li className={`circ__node circ__node--${lp.nodes[0].category}`}>{lp.nodes[0].label}</li>
         {lp.steps.map((s) => (
           <li key={s.edgeId} className={`circ__node circ__node--${lp.kind === 'cycle' && s.toId === lp.nodes[0].id ? 'back' : (lp.nodes.find((n) => n.id === s.toId)?.category ?? '')}`}>
-            <span className={`circ__dot${s.verified ? ' is-verified' : ''}`} data-tone={s.technicalStatus ? STEP_TONE[s.technicalStatus] : undefined} aria-hidden />
+            <span className={`circ__dot${s.verified ? ' is-verified' : ''}`} data-tone={FLOW_STATUS_META[s.flowStatus].tone} data-flow={s.flowStatus} title={FLOW_STATUS_META[s.flowStatus].label} aria-hidden />
             {lp.kind === 'cycle' && s.toId === lp.nodes[0].id ? `↺ ${s.toLabel}` : s.toLabel}
           </li>
         ))}
@@ -166,7 +179,25 @@ function LoopCard({ lp, materialId }: { lp: DiscoveredLoop; materialId: Material
         <button className="btn btn--small" onClick={goScene} disabled={lp.sceneEdgeIds.length === 0} title={lp.sceneEdgeIds.length ? '' : 'Bu bağlantı sahnede temsil edilmiyor'}>
           {inScene ? 'Sahnede gösteriliyor' : 'Sahnede göster'}
         </button>
+        {lp.candidateIds.length > 0 ? (
+          chosen ? (
+            <button className="btn btn--small" onClick={() => selectLoop(null)}>
+              Seçimi kaldır
+            </button>
+          ) : (
+            <button className="btn btn--small" onClick={toOptimisation}>
+              Optimizasyona aktar →
+            </button>
+          )
+        ) : (
+          <span className="journey__hint circ__nocand">Bu yolda tahsis edilebilir aday tesis yok.</span>
+        )}
       </div>
+      {missing.length > 0 && lp.sceneEdgeIds.length > 0 && (
+        <p className="journey__hint circ__scenewarn">
+          Sahne uyarısı: {missing.length}/{lp.steps.length} adım Karabük maketinde temsil edilmiyor ({missing.map((x) => x.toLabel).join(', ')}); sahnede yalnızca temsil edilen adımlar çizilir.
+        </p>
+      )}
       {open && (
         <div className="circ__detail">
           <p className="journey__hint">{lp.explanation}</p>
@@ -177,6 +208,7 @@ function LoopCard({ lp, materialId }: { lp: DiscoveredLoop; materialId: Material
                 <th>Malzeme durumu</th>
                 <th>Kanıt</th>
                 <th>Teknik</th>
+                <th>Akış</th>
               </tr>
             </thead>
             <tbody>
@@ -202,6 +234,12 @@ function LoopCard({ lp, materialId }: { lp: DiscoveredLoop; materialId: Material
                       '—'
                     )}
                   </td>
+                  <td>
+                    <span className="stamp" data-tone={FLOW_STATUS_META[s.flowStatus].tone} data-flow={s.flowStatus}>
+                      {FLOW_STATUS_META[s.flowStatus].label}
+                    </span>
+                    {!s.sceneEdgeId && <span className="circ__kind mono">sahnede yok</span>}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -212,12 +250,22 @@ function LoopCard({ lp, materialId }: { lp: DiscoveredLoop; materialId: Material
           <p className="journey__hint">{lp.reliability.basis}</p>
           {lp.sources.length > 0 && (
             <ul className="sources">
-              {lp.sources.map((s) => (
-                <li key={s.sourceId}>
-                  {s.title}
-                  {s.locator && <span className="sources__meta">{s.locator}</span>}
-                </li>
-              ))}
+              {lp.sources.map((s) => {
+                const src = SOURCE_BY_ID.get(s.sourceId);
+                const href = src?.url ?? (src?.doi ? `https://doi.org/${src.doi}` : undefined);
+                return (
+                  <li key={s.sourceId}>
+                    {href ? (
+                      <a href={href} target="_blank" rel="noreferrer noopener">
+                        {s.title}
+                      </a>
+                    ) : (
+                      s.title
+                    )}
+                    {s.locator && <span className="sources__meta">{s.locator}</span>}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

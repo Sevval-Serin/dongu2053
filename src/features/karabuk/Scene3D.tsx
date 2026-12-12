@@ -4,6 +4,7 @@ import { Edges, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { NetworkEdge, NetworkNode, NodeEvidence, ProcessKind } from '../../domain/models';
+import type { FlowStatus } from '../../services/circular';
 import { useApp } from '../../state/store';
 import { EDGE_DRAW, useFlowPlan, useNetworkIndex, type FlowPlan } from './flowPlan';
 import { ZONES, ZONE_LABEL, ZONE_RECTS } from './layout';
@@ -380,7 +381,25 @@ function MainlineEdges({ curves, edges, dim }: { curves: Map<string, Curve>; edg
   );
 }
 
-function FlowTube({ curve, delay, color, muted, startRef, reduced, weight = null }: { curve: Curve; delay: number; color: string; muted: boolean; startRef: React.RefObject<number>; reduced: boolean; weight?: number | null }) {
+function FlowTube({
+  curve,
+  delay,
+  color,
+  muted,
+  startRef,
+  reduced,
+  weight = null,
+  status,
+}: {
+  curve: Curve;
+  delay: number;
+  color: string;
+  muted: boolean;
+  startRef: React.RefObject<number>;
+  reduced: boolean;
+  weight?: number | null;
+  status?: FlowStatus;
+}) {
   // Phase 05: with an allocation shown, the tube radius scales with the allocated tonnes (share of the largest flow).
   const radius = muted ? 0.06 : weight != null ? 0.08 + 0.16 * weight : 0.12;
   const geo = useMemo(() => new THREE.TubeGeometry(curve, 64, radius, 8), [curve, radius]);
@@ -391,7 +410,14 @@ function FlowTube({ curve, delay, color, muted, startRef, reduced, weight = null
   });
   return (
     <mesh geometry={geo}>
-      <meshBasicMaterial color={muted ? '#8a8f93' : color} transparent opacity={muted ? 0.55 : 0.95} toneMapped={false} />
+      {/* Phase 05: blocked steps (critical data missing) in red, simulated links as a wireframe cage (the maquette's language for "not real"). */}
+      <meshBasicMaterial
+        color={status === 'blocked' ? '#b8503a' : muted ? '#8a8f93' : color}
+        transparent
+        opacity={status === 'blocked' ? 0.75 : muted ? 0.55 : status === 'simulated' ? 0.8 : 0.95}
+        wireframe={status === 'simulated'}
+        toneMapped={false}
+      />
     </mesh>
   );
 }
@@ -459,6 +485,7 @@ function Flows({ plan, curves, reduced }: { plan: FlowPlan; curves: Map<string, 
             startRef={startRef}
             reduced={reduced}
             weight={t != null && plan.maxTonnes > 0 ? t / plan.maxTonnes : null}
+            status={plan.edgeStatus.get(id)}
           />
         );
       })}

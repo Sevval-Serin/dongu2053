@@ -7,7 +7,7 @@ import { useApp } from '../../state/store';
 import { useNetwork } from '../../state/data';
 import { useMatch } from '../../state/match';
 import { selectedAlternative, useCircular } from '../../state/circular';
-import { sceneAllocation, type Alternative, type DiscoveredLoop } from '../../services/circular';
+import { sceneAllocation, type Alternative, type DiscoveredLoop, type FlowStatus } from '../../services/circular';
 
 export const EDGE_STEP = 0.85; // seconds between consecutive edges of a chain
 export const EDGE_DRAW = 0.8; // seconds to draw one edge
@@ -44,6 +44,34 @@ export interface FlowPlan {
   maxTonnes: number;
   /** Phase 05 focus shown in the scene: one discovered loop, or the allocation of the selected alternative. */
   focus: { kind: 'loop'; loop: DiscoveredLoop } | { kind: 'allocation'; alt: Alternative; loops: DiscoveredLoop[] } | null;
+  /** Phase 05: backend flow status of each scene edge in focus (active / candidate / blocked / simulated). */
+  edgeStatus: Map<string, FlowStatus>;
+  /** Phase 05: steps in focus that the scene cannot draw (not represented in the maquette, or missing from the scene graph). */
+  sceneMismatch: string[];
+}
+
+const STATUS_RANK: Record<FlowStatus, number> = { active: 0, candidate: 1, simulated: 2, blocked: 3 };
+
+/** Backend flow status per scene edge and the steps the scene cannot draw. Nothing is invented: unknown edges are reported. */
+export function sceneStatus(loops: DiscoveredLoop[], network: { edges: NetworkEdge[] }): { edgeStatus: Map<string, FlowStatus>; sceneMismatch: string[] } {
+  const ids = new Set(network.edges.map((e) => e.id));
+  const edgeStatus = new Map<string, FlowStatus>();
+  const mismatch = new Set<string>();
+  for (const lp of loops)
+    for (const st of lp.steps) {
+      if (!st.sceneEdgeId) {
+        mismatch.add(`${st.fromLabel} → ${st.toLabel} (maket dışında)`);
+        continue;
+      }
+      if (!ids.has(st.sceneEdgeId)) {
+        mismatch.add(`${st.fromLabel} → ${st.toLabel} (sahne grafında yok: ${st.sceneEdgeId})`);
+        continue;
+      }
+      const prev = edgeStatus.get(st.sceneEdgeId);
+      // An edge shared by several paths takes its most usable status.
+      if (!prev || STATUS_RANK[st.flowStatus] < STATUS_RANK[prev]) edgeStatus.set(st.sceneEdgeId, st.flowStatus);
+    }
+  return { edgeStatus, sceneMismatch: [...mismatch] };
 }
 
 const VERDICTS = new Set<Verdict>(['suitable', 'conditional', 'unsuitable', 'insufficient']);
@@ -77,6 +105,7 @@ export function useFlowPlan(): FlowPlan {
     const empty: FlowPlan = {
       material: null, color: '#fff', sceneColor: '#ff6b2c', flows: [], schedule: new Map(), activeNodes: new Set(), verdicts: new Map(), mutedEdges: new Set(),
       totalDuration: 0, source: 'local', verdictSource: 'none', edgeTonnes: new Map(), nodeTonnes: new Map(), maxTonnes: 0, focus: null,
+      edgeStatus: new Map(), sceneMismatch: [],
     };
     if (!flowMaterial) return empty;
     const flows = discoverFlows(network, flowMaterial);
@@ -112,6 +141,7 @@ export function useFlowPlan(): FlowPlan {
     } else {
       shown = activeFlowId ? flows.filter((f) => f.id === activeFlowId) : flows;
     }
+    const { edgeStatus, sceneMismatch } = focus ? sceneStatus(focus.kind === 'loop' ? [focus.loop] : focus.loops.filter((l) => l.candidateIds.some((id) => alt?.result.allocations.some((a) => a.candidateId === id && (a.tonnes.value ?? 0) > 0))), network) : { edgeStatus: new Map<string, FlowStatus>(), sceneMismatch: [] };
     const schedule = new Map<string, number>();
     const activeNodes = new Set<string>();
     const mutedEdges = new Set<string>();
@@ -135,6 +165,8 @@ export function useFlowPlan(): FlowPlan {
     // With an allocation shown, every scene edge that carries no allocated tonne is drawn muted.
     forcedMuted.forEach((id) => mutedEdges.add(id));
     edgeTonnes.forEach((_, id) => mutedEdges.delete(id));
+    // A step the backend marks blocked never animates as an active flow.
+    edgeStatus.forEach((st, id) => st === 'blocked' && mutedEdges.add(id));
     return {
       material: flowMaterial,
       color: MATERIAL_BY_ID[flowMaterial].color,
@@ -151,6 +183,8 @@ export function useFlowPlan(): FlowPlan {
       nodeTonnes,
       maxTonnes: Math.max(0, ...edgeTonnes.values()),
       focus,
+      edgeStatus,
+      sceneMismatch,
     };
   }, [flowMaterial, activeFlowId, passport, network, match, ruleset, buyerSpec, circ.loops, circ.passportId, circ.sceneLoopId, circ.sceneAllocation, alt]);
 }

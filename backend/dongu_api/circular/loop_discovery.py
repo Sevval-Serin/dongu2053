@@ -31,9 +31,9 @@ import hashlib
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .. import matching as mx
 from ..kb import KnowledgeBase, load
@@ -274,6 +274,11 @@ class LoopStep(BaseModel):
     simulated: bool
     sources: list[dict[str, Any]]
     risks: list[str]
+    sceneFromNodeId: Optional[str] = Field(default=None, description="Karabük sahnesindeki kaynak düğüm; adım sahnede temsil edilmiyorsa null.")
+    sceneToNodeId: Optional[str] = Field(default=None, description="Karabük sahnesindeki hedef düğüm; adım sahnede temsil edilmiyorsa null.")
+    flowStatus: Literal["active", "candidate", "blocked", "simulated"] = Field(
+        description="active: tesiste doğrulanmış ilişki ve teknik engel yok · candidate: teknik olarak mümkün, tesiste doğrulanmamış · "
+                    "blocked: kritik veri eksik (tahsis yapılmaz) · simulated: simülasyon alıcısı veya bağlantısı")
 
 
 class LoopNode(BaseModel):
@@ -330,6 +335,22 @@ class LoopDiscoverResponse(BaseModel):
 STATUS_ORDER = {"eligible": 0, "conditional": 1, "insufficient_data": 2, "not_evaluated": 3}
 
 
+def _scene_end(kb: KnowledgeBase, scene_edge_id: Optional[str], end: str) -> Optional[str]:
+    """Scene node at one end of a step: only from the scene edge the step really maps to (never guessed)."""
+    if not scene_edge_id:
+        return None
+    ge = next((x for x in kb.edges if x.id == scene_edge_id), None)
+    return getattr(ge, end, None) if ge is not None else None
+
+
+def _flow_status(e: "FEdge", dst: "FNode", technical: Optional[str]) -> str:
+    if e.simulated or dst.category == "SIMULATED":
+        return "simulated"
+    if technical == "insufficient_data":
+        return "blocked"
+    return "active" if e.atFacility == "VERIFIED_EXISTING" else "candidate"
+
+
 def _state_label(kb: KnowledgeBase, sid: str) -> str:
     st = next((s for s in kb.graph_meta.get("materialStates", []) if s.get("id") == sid), None) if isinstance(kb.graph_meta, dict) else None
     if st is None:
@@ -375,7 +396,8 @@ def _describe(kb: KnowledgeBase, path: list[FEdge], kind: str, nodes: dict[str, 
             verified=e.atFacility == "VERIFIED_EXISTING", simulated=e.simulated,
             sources=[{"sourceId": s["sourceId"], "locator": s.get("locator"), "title": (kb.source(s["sourceId"]).title if kb.source(s["sourceId"]) else s["sourceId"])}
                      for s in e.sources],
-            risks=e.risks))
+            risks=e.risks, sceneFromNodeId=_scene_end(kb, e.sceneEdgeId, "source_node"), sceneToNodeId=_scene_end(kb, e.sceneEdgeId, "target_node"),
+            flowStatus=_flow_status(e, nodes[e.dst], st)))
     cand_steps = [s for s in steps if s.technicalStatus]
     worst = max((s.technicalStatus for s in cand_steps), key=lambda x: STATUS_ORDER[x], default="not_evaluated")  # type: ignore[arg-type]
     simulated = any(s.simulated for s in steps) or any(n.category == "SIMULATED" for n in ns)

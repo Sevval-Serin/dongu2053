@@ -43,6 +43,15 @@ export const LOOP_CLASS_META: Record<LoopClass, { label: string; tone: 'ok' | 'w
   open_chain: { label: 'Açık zincir · döngü kapanmaz', tone: 'plain' },
 };
 
+export type FlowStatus = 'active' | 'candidate' | 'blocked' | 'simulated';
+
+export const FLOW_STATUS_META: Record<FlowStatus, { label: string; tone: 'ok' | 'warn' | 'bad' | 'unknown' }> = {
+  active: { label: 'Aktif · tesiste doğrulanmış', tone: 'ok' },
+  candidate: { label: 'Aday · tesiste doğrulanmadı', tone: 'warn' },
+  blocked: { label: 'Bloklu · kritik veri eksik', tone: 'bad' },
+  simulated: { label: 'Simülasyon', tone: 'unknown' },
+};
+
 export interface Q {
   value: number | null;
   unit: string;
@@ -75,6 +84,10 @@ export interface LoopStep {
   simulated: boolean;
   sources: { sourceId: string; locator?: string | null; title: string }[];
   risks: string[];
+  /** Scene node ids at both ends; null when the step is not represented in the Karabük scene. */
+  sceneFromNodeId: string | null;
+  sceneToNodeId: string | null;
+  flowStatus: FlowStatus;
 }
 
 export interface LoopNode {
@@ -131,7 +144,7 @@ export interface LoopDiscoverResponse {
 // ── Optimisation ──
 export interface Shipment {
   candidateId: string;
-  mode: 'road_hgv' | 'onsite' | 'rail';
+  mode: TransportMode;
   modeLabel: string;
   tonnes: number;
   distance: Q;
@@ -275,6 +288,91 @@ export interface CompareResponse {
   disclaimer: string;
 }
 
+// ── Logistics (/logistics/optimize) ──
+export type TransportMode = 'road_hgv' | 'onsite' | 'rail';
+export type TransportCriterion = 'cost' | 'co2';
+
+export interface ModeAssessment {
+  mode: TransportMode;
+  label: string;
+  applicable: boolean;
+  reason: string | null;
+  scenarioOnly: boolean;
+  distance: Q;
+  distanceBasis: string;
+  distanceNote: string;
+  payload: Q;
+  costPerTonneKm: Q;
+  kgCo2ePerTonneKm: Q;
+  maxTripsPerMonth: Q;
+  costPerTonne: Q;
+  kgCo2ePerTonne: Q;
+}
+
+export interface LinkLogistics {
+  candidateId: string;
+  facilityName: string;
+  kind: string;
+  routeId: string;
+  status: string;
+  statusLabel: string;
+  sameSite: boolean;
+  greatCircleKm: number | null;
+  tonnes: Q | null;
+  modes: ModeAssessment[];
+  shipments: Shipment[];
+  recommendedMode: TransportMode | null;
+  feasible: boolean;
+  issues: string[];
+  dataClass: DataClass;
+}
+
+export interface LogisticsResponse {
+  criterion: TransportCriterion;
+  capacityMode: CapacityMode;
+  capacityModeLabel: string;
+  factorSet: 'verified' | 'scenario';
+  scenarioId: string | null;
+  supply: Q;
+  links: LinkLogistics[];
+  totals: Record<'cost' | 'co2e' | 'tonneKm', Q>;
+  method: string[];
+  limitations: string[];
+  disclaimer: string;
+}
+
+// ── Impact / economics of a given allocation (/impact/calculate, /economics/calculate) ──
+export interface AllocationIn {
+  candidateId: string;
+  tonnes: number;
+  mode?: TransportMode | null;
+}
+
+interface AllocationEvaluation {
+  shipments: Shipment[];
+  warnings: string[];
+  supply: Q;
+  unallocated: Q | null;
+  factorSet: 'verified' | 'scenario';
+  scenarioId: string | null;
+  capacityMode: CapacityMode;
+}
+
+export interface ImpactResponse extends AllocationEvaluation {
+  impact: ImpactResult;
+}
+
+export interface EconomicsResponse extends AllocationEvaluation {
+  economics: EconomicResult;
+}
+
+/** Allocations of an optimisation result in the shape the Part 5 endpoints take (tonnes > 0, with the chosen mode). */
+export function toAllocationIn(allocations: Allocation[]): AllocationIn[] {
+  return allocations
+    .filter((a) => a.tonnes.value != null && a.tonnes.value > 0)
+    .map((a) => ({ candidateId: a.candidateId, tonnes: a.tonnes.value as number, mode: a.shipments[0]?.mode ?? null }));
+}
+
 // ───────────────────────────── Request bodies ─────────────────────────────
 
 export interface CircularOptions {
@@ -286,6 +384,8 @@ export interface CircularOptions {
   /** Supply override (t/ay) when the passport has no quantity. */
   supply?: number | null;
   allowRail?: boolean;
+  /** Restrict the allocation to these candidates (the loop chosen in Stage 4). */
+  candidateIds?: string[] | null;
 }
 
 export function circularBody(p: MaterialPassport, o: CircularOptions, extra: Record<string, unknown> = {}) {
@@ -299,6 +399,7 @@ export function circularBody(p: MaterialPassport, o: CircularOptions, extra: Rec
     capacityMode: o.capacityMode,
     parameters,
     allowRail: !!o.allowRail,
+    ...(o.candidateIds && o.candidateIds.length ? { candidateIds: o.candidateIds } : {}),
     ...extra,
   };
 }
@@ -326,6 +427,10 @@ export const circularApi = {
     post<LoopDiscoverResponse>('/loops/discover', { passport: passportToMatchInput(p), options: { weights: DEFAULT_WEIGHTS, ruleset: o.ruleset, buyerSpec: o.buyerSpec, includeSimulated: true } }, 25000),
   optimize: (p: MaterialPassport, o: CircularOptions, objective: Objective) => post<OptimizationResult>('/loops/optimize', circularBody(p, o, { objective }), 30000),
   compare: (p: MaterialPassport, o: CircularOptions) => post<CompareResponse>('/loops/compare', circularBody(p, o), 45000),
+  logistics: (p: MaterialPassport, o: CircularOptions, criterion: TransportCriterion, allocations?: AllocationIn[]) =>
+    post<LogisticsResponse>('/logistics/optimize', circularBody(p, o, { criterion, ...(allocations?.length ? { allocations } : {}) }), 25000),
+  impact: (p: MaterialPassport, o: CircularOptions, allocations: AllocationIn[]) => post<ImpactResponse>('/impact/calculate', circularBody(p, o, { allocations }), 25000),
+  economics: (p: MaterialPassport, o: CircularOptions, allocations: AllocationIn[]) => post<EconomicsResponse>('/economics/calculate', circularBody(p, o, { allocations }), 25000),
 };
 
 // ───────────────────────────── Formatting ─────────────────────────────
