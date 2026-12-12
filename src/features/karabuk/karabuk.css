@@ -1,0 +1,597 @@
+.karabuk {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  background: #121110;
+  animation: karabuk-in 0.9s var(--ease-out);
+}
+
+@keyframes karabuk-in {
+  from { opacity: 0; }
+}
+
+.karabuk__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.scene3d {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.karabuk__loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--paper-mute);
+}
+
+.karabuk__head {
+  position: absolute;
+  top: 22px;
+  left: 28px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.karabuk__head > * {
+  pointer-events: auto;
+}
+
+.karabuk__title {
+  margin-top: 14px;
+}
+
+.karabuk__code {
+  color: var(--molten);
+}
+
+.karabuk__title h2 {
+  margin: 2px 0 0;
+  font-size: clamp(34px, 4vw, 56px);
+  font-weight: 780;
+  font-stretch: 125%;
+  line-height: 0.95;
+}
+
+.karabuk__title p {
+  margin: 6px 0 0;
+  color: var(--paper-dim);
+  font-size: 14px;
+}
+
+.karabuk__tools {
+  position: absolute;
+  top: 26px;
+  right: 28px;
+  z-index: 10;
+}
+
+.karabuk--panel-journey .karabuk__tools,
+.karabuk--panel-journey .evidence {
+  right: calc(var(--sheet-w) + 20px);
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(15, 14, 13, 0.8);
+}
+
+.seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 7px 12px;
+  font-size: 13px;
+  color: var(--paper-dim);
+}
+
+.seg button + button {
+  border-left: 1px solid var(--line);
+}
+
+.seg button[aria-checked='true'] {
+  background: var(--ink-3);
+  color: var(--paper);
+}
+
+.seg button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.seg--wide {
+  display: flex;
+  width: 100%;
+}
+
+.seg--wide button {
+  flex: 1;
+  justify-content: center;
+  padding: 9px 8px;
+}
+
+/* ── Evidence key ── */
+.evidence {
+  position: absolute;
+  right: 28px;
+  bottom: 26px;
+  z-index: 10;
+  font-size: 12px;
+  color: var(--paper-dim);
+  background: rgba(15, 14, 13, 0.75);
+  border: 1px solid var(--line-soft);
+  padding: 10px 14px;
+  display: grid;
+  gap: 5px;
+}
+
+.evidence__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.evidence__mark {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.evidence__row--verified .evidence__mark { border: 1.5px solid var(--paper); background: rgba(233, 226, 211, 0.85); }
+.evidence__row--secondary .evidence__mark { border: 1.5px dashed var(--paper); background: rgba(201, 191, 172, 0.6); }
+.evidence__row--representative .evidence__mark { border: 1.5px dotted var(--paper-dim); background: rgba(233, 226, 211, 0.12); }
+.evidence__row--external-potential .evidence__mark { border: 1.5px dashed var(--paper-mute); }
+.evidence__row--line .evidence__mark { height: 0; border-radius: 0; border-top: 1.5px dashed var(--paper-dim); }
+
+/* ── Actions ── */
+.karabuk__actions {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  gap: 10px;
+  animation: sheet-in 0.6s 0.6s var(--ease-out) backwards;
+}
+
+.karabuk__actions .btn {
+  padding: 13px 20px;
+  font-size: 15px;
+  background-color: rgba(22, 21, 19, 0.92);
+}
+
+.karabuk__actions .btn--primary {
+  background: var(--molten);
+}
+
+.journey-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  z-index: 12;
+  background: rgba(22, 21, 19, 0.92);
+  border-color: var(--molten);
+}
+
+/* ── 3D labels (DOM overlay, projected each frame) ── */
+.scene3d-wrap {
+  position: absolute;
+  inset: 0;
+}
+
+.labels3d {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.label3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: var(--paper);
+  background: rgba(15, 14, 13, 0.82);
+  border: 1px solid var(--line);
+  padding: 3px 7px;
+  border-radius: 0;
+  transition: opacity 0.4s, border-color 0.3s, color 0.3s;
+  user-select: none;
+  will-change: transform;
+}
+
+.label3d:hover {
+  border-color: var(--paper-dim);
+}
+
+.label3d--representative {
+  border-style: dotted;
+  color: var(--paper-dim);
+}
+
+.label3d--external-potential {
+  border-style: dashed;
+  color: var(--paper-dim);
+}
+
+.label3d.is-active {
+  border-color: var(--paper);
+  color: var(--paper);
+}
+
+.label3d.is-dim {
+  opacity: 0.35;
+}
+
+/* ── 2D scheme ── */
+.scheme2d {
+  width: 100%;
+  height: 100%;
+  padding: 120px 20px 110px;
+}
+
+.scheme2d__plate {
+  fill: #1f1d1a;
+  stroke: var(--line);
+  stroke-width: 0.08;
+}
+
+.scheme2d__contour {
+  fill: none;
+  stroke: var(--paper);
+  stroke-opacity: 0.06;
+  stroke-width: 0.06;
+}
+
+.edge2d {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.edge2d--main {
+  stroke: var(--paper-mute);
+  stroke-width: 0.1;
+  stroke-dasharray: 0.4 0.3;
+  transition: opacity 0.4s;
+}
+
+.edge2d--main.is-dim {
+  opacity: 0.35;
+}
+
+.edge2d--flow {
+  stroke-width: 0.22;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation-name: draw;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+.edge2d--flow.is-muted {
+  stroke: var(--paper-mute);
+  stroke-width: 0.12;
+}
+
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.glyph {
+  cursor: pointer;
+  outline: none;
+}
+
+.glyph__ring {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 0.06;
+  opacity: 0.45;
+}
+
+.glyph--secondary .glyph__ring { stroke-dasharray: 0.5 0.3; }
+.glyph--representative .glyph__ring { stroke-dasharray: 0.1 0.25; }
+.glyph--external-potential .glyph__ring { stroke-dasharray: 0.8 0.6; stroke: var(--paper-mute); }
+
+.glyph__body {
+  fill: #e9e2d3;
+  stroke: #e9e2d3;
+  stroke-width: 0.06;
+}
+
+.glyph--secondary .glyph__body { fill: #c9bfac; }
+.glyph--representative .glyph__body { fill: rgba(233, 226, 211, 0.15); stroke-dasharray: 0.15 0.15; }
+.glyph--external-potential .glyph__body { fill: none; stroke: var(--paper-mute); stroke-dasharray: 0.3 0.2; }
+
+.glyph__label {
+  font-family: var(--font-mono);
+  font-size: 0.72px;
+  letter-spacing: 0.08em;
+  fill: var(--paper-dim);
+}
+
+.glyph.is-active .glyph__ring,
+.glyph:focus-visible .glyph__ring {
+  stroke: var(--tint);
+  opacity: 1;
+  stroke-width: 0.12;
+}
+
+.glyph.is-active .glyph__label {
+  fill: var(--paper);
+}
+
+.glyph.is-dim {
+  opacity: 0.35;
+}
+
+/* ── Drawer (node detail) ── */
+.drawer {
+  position: absolute;
+  top: 196px;
+  left: 28px;
+  z-index: 25;
+  width: min(380px, calc(100vw - 40px));
+  max-height: calc(100vh - 300px);
+  overflow-y: auto;
+  background: rgba(22, 21, 19, 0.97);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--paper);
+  padding: 14px 18px 16px;
+  animation: sheet-in 0.35s var(--ease-out);
+  font-size: 13.5px;
+}
+
+.drawer__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.drawer__evidence {
+  color: var(--paper-dim);
+}
+
+.drawer__evidence--verified { color: var(--paper); }
+.drawer__evidence--external-potential,
+.drawer__evidence--representative { color: var(--warn); }
+
+.drawer__close {
+  border: 0;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--paper-dim);
+  padding: 2px 6px;
+}
+
+.drawer__close:hover {
+  color: var(--paper);
+}
+
+.drawer h3 {
+  margin: 8px 0 2px;
+  font-size: 22px;
+  font-weight: 700;
+  font-stretch: 112%;
+}
+
+.drawer__facility {
+  margin: 0;
+  color: var(--paper-dim);
+  font-size: 12.5px;
+}
+
+.drawer__dl {
+  margin: 12px 0 0;
+}
+
+.drawer__dl dt {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-mute);
+  margin-top: 12px;
+}
+
+.drawer__dl dd {
+  margin: 3px 0 0;
+}
+
+.drawer__link {
+  display: block;
+  color: var(--paper-dim);
+}
+
+.drawer__note {
+  display: block;
+  color: var(--paper-mute);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.drawer__fine {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  color: var(--paper-mute);
+}
+
+/* ── Network panel ── */
+.netpanel {
+  position: absolute;
+  left: 28px;
+  bottom: 26px;
+  z-index: 20;
+  width: min(460px, calc(100vw - 40px));
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+  background: rgba(22, 21, 19, 0.96);
+  border: 1px solid var(--line);
+  padding: 14px 16px 14px;
+  animation: sheet-in 0.4s var(--ease-out);
+}
+
+.netpanel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.netpanel__head h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  font-stretch: 110%;
+}
+
+.netpanel__summary {
+  margin: 12px 0 8px;
+  font-size: 13px;
+  color: var(--paper-dim);
+}
+
+.netpanel__summary strong {
+  color: var(--paper);
+}
+
+.netpanel__fine {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: var(--paper-mute);
+}
+
+.flows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.flow {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  gap: 4px;
+  background: transparent;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  padding: 9px 11px;
+}
+
+.flow:hover {
+  border-color: var(--line);
+}
+
+.flow.is-selected {
+  border-color: var(--paper-dim);
+  background: var(--ink-2);
+}
+
+.flow__pattern {
+  font-size: 10px;
+  color: var(--paper-dim);
+}
+
+.flow__pattern--closed-loop { color: var(--ok); }
+.flow__pattern--multi-stage { color: var(--paper-dim); }
+.flow__pattern--direct { color: var(--scale); }
+
+.flow__chain {
+  font-size: 13px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+}
+
+.flow__arrow {
+  color: var(--paper-mute);
+  margin: 0 5px;
+}
+
+.flow__route {
+  font-size: 12px;
+  color: var(--paper-mute);
+}
+
+.flow .stamp {
+  justify-self: start;
+  margin-top: 2px;
+}
+
+@media (max-width: 720px) {
+  .karabuk__head {
+    top: 14px;
+    left: 16px;
+  }
+
+  .karabuk__title {
+    margin-top: 8px;
+  }
+
+  .karabuk__title p {
+    display: none;
+  }
+
+  .karabuk__tools {
+    top: 16px;
+    right: 16px;
+  }
+
+  .evidence {
+    display: none;
+  }
+
+  .karabuk__actions {
+    left: 16px;
+    right: 16px;
+    transform: none;
+    flex-direction: column;
+    bottom: 18px;
+  }
+
+  .karabuk__actions .btn {
+    justify-content: center;
+  }
+
+  .netpanel {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 58vh;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .drawer {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 62vh;
+  }
+
+  .scheme2d {
+    padding: 110px 4px 150px;
+  }
+}

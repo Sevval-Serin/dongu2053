@@ -1,0 +1,525 @@
+.atlas {
+  --prov-base: #25221e;
+  --prov-pilot: #4a2a19;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 55% 52%, #1d1b18 0%, transparent 70%),
+    var(--ink-0);
+}
+
+/* ── Brand ── */
+.atlas__brand {
+  position: absolute;
+  top: 26px;
+  left: 32px;
+  z-index: 5;
+  transition: opacity 0.5s, transform 0.6s var(--ease-out);
+}
+
+.wordmark {
+  margin: 0;
+  font-size: clamp(30px, 3.6vw, 50px);
+  font-weight: 780;
+  font-stretch: 125%;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+
+.wordmark span {
+  font-weight: 300;
+  font-stretch: 100%;
+  color: var(--molten);
+  margin-left: 0.06em;
+}
+
+.atlas__slogan {
+  margin: 10px 0 0;
+  font-size: clamp(15px, 1.25vw, 18px);
+  font-weight: 450;
+  color: var(--paper);
+}
+
+.atlas__lede {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--paper-mute);
+}
+
+/* ── Search ── */
+.atlas__search {
+  position: absolute;
+  top: 30px;
+  right: 32px;
+  z-index: 6;
+  width: min(300px, 40vw);
+  transition: opacity 0.5s;
+}
+
+.search {
+  position: relative;
+}
+
+.search__input {
+  width: 100%;
+  background: rgba(22, 21, 19, 0.85);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 34px 10px 12px;
+  font-size: 14px;
+}
+
+.search__input::placeholder {
+  color: var(--paper-mute);
+}
+
+.search__input:focus {
+  outline: none;
+  border-color: var(--molten);
+}
+
+.search__kbd {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 1px solid var(--line);
+  padding: 1px 5px;
+  color: var(--paper-mute);
+}
+
+.search__list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: var(--ink-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.search__list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+
+.search__list li .mono {
+  color: var(--paper-mute);
+}
+
+.search__list li.is-active {
+  background: var(--ink-3);
+}
+
+.search__pilot {
+  margin-left: auto;
+  color: var(--molten) !important;
+}
+
+/* ── Map ── */
+.atlas__map {
+  position: absolute;
+  inset: 120px 24px 118px;
+  display: flex;
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.map__graticule {
+  fill: none;
+  stroke: var(--paper);
+  stroke-opacity: 0.06;
+  stroke-dasharray: 2 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.map__ticks text {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  fill: var(--paper-mute);
+}
+
+.prov {
+  stroke: transparent;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill 0.35s, opacity 0.5s, transform 0.25s var(--ease-out), filter 0.25s;
+  outline: none;
+}
+
+.prov--focus {
+  stroke: var(--paper);
+}
+
+/* Lifted plate on hover / keyboard focus — drawn as an overlay */
+.map__lift {
+  fill: rgba(236, 229, 214, 0.1);
+  stroke: var(--paper);
+  stroke-width: 1.3;
+  vector-effect: non-scaling-stroke;
+  transform: translateY(-2px);
+  animation: lift 0.22s var(--ease-out);
+}
+
+.map__lift-shadow {
+  fill: #050505;
+  opacity: 0.5;
+  transform: translateY(1px);
+}
+
+@keyframes lift {
+  from { transform: translateY(0); opacity: 0.4; }
+}
+
+.map:has(.prov:focus-visible) .map__lift {
+  stroke: var(--molten);
+}
+
+.prov--dim {
+  opacity: 0.28;
+}
+
+.map--filtered .prov--no-data {
+  opacity: 0.55;
+}
+
+.map--filtered .prov--pilot.prov--no-data {
+  opacity: 1;
+}
+
+.map__borders {
+  fill: none;
+  stroke: #0d0c0b;
+  stroke-width: 1.1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.map__coast {
+  fill: none;
+  stroke: var(--paper-dim);
+  stroke-opacity: 0.55;
+  stroke-width: 0.9;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.map__pilot-ring {
+  fill: none;
+  stroke: var(--molten);
+  stroke-width: 1.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pilot-pulse 2.8s var(--ease-out) infinite;
+}
+
+@keyframes pilot-pulse {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.map__pilot-label line {
+  stroke: var(--molten);
+  stroke-width: 0.8;
+}
+
+.map__pilot-label text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 120%;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  fill: var(--paper);
+}
+
+.map__pilot-label text.sub {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  fill: var(--molten);
+}
+
+/* ── Tooltip ── */
+.maptip {
+  position: absolute;
+  z-index: 20;
+  min-width: 190px;
+  max-width: 240px;
+  pointer-events: none;
+  background: rgba(15, 14, 13, 0.94);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--paper-dim);
+  padding: 9px 12px 10px;
+  font-size: 13px;
+}
+
+.maptip__name {
+  font-weight: 650;
+  font-stretch: 110%;
+  font-size: 16px;
+}
+
+.maptip__name .mono {
+  color: var(--paper-mute);
+  margin-right: 4px;
+}
+
+.maptip__sectors {
+  color: var(--paper-dim);
+  margin-top: 2px;
+}
+
+.maptip__role {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.maptip__mode {
+  margin-top: 8px;
+  color: var(--paper-mute);
+}
+
+.maptip__mode.is-pilot {
+  color: var(--molten);
+}
+
+/* ── Dock (material filter) ── */
+.atlas__dock {
+  position: absolute;
+  left: 32px;
+  bottom: 26px;
+  z-index: 5;
+  max-width: calc(100vw - 480px);
+  transition: opacity 0.5s;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.filter__label {
+  color: var(--paper-mute);
+  margin-right: 10px;
+}
+
+.filter__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 13px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--paper-dim);
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.filter__btn:hover {
+  color: var(--paper);
+  border-color: var(--paper-mute);
+}
+
+.filter__btn[aria-checked='true'] {
+  color: var(--paper);
+  background: var(--ink-2);
+  border-color: var(--paper-dim);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--paper-dim);
+  animation: sheet-in 0.4s var(--ease-out);
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend__note {
+  flex-basis: 100%;
+  color: var(--paper-mute);
+  font-size: 12px;
+}
+
+.swatch--hatch {
+  background: repeating-linear-gradient(45deg, currentColor 0 1.5px, transparent 1.5px 4px);
+}
+
+/* ── Title block ── */
+.titleblock {
+  position: absolute;
+  right: 32px;
+  bottom: 26px;
+  z-index: 4;
+  width: 340px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  background: rgba(15, 14, 13, 0.7);
+  transition: opacity 0.5s;
+}
+
+.titleblock__row--head {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  font-stretch: 110%;
+}
+
+.titleblock__row--head .mono {
+  color: var(--molten);
+}
+
+.titleblock__grid {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+}
+
+.titleblock__grid > * {
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--paper-dim);
+}
+
+.titleblock__grid > .mono {
+  font-size: 9.5px;
+  color: var(--paper-mute);
+  border-right: 1px solid var(--line-soft);
+  padding-top: 7px;
+}
+
+.titleblock__grid > *:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+/* ── Away state (province open) ── */
+.atlas--away .atlas__brand,
+.atlas--away .atlas__search,
+.atlas--away .atlas__dock,
+.atlas--away .titleblock {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.atlas--away .atlas__brand {
+  transform: translateY(-10px);
+}
+
+@media (max-width: 1100px) {
+  .titleblock {
+    display: none;
+  }
+
+  .atlas__dock {
+    max-width: calc(100vw - 64px);
+  }
+}
+
+@media (max-width: 720px) {
+  .atlas__brand {
+    top: 18px;
+    left: 18px;
+    right: 18px;
+  }
+
+  .atlas__lede {
+    display: none;
+  }
+
+  .atlas__search {
+    top: auto;
+    bottom: 132px;
+    left: 18px;
+    right: 18px;
+    width: auto;
+  }
+
+  .search__list {
+    top: auto;
+    bottom: calc(100% + 4px);
+  }
+
+  /* Portrait phones: the wide country gets a 2× canvas that pans horizontally. */
+  .atlas__map {
+    inset: 108px 0 200px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .atlas__map .map {
+    width: 210vw;
+    flex: none;
+  }
+
+  .atlas--away .atlas__map {
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .atlas--away .atlas__map .map {
+    width: 100%;
+  }
+
+  .filter__label {
+    display: none;
+  }
+
+  .atlas__dock {
+    left: 0;
+    right: 0;
+    bottom: 16px;
+    max-width: none;
+    padding: 0 18px;
+  }
+
+  .filter {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .filter__btn {
+    white-space: nowrap;
+    font-size: 13px;
+  }
+
+  .legend {
+    font-size: 11.5px;
+    gap: 4px 12px;
+  }
+
+  .map__ticks {
+    display: none;
+  }
+}

@@ -1,0 +1,33 @@
+.app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 107, 44, 0.12), var(--ink-0) 60%);
+  opacity: 0;
+  animation: curtain 1.15s ease-in forwards;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-mute);
+}
+
+.curtain--hold {
+  opacity: 1;
+  animation: none;
+  background: var(--ink-0);
+}
+
+@keyframes curtain {
+  0%, 55% { opacity: 0; }
+  100% { opacity: 1; }
+}
