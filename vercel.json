@@ -5,7 +5,7 @@
   "functions": {
     "api/index.py": {
       "includeFiles": "{backend/dongu_api/**,knowledge/*.json,knowledge/demo/**,knowledge/corpus/chunks.jsonl,knowledge/corpus/manifest.json,knowledge/corpus/embeddings.json}",
-      "excludeFiles": "{node_modules/**,dist/**,src/**,public/**,docs/**,scripts/**,backend/tests/**,knowledge/test-vectors/**,.cache/**,.venv/**,.pytest_cache/**,.git/**,**/__pycache__/**,**/*.pdf,**/*.png,**/*.jpg,**/*.npy,**/*.md,package.json,package-lock.json,tsconfig.json,vite.config.ts,index.html,requirements-dev.txt,pytest.ini}",
+      "excludeFiles": "{node_modules,dist,src,public,docs,scripts,backend/tests,knowledge/test-vectors,.cache,.venv,.pytest_cache,.git,**/__pycache__}/**",
       "maxDuration": 120
     }
   },
