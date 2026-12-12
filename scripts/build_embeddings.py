@@ -11,11 +11,38 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
+
+
+PER_MINUTE = int(os.environ.get("EMBED_PER_MINUTE", "90"))  # free tier counts each text as one request (limit 100/min)
+
+
+def embed_throttled(provider, texts: list[str]) -> list[list[float]]:
+    from dongu_api.ai import AIError
+
+    out: list[list[float]] = []
+    for i in range(0, len(texts), PER_MINUTE):
+        group = texts[i:i + PER_MINUTE]
+        started = time.monotonic()
+        for attempt in range(5):
+            try:
+                out.extend(provider.embed(group, kind="document"))
+                break
+            except AIError as exc:
+                if exc.code != "ai_quota" or attempt == 4:
+                    raise
+                print(f"  kota sınırı; 60 sn bekleniyor (deneme {attempt + 1}/5)")
+                time.sleep(60)
+        print(f"  {len(out)}/{len(texts)}")
+        if i + PER_MINUTE < len(texts):
+            time.sleep(max(0.0, 61 - (time.monotonic() - started)))
+    return out
 
 
 def main() -> int:
@@ -29,7 +56,7 @@ def main() -> int:
     corpus_dir = ROOT / "knowledge" / "corpus"
     chunks = [json.loads(line) for line in (corpus_dir / "chunks.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
     texts = [f"{c['title']} — {c.get('section') or ''}\n{c['text']}"[:6000] for c in chunks]
-    vecs = provider.embed(texts, kind="document")
+    vecs = embed_throttled(provider, texts)
     rows = []
     for v in vecs:
         n = math.sqrt(math.fsum(float(x) * float(x) for x in v)) or 1e-9
