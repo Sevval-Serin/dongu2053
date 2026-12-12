@@ -291,7 +291,7 @@ Doğrulanan akış: yüksek fırın cürufu → OYAK zinciri "Optimizasyona akta
 - `.env` dosyaları ve gizli anahtarlar commit'te yok. Anahtar taraması yapıldı.
 - `package-lock.json` dosyasındaki tek satırlık `npm install` değişikliği bu işle ilgili olmadığı için commit'e alınmadı.
 
-**`origin/main` push: başarısız**
+**`origin/main` push: ilk denemede başarısız (sonradan çözüldü, aşağıya bakın)**
 
 ```
 $ git push origin HEAD:main
@@ -302,6 +302,13 @@ fatal: unable to access 'https://github.com/Sevval-Serin/dongu2053.git/': The re
 - `kocatekinahsen-dot` hesabının bu depoya yazma yetkisi yok.
 - Faz 04 (`4667e57`), Faz 05 (`aec2ace`) ve bu commit yalnızca yereldedir.
 - Push yapılamadığı için Vercel'de otomatik dağıtım tetiklenmedi.
+
+**Güncelleme (13.12.2026):** `kocatekinahsen-dot` hesabı daha sonra depoya katkıcı (collaborator) olarak eklendi. Sonrasında:
+
+- `phase-04` dalı force kullanılmadan `origin/phase-04` dalına push'landı.
+- Ardından `main` dalına fast-forward olarak aktarıldı.
+
+Yukarıdaki 403 kaydı ilk denemelere aittir.
 
 ---
 

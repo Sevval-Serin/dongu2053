@@ -394,7 +394,7 @@ Commit ve push sonucu bu bölümün sonunda, gerçek komut çıktısına göre y
 - Bu rapor aynı commit'in içinde yer alıyor.
 - `.env` dosyaları ve gizli anahtarlar commit'te yok: `.gitignore` kapsamındalar ve eklenen dosyalarda anahtar taraması yapıldı.
 
-**Push: başarısız**
+**Push: ilk denemede başarısız (sonradan çözüldü, aşağıya bakın)**
 
 ```
 remote: Permission to Sevval-Serin/dongu2053.git denied to kocatekinahsen-dot.
@@ -406,6 +406,13 @@ fatal: unable to access 'https://github.com/Sevval-Serin/dongu2053.git/': The re
 - Çözüm için iki yol var:
   - depo sahibi bu hesabı katkıcı (collaborator) olarak ekler,
   - ya da çatal (fork) üzerinden pull request açılır.
+
+**Güncelleme (13.12.2026):** `kocatekinahsen-dot` hesabı daha sonra depoya katkıcı (collaborator) olarak eklendi. Sonrasında:
+
+- `phase-04` dalı force kullanılmadan `origin/phase-04` dalına push'landı.
+- Ardından `main` dalına fast-forward olarak aktarıldı.
+
+Yukarıdaki 403 kaydı ilk denemelere aittir.
 
 ---
 
