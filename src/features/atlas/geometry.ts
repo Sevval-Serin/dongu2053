@@ -85,3 +85,8 @@ export function frameFor(code: number, padding = 2.6): [number, number, number, 
   else w = h * (MAP_W / MAP_H);
   return [cx - w / 2, cy - h / 2, w, h];
 }
+
+/** Project a WGS84 coordinate onto the map sheet (same Mercator fit as the province shapes). */
+export function project(lon: number, lat: number): [number, number] | null {
+  return (projection([lon, lat]) as [number, number] | null) ?? null;
+}

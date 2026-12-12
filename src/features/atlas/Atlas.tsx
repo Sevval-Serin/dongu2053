@@ -5,9 +5,12 @@ import { PENDING_USER_SECTORS, PROFILE_BY_CODE, PROFILES } from '../../data/faci
 import { PILOT_PROVINCE_CODE, PROVINCE_BY_CODE, REGION_LABEL } from '../../data/provinces';
 import { useApp } from '../../state/store';
 import { useNarrow } from '../../ui/useMedia';
-import { MAP_W, SHAPE_BY_CODE, frameFor } from './geometry';
+import { MAP_H, MAP_W, SHAPE_BY_CODE, frameFor } from './geometry';
+import { buildMatchGeometry, frameForMatch } from './matchGeometry';
 import { TurkeyMap, roleFor } from './TurkeyMap';
 import { ProvinceSearch } from './ProvinceSearch';
+import { MatchLayer, MatchPanel } from './MatchLayer';
+import { useMatch } from '../../state/match';
 import './atlas.css';
 
 const ROLE_LABEL = {
@@ -26,14 +29,22 @@ export function Atlas({ onSelect }: { onSelect(code: number): void }) {
   const provinceCode = view.name === 'province' ? view.code : null;
   const isPilotOpen = provinceCode === PILOT_PROVINCE_CODE;
 
+  // Phase 04: the map reacts to the real match result (engine output only).
+  const match = useMatch((s) => s.result);
+  const [hiddenMatch, setHiddenMatch] = useState<string | null>(null);
+  const atlasMode = view.name === 'atlas' && transitioning === null;
+  const showMatch = atlasMode && match !== null && hiddenMatch !== match.matchId;
+  const matchFrame = useMemo(() => (showMatch && match ? frameForMatch(buildMatchGeometry(match), MAP_W, MAP_H, narrow) : null), [showMatch, match, narrow]);
+
   const frame = useMemo(() => {
+    if (matchFrame) return matchFrame;
     if (transitioning !== null) return frameFor(transitioning, transitioning === PILOT_PROVINCE_CODE ? 1.5 : 2.2);
     if (provinceCode === null) return null;
     if (isPilotOpen) return frameFor(provinceCode, 1.5);
     const f = frameFor(provinceCode, narrow ? 2.4 : 3.6);
     if (narrow) return [f[0], f[1] + f[3] * 0.22, f[2], f[3]] as typeof f; // sheet at the bottom
     return [f[0] + f[2] * 0.2, f[1], f[2], f[3]] as typeof f; // sheet on the right
-  }, [transitioning, provinceCode, isPilotOpen, narrow]);
+  }, [matchFrame, transitioning, provinceCode, isPilotOpen, narrow]);
 
   const counts = useMemo(() => {
     if (!materialFilter) return null;
@@ -45,8 +56,6 @@ export function Atlas({ onSelect }: { onSelect(code: number): void }) {
     }
     return c;
   }, [materialFilter]);
-
-  const atlasMode = view.name === 'atlas' && transitioning === null;
 
   const tipProvince = tip ? PROVINCE_BY_CODE.get(tip.code) : null;
   const tipProfile = tip ? PROFILE_BY_CODE.get(tip.code) : null;
@@ -88,6 +97,7 @@ export function Atlas({ onSelect }: { onSelect(code: number): void }) {
             setTip({ code, x: xy[0], y: xy[1] });
           }}
           onSelect={onSelect}
+          overlay={showMatch && match ? (scale) => <MatchLayer d={match} scale={scale} /> : undefined}
         />
       </div>
 
@@ -116,6 +126,13 @@ export function Atlas({ onSelect }: { onSelect(code: number): void }) {
             {tipProvince.code === PILOT_PROVINCE_CODE ? 'Pilot · aktif analiz' : 'Keşif modu'}
           </div>
         </div>
+      )}
+
+      {showMatch && match && <MatchPanel d={match} onHide={() => setHiddenMatch(match.matchId)} />}
+      {atlasMode && match && !showMatch && (
+        <button className="btn btn--small mpanel__show" onClick={() => setHiddenMatch(null)}>
+          Eşleştirme sonuçlarını göster
+        </button>
       )}
 
       <footer className="atlas__dock">
@@ -163,7 +180,7 @@ export function Atlas({ onSelect }: { onSelect(code: number): void }) {
           <span className="mono">Sınırlar</span>
           <span>Natural Earth 1:10m (kamu malı) · Mercator</span>
           <span className="mono">Faz</span>
-          <span>02 — Bilimsel veri temeli · Aralık 2026</span>
+          <span>04 — Endüstriyel eşleştirme zekâsı · Aralık 2026</span>
         </div>
       </aside>
     </div>

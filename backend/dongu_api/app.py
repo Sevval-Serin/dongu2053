@@ -2,6 +2,7 @@
 
 Read-only knowledge base endpoints, the rule-based compatibility check and (Phase 03) the Material Passport AI:
 document/photo/text extraction with Google Gemini, deterministic validation and source-referenced retrieval (RAG).
+(Phase 04) Industrial Match Intelligence: explainable passport → facility matching (/matches/*).
 """
 
 from __future__ import annotations
@@ -40,7 +41,8 @@ app = FastAPI(
     version=__version__,
     description=(
         "Yüksek fırın cürufu, çelikhane cürufu ve tufal için kaynaklı bilgi tabanı, dönüşüm bilgi grafı ve kural tabanlı "
-        "teknik uygunluk kontrolü. Tüm değerler köken (provenance) kategorisi taşır. Sonuçlar teknik sertifikasyon değildir."
+        "teknik uygunluk kontrolü, Malzeme Pasaportu AI ve açıklanabilir endüstriyel eşleştirme motoru (Faz 04). Tüm değerler köken "
+        "(provenance) kategorisi taşır. Sonuçlar teknik sertifikasyon, ticari teklif veya alım taahhüdü değildir."
     ),
     docs_url=f"{API}/docs",
     redoc_url=None,
@@ -536,3 +538,116 @@ def knowledge_search(request: Request, body: SearchBody) -> dict:
     if not res["results"]:
         res["note"] += " Bu sorgu için yeterli kanıt bulunamadı."
     return res
+
+
+# ── Phase 04: Industrial Match Intelligence ──────────────────────────────────
+# Deterministic two-stage engine (hard constraints → multi-criteria ranking). The AI only explains; it never changes a
+# status, a filter or a score. Real facilities and simulated buyers are kept in separate datasets and response lists.
+
+from . import matching as mx  # noqa: E402
+from .logistics import assess as _assess_logistics  # noqa: E402
+
+
+def _match_call(fn, *args, **kw):
+    try:
+        return fn(*args, **kw)
+    except KeyError as exc:
+        raise _not_found("Kayıt", str(exc).strip("'\"")) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get(f"{API}/matches/config", tags=["Eşleştirme"])
+def matches_config() -> dict:
+    """Ağırlıklar, kriter tanımları ve durum katmanları. Ağırlıklar kalibre edilmemiş prototip varsayımlarıdır."""
+    cfg = mx.match_config()
+    return {**cfg, "statusLabels": mx.STATUS_LABEL, "acceptanceLabels": mx.ACCEPTANCE_LABEL, "disclaimer": mx.DISCLAIMER}
+
+
+@app.post(f"{API}/matches/discover", tags=["Eşleştirme"], response_model=mx.DiscoverResponse)
+def matches_discover(req: mx.DiscoverRequest) -> mx.DiscoverResponse:
+    """Malzeme pasaportu için aday tesisleri bulur. Aşama A: zorunlu teknik / yasal / süreç kuralları (eleme).
+    Aşama B: çok kriterli skor (eksik kriter puan kazandırmaz, veri kapsamı ayrıca raporlanır). Yapay zekâ çağrısı yapmaz."""
+    return _match_call(mx.discover, req)
+
+
+@app.post(f"{API}/matches/compare", tags=["Eşleştirme"])
+def matches_compare(req: mx.CompareRequest) -> dict:
+    """2–4 adayı kriter bazında karşılaştırır; yalnızca her iki adayda da değerlendirilebilen kriterler karşılaştırılabilir sayılır."""
+    return _match_call(mx.compare, req)
+
+
+@app.post(f"{API}/matches/explain", tags=["Eşleştirme"])
+def matches_explain(request: Request, req: mx.ExplainRequest) -> dict:
+    """Bir adayın açıklaması: deterministik gerekçe ve kriter katkıları her zaman; yapay zekâ yapılandırılmışsa getirilen
+    kaynaklarla sınırlı, alıntısı doğrulanan bilimsel açıklama. Sağlayıcıya erişilemezse deterministik açıklama döner."""
+    provider = get_provider() if req.useAI else None
+    if provider is not None:
+        ok, msg = ai_limiter.check(_client_ip(request), 1)
+        if not ok:
+            raise _ApiError(429, "rate_limited", msg or "Sınır aşıldı.")
+    return _match_call(mx.explain, req, provider=provider)
+
+
+def _facility_or_404(facility_id: str):
+    kb = load()
+    f = next((x for x in kb.facilities if x.id == facility_id), None)
+    if f is None:
+        sim = next((b for b in mx.simulated_buyers() if b["id"] == facility_id), None)
+        if sim is not None:
+            return kb, None, sim
+        raise _not_found("Tesis", facility_id)
+    return kb, f, None
+
+
+@app.get(f"{API}/facilities/{{facility_id}}", tags=["Endüstri"])
+def get_facility(facility_id: str) -> dict:
+    """Tesis profili. Tesisin varlığı ile malzemeyi kabul etmesi ayrı alanlardır (`intake[].acceptance`). Bilinmeyen
+    kapasite, talep ve şartname null döner. Simüle alıcılar `category: SIMULATED` ile ayrı döner."""
+    kb, f, sim = _facility_or_404(facility_id)
+    if sim is not None:
+        return {**sim, "category": "SIMULATED", "note": "Simüle alıcı — gerçek tesis değildir; knowledge/match/simulated-buyers.json."}
+    d = f.model_dump()
+    return {**d, "category": "VERIFIED_FACILITY", "dataDate": json.loads((mx.knowledge_dir() / "facilities.json").read_text(encoding="utf-8")).get("dataDate"),
+            "sources": [s.model_dump() for s in kb.sources if s.id in set((d.get("provenance") or {}).get("sourceIds", []) + [p for x in d.get("processes", []) for p in x["provenance"]["sourceIds"]])]}
+
+
+@app.get(f"{API}/facilities/{{facility_id}}/requirements", tags=["Endüstri"])
+def get_facility_requirements(facility_id: str) -> dict:
+    """Tesisin girdi gereksinimleri. Tesise özgü doğrulanmış şartname yoksa `verifiedInputRequirements: null` döner ve
+    eşleştirmede kullanılan GENEL rota kuralları ayrıca listelenir (tesis şartnamesi değildir)."""
+    kb, f, sim = _facility_or_404(facility_id)
+    rec = sim if sim is not None else f.model_dump()
+    route_ids = rec.get("routeIds") or [i["routeId"] for i in rec.get("intake", []) or []]
+    return {
+        "facilityId": facility_id,
+        "category": "SIMULATED" if sim is not None else "VERIFIED_FACILITY",
+        "verifiedInputRequirements": rec.get("verifiedInputRequirements"),
+        "intake": rec.get("intake", []),
+        "genericRouteRules": [
+            {"routeId": rid, "route": kb.route(rid).name if kb.route(rid) else rid, "receivingProcess": mx.RECEIVING_PROCESS.get(rid),
+             "requirements": [r.model_dump() for r in kb.requirements if r.routeId == rid]}
+            for rid in route_ids
+        ],
+        "note": "Genel rota kuralları bilgi tabanındaki kural setidir; tesisin kendi kabul şartnamesi değildir. Erişilemeyen standart eşikleri uydurulmaz (threshold: null).",
+    }
+
+
+@app.get(f"{API}/logistics/distance", tags=["Eşleştirme"])
+def logistics_distance(fromId: str = Query(..., examples=["kardemir"]), toId: str = Query(..., examples=["cimko-bartin"])) -> dict:
+    """İki tesis arasındaki kuş uçuşu (Haversine) mesafe; yalnızca kaynakla doğrulanmış koordinatlarla. Karayolu
+    mesafesi yalnızca ROUTING_OSRM_URL yapılandırılmışsa ayrı alanda döner. Demiryolu önerilmez (bağlantı doğrulanmadı)."""
+    kb = load()
+    facs = {x.id: x.model_dump() for x in kb.facilities}
+    if fromId not in facs:
+        raise _not_found("Tesis", fromId)
+    if toId not in facs:
+        raise _not_found("Tesis", toId)
+    a, b = mx._point(facs[fromId].get("location")), mx._point(facs[toId].get("location"))
+    return {"fromId": fromId, "toId": toId, **_assess_logistics(a, b, same_site=fromId == toId).model_dump()}
+
+
+@app.get(f"{API}/matches/simulated-buyers", tags=["Eşleştirme"])
+def simulated_buyers_list() -> dict:
+    """Simülasyon alıcı veri seti (gerçek tesis verisinden ayrı)."""
+    return json.loads((mx.knowledge_dir() / "match" / "simulated-buyers.json").read_text(encoding="utf-8"))

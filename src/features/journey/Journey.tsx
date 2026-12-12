@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { STAGES, useApp, type JourneyStage } from '../../state/store';
 import { PassportStage } from './PassportStage';
-import { CompatibilityStage, FlowStage, ImpactStage, MatchStage } from './Stages';
+import { CompatibilityStage, FlowStage, ImpactStage } from './Stages';
+import { MatchStage } from '../match/MatchStage';
 import './journey.css';
 
 export function Journey({ onClose }: { onClose(): void }) {

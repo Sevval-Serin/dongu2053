@@ -202,9 +202,11 @@ function BuyerSpecForm({
   );
 }
 
-// ───────────────────────────── 3 · Smart Match ─────────────────────────────
+// ───────────────────────────── 3 · Faz 01 demo eşleştirme (çevrimdışı yedek) ─────────────────────────────
+// Phase 04: the real match screen is features/match/MatchStage.tsx (server engine). This simulated-buyer table is
+// shown only as a clearly labelled offline fallback when the API is unreachable.
 
-export function MatchStage({ passport }: { passport: MaterialPassport }) {
+export function LegacyDemoMatch({ passport }: { passport: MaterialPassport }) {
   const { ruleset, buyerSpec } = useApp();
   const matches = matchPassport(passport, DEMO_DEMANDS, {}, { ruleset, buyerSpec });
   const demand = new Map(DEMO_DEMANDS.map((d) => [d.id, d]));
@@ -258,8 +260,7 @@ export function MatchStage({ passport }: { passport: MaterialPassport }) {
           </tbody>
         </table>
         <p className="journey__hint">
-          Sıra puanı = 100 − mesafe cezası − ön işlem cezası + kapasite katkısı (sezgisel). Faz 03’te bilgi grafı tabanlı benzerlik eklenecek; kural ihlali her zaman
-          önceliklidir.
+          Sıra puanı = 100 − mesafe cezası − ön işlem cezası + kapasite katkısı (Faz 01 sezgisi). Kural ihlali her zaman önceliklidir.
         </p>
       </div>
       <ProvenanceTag p={prov('SIMULATED')} long />

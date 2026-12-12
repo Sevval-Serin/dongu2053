@@ -534,3 +534,244 @@
     display: none;
   }
 }
+
+/* ── Phase 04: match-result layer ── */
+.mlayer__prov {
+  fill: none;
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+  animation: mlayer-fade 0.6s ease both;
+}
+
+.mlayer__arc,
+.mlayer__arc-under {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.mlayer__arc-under {
+  stroke: #0b0a09;
+  stroke-width: 4;
+  opacity: 0.6;
+}
+
+.mlayer__arc {
+  stroke-width: 1.8;
+  stroke-dasharray: 6 5;
+  animation: mlayer-flow 1.4s linear infinite;
+}
+
+.mlayer__link--insufficient_data .mlayer__arc {
+  stroke-dasharray: 2 5;
+  opacity: 0.8;
+}
+
+.mlayer__link.is-active .mlayer__arc {
+  stroke: var(--molten) !important;
+  stroke-width: 2.6;
+}
+
+@keyframes mlayer-flow {
+  to { stroke-dashoffset: -22; }
+}
+
+@keyframes mlayer-fade {
+  from { opacity: 0; }
+}
+
+.mlayer__pulse {
+  fill: none;
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mlayer-pulse 2s ease-out infinite;
+}
+
+@keyframes mlayer-pulse {
+  from { transform: scale(0.35); opacity: 1; }
+  to { transform: scale(1.3); opacity: 0; }
+}
+
+.mlayer__marker {
+  cursor: pointer;
+  outline: none;
+}
+
+.mlayer__hit {
+  fill: transparent;
+}
+
+.mlayer__site {
+  stroke: #0f0e0d;
+  stroke-width: 1.5;
+}
+
+.mlayer__ring,
+.mlayer__same {
+  fill: rgba(15, 14, 13, 0.6);
+  stroke-width: 2;
+  stroke-dasharray: 2 2;
+}
+
+.mlayer__label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--paper);
+  paint-order: stroke;
+  stroke: #0f0e0d;
+  stroke-width: 3px;
+  pointer-events: none;
+}
+
+.mlayer__marker.is-active .mlayer__site,
+.mlayer__marker.is-active .mlayer__ring,
+.mlayer__marker.is-active .mlayer__same,
+.mlayer__marker:focus-visible .mlayer__site {
+  stroke: var(--molten);
+  stroke-width: 2.5;
+}
+
+.mlayer__marker.is-active .mlayer__label {
+  fill: var(--molten);
+}
+
+.mpanel {
+  position: absolute;
+  top: 84px;
+  right: 32px;
+  z-index: 7;
+  width: 330px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  background: rgba(22, 21, 19, 0.94);
+  border: 1px solid var(--line);
+  padding: 14px 16px;
+  font-size: 13px;
+  animation: sheet-in 0.5s var(--ease-out);
+}
+
+.mpanel__head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: start;
+}
+
+.mpanel__head .swatch {
+  margin-top: 5px;
+}
+
+.mpanel__sub {
+  display: block;
+  font-size: 10.5px;
+  color: var(--paper-mute);
+}
+
+.mpanel__note {
+  font-size: 11.5px;
+  color: var(--paper-mute);
+  margin: 8px 0;
+}
+
+.mpanel__card {
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  padding: 10px 0;
+  margin: 8px 0;
+}
+
+.mpanel__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: start;
+}
+
+.mpanel__row .mono {
+  color: var(--molten);
+}
+
+.mpanel__why {
+  font-size: 12px;
+  color: var(--paper-dim);
+  margin: 6px 0;
+}
+
+.mpanel__facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+
+.mpanel__facts dt {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--paper-mute);
+}
+
+.mpanel__facts dd {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.mpanel__pre {
+  font-size: 11.5px;
+  color: #e79b86;
+  margin: 6px 0 0;
+}
+
+.mpanel__list {
+  display: grid;
+  gap: 2px;
+  margin: 8px 0 12px;
+}
+
+.mpanel__item {
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font-size: 12.5px;
+  color: var(--paper-dim);
+}
+
+.mpanel__item.is-active,
+.mpanel__item:hover {
+  color: var(--paper);
+}
+
+.mpanel__item .mono {
+  color: var(--molten);
+  margin-right: 6px;
+}
+
+.mpanel__show {
+  position: absolute;
+  top: 84px;
+  right: 32px;
+  z-index: 7;
+}
+
+@media (max-width: 720px) {
+  .mpanel {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    max-height: 46vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mlayer__arc,
+  .mlayer__pulse {
+    animation: none;
+  }
+}

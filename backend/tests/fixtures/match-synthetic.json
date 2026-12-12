@@ -1,0 +1,65 @@
+{
+  "description": "SENTETİK TEST VERİSİ — yalnızca eşleştirme motoru testlerinde enjekte edilir. Gerçek tesis, şirket, konum veya kapasite değildir; knowledge/facilities.json ile birleştirilmez.",
+  "source": {
+    "id": "syn-source", "name": "Sentetik kaynak tesis", "provinceCode": 78, "provinceName": "Test",
+    "location": { "lat": 41.0, "lon": 32.0, "precision": "SITE_POLYGON", "sourceId": "test" },
+    "operatingStatus": { "value": "OPERATING" }, "processes": [], "intake": [], "capacity": null, "verifiedInputRequirements": null,
+    "reliability": { "level": "TEST" }
+  },
+  "facilities": [
+    {
+      "id": "syn-cement-near", "name": "Sentetik çimento — yakın", "provinceCode": 78, "provinceName": "Test",
+      "location": { "lat": 41.005, "lon": 32.0, "precision": "SITE_POLYGON", "sourceId": "test" },
+      "operatingStatus": { "value": "OPERATING" },
+      "processes": [{ "kind": "cement", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["test"] } }],
+      "intake": [{ "routeId": "bfs-cement", "acceptance": "VERIFIED", "basis": "Sentetik." }],
+      "capacity": { "value": 5000, "unit": "t/ay" }, "verifiedInputRequirements": null, "reliability": { "level": "TEST" }
+    },
+    {
+      "id": "syn-cement-far", "name": "Sentetik çimento — uzak", "provinceCode": 6, "provinceName": "Test",
+      "location": { "lat": 39.9, "lon": 32.8, "precision": "SITE_POLYGON", "sourceId": "test" },
+      "operatingStatus": { "value": "OPERATING" },
+      "processes": [{ "kind": "cement", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["test"] } }],
+      "intake": [{ "routeId": "bfs-cement", "acceptance": "NOT_VERIFIED", "basis": "Sentetik." }],
+      "capacity": null, "verifiedInputRequirements": null, "reliability": { "level": "TEST" }
+    },
+    {
+      "id": "syn-cement-noloc", "name": "Sentetik çimento — konumsuz", "provinceCode": 74, "provinceName": "Test",
+      "location": null, "locationNote": "Sentetik: koordinat yok.",
+      "operatingStatus": { "value": "OPERATING" },
+      "processes": [{ "kind": "cement", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["test"] } }],
+      "intake": [{ "routeId": "bfs-cement", "acceptance": "NOT_VERIFIED", "basis": "Sentetik." }],
+      "capacity": null, "verifiedInputRequirements": null, "reliability": { "level": "TEST" }
+    },
+    {
+      "id": "syn-no-process", "name": "Sentetik — süreci doğrulanmamış", "provinceCode": 78, "provinceName": "Test",
+      "location": { "lat": 41.01, "lon": 32.01, "precision": "SITE_POLYGON", "sourceId": "test" },
+      "operatingStatus": { "value": "OPERATING" },
+      "processes": [{ "kind": "cement", "provenance": { "category": "UNKNOWN", "sourceIds": [] } }],
+      "intake": [{ "routeId": "bfs-cement", "acceptance": "NOT_VERIFIED", "basis": "Sentetik." }],
+      "capacity": { "value": 99999, "unit": "t/ay" }, "verifiedInputRequirements": null, "reliability": { "level": "TEST" }
+    },
+    {
+      "id": "syn-closed", "name": "Sentetik çimento — kapalı", "provinceCode": 78, "provinceName": "Test",
+      "location": { "lat": 41.002, "lon": 32.0, "precision": "SITE_POLYGON", "sourceId": "test" },
+      "operatingStatus": { "value": "CLOSED" },
+      "processes": [{ "kind": "cement", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["test"] } }],
+      "intake": [{ "routeId": "bfs-cement", "acceptance": "VERIFIED", "basis": "Sentetik." }],
+      "capacity": { "value": 5000, "unit": "t/ay" }, "verifiedInputRequirements": null, "reliability": { "level": "TEST" }
+    },
+    {
+      "id": "syn-sinter", "name": "Sentetik sinter tesisi", "provinceCode": 78, "provinceName": "Test",
+      "location": { "lat": 41.2, "lon": 32.2, "precision": "SITE_POLYGON", "sourceId": "test" },
+      "operatingStatus": { "value": "OPERATING" },
+      "processes": [{ "kind": "sinter", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["test"] } }],
+      "intake": [{ "routeId": "ms-sinter", "acceptance": "NOT_VERIFIED", "basis": "Sentetik." }],
+      "capacity": null, "verifiedInputRequirements": null, "reliability": { "level": "TEST" }
+    }
+  ],
+  "buyers": [
+    {
+      "id": "syn-sim-road", "name": "Sentetik simüle yol alıcısı", "region": "Test", "provinceCode": null, "location": null,
+      "routeIds": ["sms-road-aggregate"], "capacity": { "value": 100, "unit": "t/ay" }, "reliability": { "level": "SIMULATED" }
+    }
+  ]
+}

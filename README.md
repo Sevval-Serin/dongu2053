@@ -94,6 +94,12 @@ src/
 | `POST /passports/validate` | Deterministik doğrulama (yapay zekâ yok): kullanıcı düzeltmeleri, birimler, kurallar, kritik eksikler |
 | `POST /passports/explain` | Seçilen numune için RAG + kaynaklı açıklama; atıflar getirilen parçalarla denetlenir |
 | `POST /knowledge/search` | Bilimsel bilgi tabanında arama (BM25; gömme indeksi varsa hibrit RRF) + bilgi grafı ilişkileri |
+| `POST /matches/discover` | Faz 04 eşleştirme motoru: pasaport → aday tesisler, zorunlu koşullar, açıklanabilir skor, eksik bilgiler, lojistik, alternatif yollar, harita bağlantıları, Faz 05 bağlantı kayıtları |
+| `POST /matches/compare` | 2–4 adayın kriter bazında karşılaştırması (karşılaştırılamayan kriterler ayrıca işaretlenir) |
+| `POST /matches/explain` | Deterministik gerekçe + kriter katkıları; yapay zekâ yapılandırılmışsa alıntısı doğrulanan kaynaklı açıklama |
+| `GET /matches/config`, `/matches/simulated-buyers` | Ağırlıklar ve kriter yöntemleri; ayrı simülasyon alıcı veri seti |
+| `GET /facilities/{id}`, `/facilities/{id}/requirements` | Tesis profili; doğrulanmış girdi şartnamesi (yoksa `null`) ve genel rota kuralları |
+| `GET /logistics/distance?fromId=&toId=` | Doğrulanmış koordinatlar arasında kuş uçuşu mesafe (karayolu değil) |
 
 ## Karabük dijital ikizi
 
@@ -119,3 +125,13 @@ src/
 - **Test belgeleri:** `backend/tests/fixtures/` — açıkça **SENTETİK** işaretli raporlar; değerler kaynağı belirtilmiş açık erişimli literatür numunelerinden (KARDEMİR değil). Beklenen değerler `expected.json`.
 - **Testler:** `pytest` (sahte sağlayıcı ile deterministik boru hattı) ve `scripts/live_eval.py` (gerçek Gemini uçtan uca; anahtar gerekir). Sahte sağlayıcı testlerinin başarısı gerçek yapay zekâ başarısı değildir.
 - **Kural denetimi:** `scripts/audit_rules.py` → `docs/phase-03/rule_audit.md`.
+
+## Faz 04 — Endüstriyel Eşleştirme Zekâsı
+
+Ayrıntılı teslim raporu: [`docs/phase-04/REPORT.md`](docs/phase-04/REPORT.md).
+
+- **Motor:** `backend/dongu_api/matching.py` (iki aşama: zorunlu koşullar → çok kriterli sıralama), `logistics.py` (Haversine, isteğe bağlı OSRM, Faz 05 maliyet/emisyon modelleri).
+- **Veri:** `knowledge/facilities.json` (gerçek, kaynaklı; kapasite/şartname bilinmiyorsa `null`), `knowledge/match/simulated-buyers.json` (ayrı simülasyon seti), `knowledge/match/config.json` (ağırlıklar).
+- **Arayüz:** pasaport kartında **Uygun Tesisleri Keşfet** → `src/features/match/`; harita katmanı `src/features/atlas/MatchLayer.tsx`; Karabük sahnesinde seçilen yol (`KarabukView.tsx`).
+- **Testler:** `backend/tests/test_matching.py` (12 senaryo; sentetik tesisler `backend/tests/fixtures/match-synthetic.json`), `src/services/match.test.ts`.
+

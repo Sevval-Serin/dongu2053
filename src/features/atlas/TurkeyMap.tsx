@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { MaterialId, MaterialRoleKind } from '../../domain/models';
 import { PROFILE_BY_CODE } from '../../data/facilities';
 import { MATERIALS } from '../../data/materials';
@@ -50,9 +50,11 @@ interface Props {
   dimOthers: boolean;
   onHover(code: number | null, clientXY?: [number, number]): void;
   onSelect(code: number): void;
+  /** Phase 04: match-result layer drawn in map coordinates (receives the marker scale of the current zoom). */
+  overlay?: (markerScale: number) => ReactNode;
 }
 
-export function TurkeyMap({ material, focusCode, frame, dimOthers, onHover, onSelect }: Props) {
+export function TurkeyMap({ material, focusCode, frame, dimOthers, onHover, onSelect, overlay }: Props) {
   const reduced = useReducedMotion();
   const vb = useAnimatedViewBox(frame ?? FULL, reduced ? 0 : 1100);
   const [kbFocus, setKbFocus] = useState<number>(PILOT_PROVINCE_CODE);
@@ -214,6 +216,8 @@ export function TurkeyMap({ material, focusCode, frame, dimOthers, onHover, onSe
           <path d={lifted.d} className="map__lift" />
         </g>
       )}
+
+      {overlay?.(markerScale)}
 
       {/* Pilot marker */}
       <g className="map__pilot" transform={`translate(${pilot.centroid[0]} ${pilot.centroid[1]}) scale(${markerScale})`} pointerEvents="none" aria-hidden>

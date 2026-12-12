@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 import type { MaterialId, MaterialPassport } from '../domain/models';
+import { useMatch } from './match';
 
 export type JourneyStage = 0 | 1 | 2 | 3 | 4;
-export const STAGES = ['Malzeme Pasaportu', 'Uygunluk', 'Eşleştirme', 'Kaynak Akışı', 'Optimizasyon ve Etki'] as const;
+export const STAGES = ['Malzeme Pasaportu', 'Uygunluk', 'Tesis Eşleştirme', 'Kaynak Akışı', 'Optimizasyon ve Etki'] as const;
 
 export type View = { name: 'atlas' } | { name: 'province'; code: number };
 
@@ -64,7 +65,11 @@ export const useApp = create<AppState>((set) => ({
   setHovered: (code) => set({ hovered: code }),
   setPanel: (panel) => set({ panel }),
   setStage: (stage) => set({ stage }),
-  setPassport: (passport) => set({ passport }),
+  setPassport: (passport) => {
+    // A match result belongs to one passport: drop it (and its map links) when the passport changes.
+    if (!passport || passport.id !== useMatch.getState().passportId) useMatch.getState().reset();
+    set({ passport });
+  },
   setFlowMaterial: (flowMaterial) => set({ flowMaterial, activeFlowId: null }),
   setActiveFlow: (activeFlowId) => set({ activeFlowId }),
   selectNode: (selectedNode) => set({ selectedNode }),

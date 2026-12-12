@@ -366,8 +366,11 @@ function PassportCard({ passport }: { passport: MaterialPassport }) {
       </details>
 
       <div className="passport__actions">
-        <button className="btn btn--primary btn--small" onClick={() => setStage(1)}>
-          Uygunluğu değerlendir →
+        <button className="btn btn--primary btn--small" onClick={() => setStage(2)} title="Pasaportu eşleştirme motoruna aktar: teknik filtreler, aday tesisler ve açıklanabilir skor">
+          Uygun Tesisleri Keşfet →
+        </button>
+        <button className="btn btn--small" onClick={() => setStage(1)}>
+          Uygunluğu değerlendir
         </button>
         {passport.ai ? (
           <>

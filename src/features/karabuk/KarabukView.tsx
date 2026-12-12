@@ -7,6 +7,8 @@ import { NodeDrawer } from './NodeDrawer';
 import { MaterialDock } from './NetworkPanel';
 import { Journey } from '../journey/Journey';
 import { EVIDENCE_LABEL, useFlowPlan } from './flowPlan';
+import { useMatch } from '../../state/match';
+import { STATUS_META } from '../../services/match';
 import './karabuk.css';
 
 const Scene3D = lazy(() => import('./Scene3D'));
@@ -121,6 +123,8 @@ export default function KarabukView({ onExit }: { onExit(): void }) {
         </button>
       )}
 
+      {!journeyOpen && <ScenePathwayBanner />}
+
       {journeyOpen && <Journey onClose={() => setPanel('none')} />}
 
       {selectedNode && <NodeDrawer id={selectedNode} onClose={() => selectNode(null)} />}
@@ -149,5 +153,57 @@ function PassportLegend() {
         Gerçek malzeme transferi: veri yok, gösterilmiyor
       </div>
     </div>
+  );
+}
+
+/**
+ * Phase 04: the conversion pathway of the candidate chosen on the match screen, highlighted in the scene. Shown only
+ * while the scene still displays that candidate's route; it names the real candidate facility (the scene's buyer node
+ * is a representative profile) and states that a graph path back to production is not a verified physical loop.
+ */
+function ScenePathwayBanner() {
+  const { scenePathway, result, showInScene } = useMatch();
+  const { activeFlowId, setActiveFlow, setFlowMaterial, setPanel } = useApp();
+  const plan = useFlowPlan();
+  const c = result && scenePathway ? [...result.candidates, ...result.simulated].find((x) => x.candidateId === scenePathway) : undefined;
+  const flow = plan.flows.find((f) => f.id === activeFlowId);
+  if (!c || !result || !flow || flow.routeId !== c.route.id) return null;
+  const pw = result.pathways.find((p) => p.routeId === c.route.id);
+  const steps = c.pathway.map((s) => s.toLabel);
+  const close = () => {
+    showInScene(null);
+    setActiveFlow(null);
+    setFlowMaterial(null);
+  };
+  return (
+    <aside className="scenepath" aria-label="Seçilen dönüşüm yolu">
+      <header className="scenepath__head">
+        <span className="mono">Seçilen dönüşüm yolu</span>
+        <button className="drawer__close" onClick={close} aria-label="Vurguyu kaldır">
+          ×
+        </button>
+      </header>
+      <ol className="scenepath__chain">
+        <li>{result.source.name.split(' ')[0]}</li>
+        {steps.map((s, i) => (
+          <li key={`${s}-${i}`}>{s}</li>
+        ))}
+        <li className="scenepath__dst">
+          {c.facility.name}
+          <span className="stamp" data-tone={STATUS_META[c.status].tone}>
+            {STATUS_META[c.status].label}
+          </span>
+        </li>
+      </ol>
+      <p className="scenepath__note">
+        {pw?.graphPattern === 'returns-to-production'
+          ? 'Bilgi grafında malzeme üretime geri dönüyor; bu, fiziksel olarak doğrulanmış kapalı bir döngü anlamına gelmez.'
+          : 'Açık dönüşüm zinciri: malzeme başka bir sektöre gider, döngü kapanmaz.'}{' '}
+        Sahnedeki alıcı düğümü temsilidir; aday tesis {c.facility.provinceName ?? c.facility.region ?? ''} konumundadır. Diğer süreçler geri planda gösterilir.
+      </p>
+      <button className="btn btn--small" onClick={() => setPanel('journey')}>
+        Eşleştirmeye dön
+      </button>
+    </aside>
   );
 }
