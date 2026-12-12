@@ -270,7 +270,7 @@ export function LegacyDemoMatch({ passport }: { passport: MaterialPassport }) {
 
 // ───────────────────────────── 4 · Flow ─────────────────────────────
 
-export function FlowStage({ passport }: { passport: MaterialPassport }) {
+export function LocalFlowStage({ passport }: { passport: MaterialPassport }) {
   const { setFlowMaterial, setPanel, flowMaterial } = useApp();
   const network = useNetwork();
   const m = passport.sample.materialId;
@@ -337,7 +337,7 @@ function Indicator({ label, q, digits }: { label: string; q: Quantified; digits?
   );
 }
 
-export function ImpactStage({ passport }: { passport: MaterialPassport }) {
+export function LegacyImpactStage({ passport }: { passport: MaterialPassport }) {
   const { ruleset, buyerSpec } = useApp();
   const routeIds = MATERIAL_BY_ID[passport.sample.materialId].routeIds;
   const [supply, setSupply] = useState(passport.quantity.value != null ? String(passport.quantity.value) : '');

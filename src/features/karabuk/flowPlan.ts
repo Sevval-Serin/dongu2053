@@ -5,6 +5,9 @@ import { evaluatePassport } from '../../engine/compatibility';
 import { discoverFlows } from '../../engine/graph';
 import { useApp } from '../../state/store';
 import { useNetwork } from '../../state/data';
+import { useMatch } from '../../state/match';
+import { selectedAlternative, useCircular } from '../../state/circular';
+import { sceneAllocation, type Alternative, type DiscoveredLoop } from '../../services/circular';
 
 export const EDGE_STEP = 0.85; // seconds between consecutive edges of a chain
 export const EDGE_DRAW = 0.8; // seconds to draw one edge
@@ -31,20 +34,84 @@ export interface FlowPlan {
   /** Edge ids belonging to chains the passport rules out (drawn muted). */
   mutedEdges: Set<string>;
   totalDuration: number;
+  /** Where the highlighted flows come from: the backend's Phase 05 result, or the local (bundled) graph. */
+  source: 'api' | 'local';
+  /** Origin of the route verdicts used for muting: server engine (Phase 04 result) or the browser engine. */
+  verdictSource: 'server' | 'browser' | 'none';
+  /** Phase 05: allocated tonnes per scene edge / receiving scene node (empty unless an allocation is shown). */
+  edgeTonnes: Map<string, number>;
+  nodeTonnes: Map<string, number>;
+  maxTonnes: number;
+  /** Phase 05 focus shown in the scene: one discovered loop, or the allocation of the selected alternative. */
+  focus: { kind: 'loop'; loop: DiscoveredLoop } | { kind: 'allocation'; alt: Alternative; loops: DiscoveredLoop[] } | null;
+}
+
+const VERDICTS = new Set<Verdict>(['suitable', 'conditional', 'unsuitable', 'insufficient']);
+
+/** Turn backend loops into scene flows (edge ids of the knowledge graph used by the scene). */
+export function loopsToFlows(loops: DiscoveredLoop[], materialId: MaterialId, network: { edges: NetworkEdge[] }): ResourceFlow[] {
+  const byId = new Map(network.edges.map((e) => [e.id, e]));
+  return loops
+    .filter((l) => l.sceneEdgeIds.length > 0)
+    .map((l) => {
+      const edges = l.sceneEdgeIds.filter((id) => byId.has(id));
+      const nodeIds = edges.length ? [byId.get(edges[0])!.from, ...edges.map((id) => byId.get(id)!.to)] : [];
+      return {
+        id: `api:${l.loopId}`,
+        materialId,
+        pattern: l.kind === 'cycle' ? 'closed-loop' : l.length > 1 ? 'multi-stage' : 'direct',
+        nodeIds: [...new Set(nodeIds)],
+        edgeIds: edges,
+        routeId: l.routeIds[0],
+      } satisfies ResourceFlow;
+    });
 }
 
 export function useFlowPlan(): FlowPlan {
-  const { flowMaterial, activeFlowId, passport } = useApp();
+  const { flowMaterial, activeFlowId, passport, ruleset, buyerSpec } = useApp();
   const network = useNetwork();
+  const match = useMatch((s) => (s.passportId === passport?.id ? s.result : null));
+  const circ = useCircular();
+  const alt = selectedAlternative(circ);
   return useMemo(() => {
-    const empty: FlowPlan = { material: null, color: '#fff', sceneColor: '#ff6b2c', flows: [], schedule: new Map(), activeNodes: new Set(), verdicts: new Map(), mutedEdges: new Set(), totalDuration: 0 };
+    const empty: FlowPlan = {
+      material: null, color: '#fff', sceneColor: '#ff6b2c', flows: [], schedule: new Map(), activeNodes: new Set(), verdicts: new Map(), mutedEdges: new Set(),
+      totalDuration: 0, source: 'local', verdictSource: 'none', edgeTonnes: new Map(), nodeTonnes: new Map(), maxTonnes: 0, focus: null,
+    };
     if (!flowMaterial) return empty;
     const flows = discoverFlows(network, flowMaterial);
     const verdicts = new Map<string, Verdict>();
+    let verdictSource: FlowPlan['verdictSource'] = 'none';
     if (passport && passport.sample.materialId === flowMaterial) {
-      for (const r of evaluatePassport(passport, MATERIAL_BY_ID[flowMaterial].routeIds)) verdicts.set(r.routeId, r.verdict);
+      if (match && match.material.id === flowMaterial) {
+        // Server engine (Phase 04 result, same ruleset and buyer specification as the match screen).
+        for (const pw of match.pathways) if (VERDICTS.has(pw.technicalVerdict as Verdict)) verdicts.set(pw.routeId, pw.technicalVerdict as Verdict);
+        verdictSource = 'server';
+      } else {
+        for (const r of evaluatePassport(passport, MATERIAL_BY_ID[flowMaterial].routeIds, { ruleset, buyerSpec })) verdicts.set(r.routeId, r.verdict);
+        verdictSource = 'browser';
+      }
     }
-    const shown = activeFlowId ? flows.filter((f) => f.id === activeFlowId) : flows;
+    // Phase 05 focus: only for the backend result of this very passport and material.
+    const apiLoops = circ.loops && circ.passportId === passport?.id && circ.loops.material.id === flowMaterial ? circ.loops.loops : null;
+    let focus: FlowPlan['focus'] = null;
+    let shown: ResourceFlow[];
+    let edgeTonnes = new Map<string, number>();
+    let nodeTonnes = new Map<string, number>();
+    const forcedMuted = new Set<string>();
+    if (apiLoops && circ.sceneLoopId) {
+      const loop = apiLoops.find((l) => l.loopId === circ.sceneLoopId);
+      shown = loop ? loopsToFlows([loop], flowMaterial, network) : [];
+      if (loop) focus = { kind: 'loop', loop };
+    } else if (apiLoops && circ.sceneAllocation && alt && alt.result.status === 'optimal' && alt.result.material.id === flowMaterial) {
+      const all = loopsToFlows(apiLoops, flowMaterial, network);
+      ({ edgeTonnes, nodeTonnes } = sceneAllocation(apiLoops, alt.result.allocations));
+      shown = all;
+      for (const f of all) for (const id of f.edgeIds) if (!edgeTonnes.has(id)) forcedMuted.add(id);
+      focus = { kind: 'allocation', alt, loops: apiLoops };
+    } else {
+      shown = activeFlowId ? flows.filter((f) => f.id === activeFlowId) : flows;
+    }
     const schedule = new Map<string, number>();
     const activeNodes = new Set<string>();
     const mutedEdges = new Set<string>();
@@ -58,13 +125,16 @@ export function useFlowPlan(): FlowPlan {
         if (muted) mutedEdges.add(id);
         total = Math.max(total, d + EDGE_DRAW);
       });
-      f.nodeIds.forEach((n) => activeNodes.add(n));
+      if (!focus || focus.kind === 'loop' || f.edgeIds.some((id) => edgeTonnes.has(id))) f.nodeIds.forEach((n) => activeNodes.add(n));
     }
     // An edge shared with an admissible chain is not muted.
     for (const f of shown) {
       const v = f.routeId ? verdicts.get(f.routeId) : undefined;
       if (!(v === 'unsuitable' || v === 'insufficient')) f.edgeIds.forEach((id) => mutedEdges.delete(id));
     }
+    // With an allocation shown, every scene edge that carries no allocated tonne is drawn muted.
+    forcedMuted.forEach((id) => mutedEdges.add(id));
+    edgeTonnes.forEach((_, id) => mutedEdges.delete(id));
     return {
       material: flowMaterial,
       color: MATERIAL_BY_ID[flowMaterial].color,
@@ -75,8 +145,14 @@ export function useFlowPlan(): FlowPlan {
       verdicts,
       mutedEdges,
       totalDuration: total,
+      source: focus ? 'api' : 'local',
+      verdictSource,
+      edgeTonnes,
+      nodeTonnes,
+      maxTonnes: Math.max(0, ...edgeTonnes.values()),
+      focus,
     };
-  }, [flowMaterial, activeFlowId, passport, network]);
+  }, [flowMaterial, activeFlowId, passport, network, match, ruleset, buyerSpec, circ.loops, circ.passportId, circ.sceneLoopId, circ.sceneAllocation, alt]);
 }
 
 /** Lookup helpers over the live network (API graph when reachable, bundled graph otherwise). */

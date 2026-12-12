@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/index.py": {
-      "includeFiles": "{backend/dongu_api/**,knowledge/*.json,knowledge/demo/**,knowledge/match/**,knowledge/corpus/chunks.jsonl,knowledge/corpus/manifest.json,knowledge/corpus/embeddings.json}",
+      "includeFiles": "{backend/dongu_api/**,knowledge/*.json,knowledge/demo/**,knowledge/match/**,knowledge/circular/**,knowledge/corpus/chunks.jsonl,knowledge/corpus/manifest.json,knowledge/corpus/embeddings.json}",
       "excludeFiles": "{node_modules,dist,src,public,docs,scripts,backend/tests,knowledge/test-vectors,.cache,.venv,.pytest_cache,.git,**/__pycache__}/**",
       "maxDuration": 120
     }

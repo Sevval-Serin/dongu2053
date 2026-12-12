@@ -1,0 +1,55 @@
+{
+  "description": "SENTETİK TEST VERİSİ (Faz 05) — yalnızca optimizasyon / lojistik / etki testlerinde enjekte edilir. Gerçek tesis, şirket, konum, kapasite veya fiyat değildir; knowledge/ altındaki gerçek verilerle birleştirilmez. Kapasiteler, strict_verified modunu test edebilmek için sentetik olarak 'doğrulanmış' işaretlenmiştir.",
+  "source": {
+    "id": "syn-src", "name": "Sentetik kaynak", "operator": "Sentetik Üretici A.Ş.", "provinceCode": 78, "provinceName": "Test",
+    "location": { "lat": 41.0, "lon": 32.0, "precision": "SITE_POLYGON", "sourceId": "test" },
+    "operatingStatus": { "value": "OPERATING" }, "processes": [], "intake": [], "capacity": null, "verifiedInputRequirements": null,
+    "reliability": { "level": "TEST" }
+  },
+  "facilities": [
+    {
+      "id": "syn-a", "name": "Sentetik çimento A", "operator": "Sentetik A A.Ş.", "provinceCode": 78, "provinceName": "Test",
+      "location": { "lat": 41.1, "lon": 32.0, "precision": "SITE_POLYGON", "sourceId": "test" },
+      "operatingStatus": { "value": "OPERATING" },
+      "processes": [{ "kind": "cement", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["test"] } }],
+      "intake": [{ "routeId": "bfs-cement", "acceptance": "VERIFIED", "basis": "Sentetik." }],
+      "capacity": { "value": 300, "unit": "t/ay", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["test"] } },
+      "verifiedInputRequirements": null, "reliability": { "level": "TEST" }
+    },
+    {
+      "id": "syn-b", "name": "Sentetik çimento B", "operator": "Sentetik B A.Ş.", "provinceCode": 78, "provinceName": "Test",
+      "location": { "lat": 41.5, "lon": 32.0, "precision": "SITE_POLYGON", "sourceId": "test" },
+      "operatingStatus": { "value": "OPERATING" },
+      "processes": [{ "kind": "cement", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["test"] } }],
+      "intake": [{ "routeId": "bfs-cement", "acceptance": "VERIFIED", "basis": "Sentetik." }],
+      "capacity": { "value": 500, "unit": "t/ay", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["test"] } },
+      "verifiedInputRequirements": null, "reliability": { "level": "TEST" }
+    },
+    {
+      "id": "syn-c", "name": "Sentetik çimento C (konumsuz)", "operator": "Sentetik C A.Ş.", "provinceCode": 74, "provinceName": "Test",
+      "location": null, "locationNote": "Sentetik: koordinat yok.",
+      "operatingStatus": { "value": "OPERATING" },
+      "processes": [{ "kind": "cement", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["test"] } }],
+      "intake": [{ "routeId": "bfs-cement", "acceptance": "VERIFIED", "basis": "Sentetik." }],
+      "capacity": { "value": 400, "unit": "t/ay", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["test"] } },
+      "verifiedInputRequirements": null, "reliability": { "level": "TEST" }
+    },
+    {
+      "id": "syn-u", "name": "Sentetik çimento U (kapasite doğrulanmadı)", "operator": "Sentetik U A.Ş.", "provinceCode": 78, "provinceName": "Test",
+      "location": { "lat": 41.2, "lon": 32.0, "precision": "SITE_POLYGON", "sourceId": "test" },
+      "operatingStatus": { "value": "OPERATING" },
+      "processes": [{ "kind": "cement", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["test"] } }],
+      "intake": [{ "routeId": "bfs-cement", "acceptance": "VERIFIED", "basis": "Sentetik." }],
+      "capacity": null, "verifiedInputRequirements": null, "reliability": { "level": "TEST" }
+    },
+    {
+      "id": "syn-closed", "name": "Sentetik çimento — kapalı", "operator": "Sentetik K A.Ş.", "provinceCode": 78, "provinceName": "Test",
+      "location": { "lat": 41.05, "lon": 32.0, "precision": "SITE_POLYGON", "sourceId": "test" },
+      "operatingStatus": { "value": "CLOSED" },
+      "processes": [{ "kind": "cement", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["test"] } }],
+      "intake": [{ "routeId": "bfs-cement", "acceptance": "VERIFIED", "basis": "Sentetik." }],
+      "capacity": { "value": 9999, "unit": "t/ay", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["test"] } },
+      "verifiedInputRequirements": null, "reliability": { "level": "TEST" }
+    }
+  ]
+}

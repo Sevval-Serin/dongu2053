@@ -9,6 +9,10 @@ import { Journey } from '../journey/Journey';
 import { EVIDENCE_LABEL, useFlowPlan } from './flowPlan';
 import { useMatch } from '../../state/match';
 import { STATUS_META } from '../../services/match';
+import { useCircular } from '../../state/circular';
+import { fmtNum, fmtQ, LOOP_CLASS_META } from '../../services/circular';
+import { DataClassTag } from '../circular/DataClass';
+import '../circular/circular.css';
 import './karabuk.css';
 
 const Scene3D = lazy(() => import('./Scene3D'));
@@ -125,6 +129,8 @@ export default function KarabukView({ onExit }: { onExit(): void }) {
 
       {!journeyOpen && <ScenePathwayBanner />}
 
+      {!journeyOpen && <ScenePlanBanner />}
+
       {journeyOpen && <Journey onClose={() => setPanel('none')} />}
 
       {selectedNode && <NodeDrawer id={selectedNode} onClose={() => selectNode(null)} />}
@@ -203,6 +209,93 @@ function ScenePathwayBanner() {
       </p>
       <button className="btn btn--small" onClick={() => setPanel('journey')}>
         Eşleştirmeye dön
+      </button>
+    </aside>
+  );
+}
+
+/**
+ * Phase 05: what the scene shows when it is driven by the backend — one discovered loop, or the allocation of the
+ * selected optimisation alternative. Switching A–D here updates the scene in place.
+ */
+function ScenePlanBanner() {
+  const plan = useFlowPlan();
+  const c = useCircular();
+  const { setPanel, setFlowMaterial } = useApp();
+  const f = plan.focus;
+  if (!f) return null;
+  const close = () => {
+    c.showLoop(null);
+    c.showAllocation(false);
+    setFlowMaterial(null);
+  };
+  if (f.kind === 'loop') {
+    const lp = f.loop;
+    const meta = LOOP_CLASS_META[lp.loopClass];
+    return (
+      <aside className="scenepath" aria-label="Sahnede gösterilen döngü">
+        <header className="scenepath__head">
+          <span className="mono">{lp.kind === 'cycle' ? 'Keşfedilen döngü' : 'Keşfedilen zincir'}</span>
+          <button className="drawer__close" onClick={close} aria-label="Vurguyu kaldır">
+            ×
+          </button>
+        </header>
+        <span className="stamp" data-tone={meta.tone === 'plain' ? undefined : meta.tone}>
+          {lp.classLabel}
+        </span>
+        <ol className="scenepath__chain">
+          <li>{lp.nodes[0]?.label}</li>
+          {lp.steps.map((s, i) => (
+            <li key={`${s.edgeId}-${i}`}>
+              {s.toLabel} <span className="muted small">· {s.outputState}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="scenepath__note">
+          {lp.companies.length > 0 && <>İşletmeler: {lp.companies.join(', ').replace(/\.$/, '')}. </>}
+          {lp.classNote} Sahnede yalnızca Karabük maketinde temsil edilen adımlar çizilir; bir graf döngüsü fiziksel olarak doğrulanmış bir endüstriyel döngü değildir.
+        </p>
+        <button className="btn btn--small" onClick={() => setPanel('journey')}>
+          Kaynak akışına dön
+        </button>
+      </aside>
+    );
+  }
+  const r = f.alt.result;
+  const alts = c.comparison?.alternatives ?? [];
+  const used = r.allocations.filter((a) => (a.tonnes.value ?? 0) > 0);
+  return (
+    <aside className="scenepath" aria-label="Sahnede gösterilen kaynak tahsisi">
+      <header className="scenepath__head">
+        <span className="mono">
+          Tahsis · {f.alt.label} · {f.alt.objectiveLabel}
+        </span>
+        <button className="drawer__close" onClick={close} aria-label="Vurguyu kaldır">
+          ×
+        </button>
+      </header>
+      <div className="seg seg--light" role="radiogroup" aria-label="Alternatif">
+        {alts.map((a) => (
+          <button key={a.label} role="radio" aria-checked={a.label === f.alt.label} disabled={a.status !== 'optimal'} onClick={() => c.selectAlt(a.label)} title={a.objectiveLabel}>
+            {a.label}
+          </button>
+        ))}
+      </div>
+      <ul className="scenepath__alloc">
+        {used.map((a) => (
+          <li key={a.candidateId}>
+            {a.facilityName}: <strong>{fmtQ(a.tonnes)}</strong> {a.shipments[0] && <span className="muted small">· {a.shipments[0].modeLabel}</span>}
+          </li>
+        ))}
+        {(r.unallocated.value ?? 0) > 0 && <li>Tahsis edilmeyen: {fmtQ(r.unallocated)}</li>}
+      </ul>
+      <p className="scenepath__note">
+        Net CO₂e azaltımı {fmtQ(r.indicators.netCo2e)} · net fayda {fmtQ(r.indicators.netBenefit)} · veri sınıfı <DataClassTag c={r.dataClass} />
+        {r.simulationShare != null && r.simulationShare > 0 && <> · tahsisin %{fmtNum(r.simulationShare * 100)}’i simülasyon verisine dayanır</>}. Hat kalınlığı tahsis edilen tonajı
+        gösterir; sahnedeki alıcı düğümleri temsilidir, aday tesislerin gerçek konumu harita üzerindedir.
+      </p>
+      <button className="btn btn--small" onClick={() => setPanel('journey')}>
+        Optimizasyona dön
       </button>
     </aside>
   );

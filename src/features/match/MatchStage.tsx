@@ -20,6 +20,7 @@ import {
 } from '../../services/match';
 import { useNetwork } from '../../state/data';
 import { useMatch } from '../../state/match';
+import { useCircular } from '../../state/circular';
 import { useApp } from '../../state/store';
 import { LegacyDemoMatch } from '../journey/Stages';
 import './match.css';
@@ -598,6 +599,7 @@ function PathwayView({ d, c }: { d: DiscoverResponse; c: Candidate }) {
   };
   const goScene = () => {
     if (!flow) return;
+    useCircular.getState().showAllocation(false);
     showInScene(c.candidateId);
     setFlowMaterial(d.material.id);
     setActiveFlow(flow.id);

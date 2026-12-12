@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { STAGES, useApp, type JourneyStage } from '../../state/store';
 import { PassportStage } from './PassportStage';
-import { CompatibilityStage, FlowStage, ImpactStage } from './Stages';
+import { CompatibilityStage } from './Stages';
+import { LoopStage } from '../circular/LoopStage';
+import { OptimizationStage } from '../circular/OptimizationStage';
 import { MatchStage } from '../match/MatchStage';
 import './journey.css';
 
@@ -46,8 +48,8 @@ export function Journey({ onClose }: { onClose(): void }) {
         {stage === 0 && <PassportStage />}
         {stage === 1 && passport && <CompatibilityStage passport={passport} />}
         {stage === 2 && passport && <MatchStage passport={passport} />}
-        {stage === 3 && passport && <FlowStage passport={passport} />}
-        {stage === 4 && passport && <ImpactStage passport={passport} />}
+        {stage === 3 && passport && <LoopStage passport={passport} />}
+        {stage === 4 && passport && <OptimizationStage passport={passport} />}
       </div>
       {passport && (
         <div className="journey__foot">

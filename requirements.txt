@@ -1,7 +1,10 @@
 # Python runtime for the Vercel function api/index.py (FastAPI backend in backend/dongu_api).
 # Keep this list small: Vercel caps a function bundle at 500 MB unpacked (target < 250 MB).
-# No local ML stack (torch / transformers / sentence-transformers / numpy): embeddings come from the provider API
+# No local ML stack (torch / transformers / sentence-transformers): embeddings come from the provider API
 # and the corpus vectors are precomputed into knowledge/corpus/embeddings.json (scripts/build_embeddings.py).
+# Phase 05 adds SciPy (scipy.optimize.milp → HiGHS) for the MILP resource allocation; it brings numpy.
+# Measured unpacked manylinux cp312 wheels: scipy 1.18 ≈ 112 MB + numpy 2.5 ≈ 53 MB → bundle ≈ 262 MB
+# (over the 250 MB target, under the 500 MB limit). SciPy is imported lazily, only by /loops/optimize|compare.
 fastapi==0.115.14
 pydantic>=2.7,<3
 # Phase 03 — Material Passport AI
@@ -10,3 +13,5 @@ google-genai>=1.20            # Gemini API (structured output, multimodal, embed
 # pymupdf-layout/pymupdf4llm, which pull in onnxruntime + numpy + networkx (~190 MB more unpacked).
 pymupdf>=1.24,<2
 python-multipart>=0.0.9       # multipart uploads
+# Phase 05 — Circular Resource Optimization (MILP via HiGHS)
+scipy>=1.13,<2

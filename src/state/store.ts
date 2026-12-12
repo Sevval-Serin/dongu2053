@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { MaterialId, MaterialPassport } from '../domain/models';
 import { useMatch } from './match';
+import { useCircular } from './circular';
 
 export type JourneyStage = 0 | 1 | 2 | 3 | 4;
 export const STAGES = ['Malzeme Pasaportu', 'Uygunluk', 'Tesis Eşleştirme', 'Kaynak Akışı', 'Optimizasyon ve Etki'] as const;
@@ -68,6 +69,7 @@ export const useApp = create<AppState>((set) => ({
   setPassport: (passport) => {
     // A match result belongs to one passport: drop it (and its map links) when the passport changes.
     if (!passport || passport.id !== useMatch.getState().passportId) useMatch.getState().reset();
+    if (!passport || passport.id !== useCircular.getState().passportId) useCircular.getState().reset();
     set({ passport });
   },
   setFlowMaterial: (flowMaterial) => set({ flowMaterial, activeFlowId: null }),

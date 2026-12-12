@@ -380,8 +380,10 @@ function MainlineEdges({ curves, edges, dim }: { curves: Map<string, Curve>; edg
   );
 }
 
-function FlowTube({ curve, delay, color, muted, startRef, reduced }: { curve: Curve; delay: number; color: string; muted: boolean; startRef: React.RefObject<number>; reduced: boolean }) {
-  const geo = useMemo(() => new THREE.TubeGeometry(curve, 64, muted ? 0.06 : 0.12, 8), [curve, muted]);
+function FlowTube({ curve, delay, color, muted, startRef, reduced, weight = null }: { curve: Curve; delay: number; color: string; muted: boolean; startRef: React.RefObject<number>; reduced: boolean; weight?: number | null }) {
+  // Phase 05: with an allocation shown, the tube radius scales with the allocated tonnes (share of the largest flow).
+  const radius = muted ? 0.06 : weight != null ? 0.08 + 0.16 * weight : 0.12;
+  const geo = useMemo(() => new THREE.TubeGeometry(curve, 64, radius, 8), [curve, radius]);
   const total = geo.index!.count;
   useFrame(({ clock }) => {
     const t = reduced ? 1 : Math.min(1, Math.max(0, (clock.elapsedTime - startRef.current - delay) / EDGE_DRAW));
@@ -446,9 +448,21 @@ function Flows({ plan, curves, reduced }: { plan: FlowPlan; curves: Map<string, 
       {[...plan.schedule.entries()].map(([id, delay]) => {
         const curve = curves.get(id);
         if (!curve) return null;
-        return <FlowTube key={`${plan.material}-${id}`} curve={curve} delay={delay} color={plan.sceneColor} muted={plan.mutedEdges.has(id)} startRef={startRef} reduced={reduced} />;
+        const t = plan.edgeTonnes.get(id);
+        return (
+          <FlowTube
+            key={`${plan.material}-${id}`}
+            curve={curve}
+            delay={delay}
+            color={plan.sceneColor}
+            muted={plan.mutedEdges.has(id)}
+            startRef={startRef}
+            reduced={reduced}
+            weight={t != null && plan.maxTonnes > 0 ? t / plan.maxTonnes : null}
+          />
+        );
       })}
-      <Particles key={plan.material + plan.schedule.size} plan={plan} curves={curves} startRef={startRef} reduced={reduced} />
+      <Particles key={plan.material + plan.schedule.size + (plan.focus?.kind ?? '')} plan={plan} curves={curves} startRef={startRef} reduced={reduced} />
     </group>
   );
 }
@@ -785,6 +799,9 @@ function LabelProjector({ els, zoneEls, nodes }: { els: React.RefObject<Map<stri
 
 // ───────────────────────────── Root ─────────────────────────────
 
+const tf = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
+const formatTonnes = (t: number) => `${tf.format(t)} t/ay`;
+
 export default function Scene3D() {
   const plan = useFlowPlan();
   const { network, nodeById } = useNetworkIndex();
@@ -869,6 +886,11 @@ export default function Scene3D() {
               aria-label={`${n.label} — ayrıntıları aç`}
             >
               {n.short}
+              {plan.nodeTonnes.has(n.id) && (
+                <span className="label3d__t" title="Seçilen alternatifte bu alıcı düğümüne tahsis edilen aylık miktar (backend optimizasyonu)">
+                  {formatTonnes(plan.nodeTonnes.get(n.id)!)}
+                </span>
+              )}
             </button>
           );
         })}

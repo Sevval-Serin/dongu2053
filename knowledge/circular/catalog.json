@@ -1,0 +1,132 @@
+{
+  "id": "circular-catalog-v1",
+  "description": "Faz 05 veri kataloğu: döngüsel kaynak optimizasyonu, lojistik, çevresel ve ekonomik etki hesaplarının ihtiyaç duyduğu her katsayının tanımı ve DOĞRULANMIŞ değeri. Doğrulanmış bir kaynak bulunamayan her değer null bırakılmıştır (UNKNOWN). Bu dosyaya yalnızca kaynak kimliği ve konum bilgisiyle değer eklenebilir. Gösterim amaçlı simülasyon değerleri ayrı dosyadadır (scenarios/demo-v1.json) ve bu dosyayla birleştirilmez.",
+  "dataDate": "2026-12-13",
+  "dataClasses": {
+    "VERIFIED": "Kaynakla doğrulanmış gerçek değer (kaynak kimliği ve konumu zorunlu).",
+    "CALCULATED": "Doğrulanmış veya açıkça etiketlenmiş girdilerden motorun hesapladığı değer.",
+    "USER_PROVIDED": "Kullanıcının bu istekte açıkça girdiği değer.",
+    "ASSUMED": "Hesabı mümkün kılmak için yapılan, açıkça belirtilen varsayım.",
+    "SIMULATED": "Gösterim amaçlı simülasyon değeri; gerçek saha veya piyasa verisi değildir.",
+    "UNKNOWN": "Bilinmiyor; sıfır kabul edilmez."
+  },
+  "routes": {
+    "bfs-cement": {
+      "primaryMaterial": "Portland çimentosu klinkeri",
+      "secondaryProduct": "Öğütülmüş granüle yüksek fırın cürufu (GGBS)",
+      "substitutionRatio": null,
+      "recoveryYield": null,
+      "primaryEmissionKgCo2ePerTonne": null,
+      "processingEnergyKwhPerTonne": null,
+      "primaryPricePerTonne": null,
+      "processingCostPerTonne": null,
+      "setupCostPerMonth": null,
+      "minBatchTonnesPerMonth": null,
+      "waterSavingM3PerTonne": null
+    },
+    "bfs-aggregate": {
+      "primaryMaterial": "Doğal agrega (kırmataş)",
+      "secondaryProduct": "Hava soğutmalı cüruf agregası",
+      "substitutionRatio": null,
+      "recoveryYield": null,
+      "primaryEmissionKgCo2ePerTonne": null,
+      "processingEnergyKwhPerTonne": null,
+      "primaryPricePerTonne": null,
+      "processingCostPerTonne": null,
+      "setupCostPerMonth": null,
+      "minBatchTonnesPerMonth": null,
+      "waterSavingM3PerTonne": null
+    },
+    "sms-metal-recovery": {
+      "primaryMaterial": "Hurda / birincil demir girdisi",
+      "secondaryProduct": "Geri kazanılmış metalik demir",
+      "substitutionRatio": null,
+      "recoveryYield": null,
+      "recoveryYieldNote": "Geri kazanım verimi bilgi grafında (t-proc-rec) raporlanmadı; FHWA'ya göre BOF cürufunda metalik Fe tipik olarak %0,5–10 aralığındadır, bu bir verim değeri değildir.",
+      "primaryEmissionKgCo2ePerTonne": null,
+      "processingEnergyKwhPerTonne": null,
+      "primaryPricePerTonne": null,
+      "processingCostPerTonne": null,
+      "setupCostPerMonth": null,
+      "minBatchTonnesPerMonth": null,
+      "waterSavingM3PerTonne": null
+    },
+    "sms-road-aggregate": {
+      "primaryMaterial": "Doğal agrega (kırmataş)",
+      "secondaryProduct": "Yaşlandırılmış çelikhane cürufu agregası",
+      "substitutionRatio": null,
+      "recoveryYield": null,
+      "primaryEmissionKgCo2ePerTonne": null,
+      "processingEnergyKwhPerTonne": null,
+      "primaryPricePerTonne": null,
+      "processingCostPerTonne": null,
+      "setupCostPerMonth": null,
+      "minBatchTonnesPerMonth": null,
+      "waterSavingM3PerTonne": null
+    },
+    "ms-sinter": {
+      "primaryMaterial": "Demir cevheri (sinter beslemesi)",
+      "secondaryProduct": "Ön işlemli tufal",
+      "substitutionRatio": null,
+      "recoveryYield": null,
+      "primaryEmissionKgCo2ePerTonne": null,
+      "processingEnergyKwhPerTonne": null,
+      "primaryPricePerTonne": null,
+      "processingCostPerTonne": null,
+      "setupCostPerMonth": null,
+      "minBatchTonnesPerMonth": null,
+      "waterSavingM3PerTonne": null
+    }
+  },
+  "materials": {
+    "bfs": { "disposalCostPerTonne": null },
+    "sms": { "disposalCostPerTonne": null },
+    "mill-scale": { "disposalCostPerTonne": null }
+  },
+  "energy": { "gridKgCo2ePerKwh": null },
+  "transport": {
+    "road_hgv": {
+      "label": "Karayolu ağır vasıta",
+      "payloadTonnes": null,
+      "costPerTonneKm": null,
+      "kgCo2ePerTonneKm": null,
+      "maxTripsPerMonth": null,
+      "verifiedConnection": true,
+      "note": "Karayolu her tesis için erişilebilir kabul edilir; araç kapasitesi, maliyet ve emisyon katsayısı doğrulanmadı."
+    },
+    "onsite": {
+      "label": "Saha içi / kısa mesafe taşıma",
+      "payloadTonnes": null,
+      "costPerTonneKm": null,
+      "kgCo2ePerTonneKm": null,
+      "internalDistanceKm": null,
+      "maxTripsPerMonth": null,
+      "verifiedConnection": true,
+      "note": "Yalnızca kaynak ve alıcı aynı tesis sahasındaysa kullanılır; saha içi taşıma mesafesi bilinmiyor."
+    },
+    "rail": {
+      "label": "Demiryolu (senaryo)",
+      "payloadTonnes": null,
+      "costPerTonneKm": null,
+      "kgCo2ePerTonneKm": null,
+      "maxTripsPerMonth": null,
+      "verifiedConnection": false,
+      "note": "Tesislerin demiryolu bağlantısı doğrulanmadı. Demiryolu yalnızca açıkça istenen simülasyon senaryosunda değerlendirilir ve gerçek seçenek olarak sunulmaz."
+    }
+  },
+  "distance": {
+    "detourFactor": null,
+    "railDetourFactor": null,
+    "note": "Kuş uçuşu mesafeyi karayolu mesafesine çeviren katsayı doğrulanmadı. Karayolu mesafesi yalnızca rota servisi (OSRM), kullanıcı girdisi veya açıkça etiketlenmiş varsayım ile elde edilir."
+  },
+  "capacity": {
+    "note": "Hiçbir gerçek tesisin cüruf/tufal alım kapasitesi kaynakla doğrulanmadı (facilities.json → capacity = null). strict_verified modunda gerçek tesislere tahsis yapılmaz."
+  },
+  "costBearer": {
+    "processing": null,
+    "transport": null,
+    "setup": null,
+    "transferPricePerTonne": null,
+    "note": "Maliyetleri hangi işletmenin üstlendiği ve transfer fiyatı bilinmiyor; işletme bazlı dağılım için kullanıcı girdisi veya açık varsayım gerekir."
+  }
+}

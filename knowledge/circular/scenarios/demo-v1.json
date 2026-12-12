@@ -1,0 +1,103 @@
+{
+  "id": "demo-v1",
+  "label": "Gösterim senaryosu demo-v1 (SİMÜLASYON)",
+  "category": "SIMULATED",
+  "description": "Faz 05 motorlarının uçtan uca nasıl çalıştığını göstermek için seçilmiş yuvarlak gösterim değerleri. HİÇBİRİ literatürden, KARDEMİR'den, alıcı tesislerden veya piyasadan alınmış gerçek bir değer DEĞİLDİR. Ekonomik birim değerler Faz 01 demo veri setiyle (knowledge/demo/demo.json → economics) tutarlı tutulmuştur. Bu dosyadaki sonuçlar her zaman SIMULATED etiketiyle sunulur ve gerçek saha sonucu olarak gösterilmez.",
+  "routes": {
+    "bfs-cement": {
+      "substitutionRatio": 1.0,
+      "recoveryYield": 0.9,
+      "primaryEmissionKgCo2ePerTonne": 850,
+      "processingEnergyKwhPerTonne": 45,
+      "primaryPricePerTonne": 600,
+      "processingCostPerTonne": 240,
+      "setupCostPerMonth": 20000,
+      "minBatchTonnesPerMonth": 100
+    },
+    "bfs-aggregate": {
+      "substitutionRatio": 1.0,
+      "recoveryYield": 0.95,
+      "primaryEmissionKgCo2ePerTonne": 5,
+      "processingEnergyKwhPerTonne": 3,
+      "primaryPricePerTonne": 170,
+      "processingCostPerTonne": 70,
+      "setupCostPerMonth": 5000,
+      "minBatchTonnesPerMonth": 50
+    },
+    "sms-metal-recovery": {
+      "substitutionRatio": 1.0,
+      "recoveryYield": 0.07,
+      "primaryEmissionKgCo2ePerTonne": 1800,
+      "processingEnergyKwhPerTonne": 15,
+      "primaryPricePerTonne": 9000,
+      "processingCostPerTonne": 210,
+      "setupCostPerMonth": 15000,
+      "minBatchTonnesPerMonth": 100
+    },
+    "sms-road-aggregate": {
+      "substitutionRatio": 1.0,
+      "recoveryYield": 0.85,
+      "primaryEmissionKgCo2ePerTonne": 5,
+      "processingEnergyKwhPerTonne": 4,
+      "primaryPricePerTonne": 190,
+      "processingCostPerTonne": 95,
+      "setupCostPerMonth": 6000,
+      "minBatchTonnesPerMonth": 50
+    },
+    "ms-sinter": {
+      "substitutionRatio": 1.0,
+      "recoveryYield": 0.95,
+      "primaryEmissionKgCo2ePerTonne": 40,
+      "processingEnergyKwhPerTonne": 20,
+      "primaryPricePerTonne": 700,
+      "processingCostPerTonne": 180,
+      "setupCostPerMonth": 8000,
+      "minBatchTonnesPerMonth": 50
+    }
+  },
+  "materials": {
+    "bfs": { "disposalCostPerTonne": 150 },
+    "sms": { "disposalCostPerTonne": 150 },
+    "mill-scale": { "disposalCostPerTonne": 150 }
+  },
+  "energy": { "gridKgCo2ePerKwh": 0.45 },
+  "transport": {
+    "road_hgv": { "payloadTonnes": 25, "costPerTonneKm": 2.4, "kgCo2ePerTonneKm": 0.09, "maxTripsPerMonth": null },
+    "onsite": { "payloadTonnes": 30, "costPerTonneKm": 6.0, "kgCo2ePerTonneKm": 0.2, "internalDistanceKm": 2, "maxTripsPerMonth": null },
+    "rail": { "payloadTonnes": 1000, "costPerTonneKm": 1.2, "kgCo2ePerTonneKm": 0.03, "maxTripsPerMonth": 4 }
+  },
+  "distance": {
+    "detourFactor": 1.3,
+    "detourFactorClass": "ASSUMED",
+    "railDetourFactor": 1.25,
+    "railDetourFactorClass": "ASSUMED",
+    "note": "Kuş uçuşu mesafe × sapma katsayısı = TAHMİNİ yol mesafesi (ASSUMED). Gerçek karayolu mesafesi değildir."
+  },
+  "simulatedBuyerDistanceKm": {
+    "sim-aggregate-region": 35,
+    "sim-road-westblacksea": 60
+  },
+  "simulatedBuyerSameSite": ["sim-metal-recovery-line"],
+  "capacity": {
+    "note": "Gerçek tesisler için VARSAYIMSAL (SIMULATED) aylık alım kapasiteleri. Tesislerin gerçek kapasitesi değildir; yalnızca scenario_simulation modunda kullanılır.",
+    "byCandidate": {
+      "cimko-bartin:bfs-cement": 600,
+      "oyak-bolu:bfs-cement": 500,
+      "karcimsa:bfs-cement": 400,
+      "kardemir:ms-sinter": 450,
+      "isdemir:ms-sinter": 800,
+      "kardemir:sms-metal-recovery": 1000,
+      "erdemir:sms-metal-recovery": 600,
+      "isdemir:sms-metal-recovery": 600,
+      "sim-metal-recovery-line:sms-metal-recovery": 1000
+    }
+  },
+  "costBearer": {
+    "processing": "producer",
+    "transport": "buyer",
+    "setup": "buyer",
+    "transferPricePerTonne": 0,
+    "class": "ASSUMED",
+    "note": "Gösterim varsayımı: ön işlemi atık üreticisi, taşıma ve kurulumu alıcı üstlenir; malzeme bedelsiz devredilir (transfer fiyatı 0 TL/t açık bir VARSAYIMDIR, bilinen bir değer değildir)."
+  }
+}

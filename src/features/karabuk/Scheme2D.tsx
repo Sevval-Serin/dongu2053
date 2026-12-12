@@ -86,13 +86,20 @@ export default function Scheme2D() {
         const d = e && pathFor(e, nodeById);
         if (!d) return null;
         const muted = plan.mutedEdges.has(id);
+        const t = plan.edgeTonnes.get(id);
+        const w = t != null && plan.maxTonnes > 0 ? t / plan.maxTonnes : null;
         return (
           <g key={`${plan.material}-${id}`}>
             <path
               d={d}
               pathLength={1}
               className={`edge2d edge2d--flow${muted ? ' is-muted' : ''}`}
-              style={{ stroke: muted ? undefined : plan.sceneColor, animationDelay: `${reduced ? 0 : delay}s`, animationDuration: `${reduced ? 0 : EDGE_DRAW}s` }}
+              style={{
+                stroke: muted ? undefined : plan.sceneColor,
+                strokeWidth: w != null && !muted ? 0.25 + 0.55 * w : undefined,
+                animationDelay: `${reduced ? 0 : delay}s`,
+                animationDuration: `${reduced ? 0 : EDGE_DRAW}s`,
+              }}
             />
             {!reduced &&
               !muted &&

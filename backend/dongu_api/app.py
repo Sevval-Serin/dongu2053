@@ -3,6 +3,7 @@
 Read-only knowledge base endpoints, the rule-based compatibility check and (Phase 03) the Material Passport AI:
 document/photo/text extraction with Google Gemini, deterministic validation and source-referenced retrieval (RAG).
 (Phase 04) Industrial Match Intelligence: explainable passport → facility matching (/matches/*).
+(Phase 05) Circular Resource Optimization & Impact Intelligence: loop discovery, MILP allocation, logistics, impact (/loops/*, /logistics/optimize, /impact/*, /economics/*).
 """
 
 from __future__ import annotations
@@ -41,7 +42,7 @@ app = FastAPI(
     version=__version__,
     description=(
         "Yüksek fırın cürufu, çelikhane cürufu ve tufal için kaynaklı bilgi tabanı, dönüşüm bilgi grafı ve kural tabanlı "
-        "teknik uygunluk kontrolü, Malzeme Pasaportu AI ve açıklanabilir endüstriyel eşleştirme motoru (Faz 04). Tüm değerler köken "
+        "teknik uygunluk kontrolü, Malzeme Pasaportu AI ve açıklanabilir endüstriyel eşleştirme motoru (Faz 04), döngü keşfi, kaynak tahsisi optimizasyonu ve etki hesapları (Faz 05). Tüm değerler köken "
         "(provenance) kategorisi taşır. Sonuçlar teknik sertifikasyon, ticari teklif veya alım taahhüdü değildir."
     ),
     docs_url=f"{API}/docs",
@@ -651,3 +652,73 @@ def logistics_distance(fromId: str = Query(..., examples=["kardemir"]), toId: st
 def simulated_buyers_list() -> dict:
     """Simülasyon alıcı veri seti (gerçek tesis verisinden ayrı)."""
     return json.loads((mx.knowledge_dir() / "match" / "simulated-buyers.json").read_text(encoding="utf-8"))
+
+
+# ── Phase 05: Circular Resource Optimization & Impact Intelligence ───────────
+# Loop discovery on a facility-level graph, MILP resource allocation (scipy.optimize.milp → HiGHS), logistics, and
+# environmental / economic impact. Every number carries a data class; unknown values are never zero-filled; Phase 02
+# technical decisions and Phase 04 candidate statuses are inputs, never overridden.
+
+from .circular import comparison as _cmp  # noqa: E402
+from .circular import loop_discovery as _loops  # noqa: E402
+from .circular import optimizer as _opt  # noqa: E402
+from .circular import params as _params  # noqa: E402
+from .circular import schemas as _cs  # noqa: E402
+from .circular import service as _svc  # noqa: E402
+
+
+def _circular_call(fn, *args, **kw):
+    try:
+        return _match_call(fn, *args, **kw)
+    except ImportError as exc:  # SciPy missing in the runtime
+        raise HTTPException(status_code=503, detail=f"Optimizasyon çözücüsü kullanılamıyor: {exc}") from exc
+
+
+@app.post(f"{API}/loops/discover", tags=["Döngüsel optimizasyon"], response_model=_loops.LoopDiscoverResponse)
+def loops_discover(req: _cs.LoopDiscoverRequest) -> _loops.LoopDiscoverResponse:
+    """Çok aşamalı döngü ve açık zincir keşfi (3–6 adım). Faz 04 adayları tesis düzeyindeki grafa eklenir; önerilmeyen
+    ilişkiler ve elenen adaylar budanır. Graf döngüsü, tesiste doğrulanmadıkça gerçek endüstriyel döngü olarak sunulmaz."""
+    return _circular_call(_loops.discover_loops, req)
+
+
+@app.post(f"{API}/loops/optimize", tags=["Döngüsel optimizasyon"], response_model=_opt.OptimizationResult)
+def loops_optimize(req: _cs.OptimizeRequest) -> _opt.OptimizationResult:
+    """Kaynak tahsisi (MILP, HiGHS). Hedefler: min_cost, max_co2_reduction, max_raw_material_saving, balanced. Kapasite
+    modları: strict_verified (yalnızca doğrulanmış), user_override (kullanıcı), scenario_simulation (etiketli simülasyon).
+    Çözücü optimum döndürmezse tahsis gösterilmez; durum alanı nedenini belirtir (HTTP 200)."""
+    return _circular_call(_opt.optimize, req)
+
+
+@app.post(f"{API}/loops/compare", tags=["Döngüsel optimizasyon"], response_model=_cmp.ComparisonResponse)
+def loops_compare(req: _cs.LoopsCompareRequest) -> _cmp.ComparisonResponse:
+    """Aynı arz, aynı parametre seti ve aynı bağlantı kümesiyle alternatif hedeflerin karşılaştırması. Tek bir kazanan
+    dayatılmaz; her alternatifin hangi göstergede öne çıktığı ve neyi feda ettiği açıklanır."""
+    return _circular_call(_cmp.compare, req)
+
+
+@app.post(f"{API}/logistics/optimize", tags=["Döngüsel optimizasyon"], response_model=_svc.LogisticsResponse)
+def logistics_optimize(req: _cs.LogisticsRequest) -> _svc.LogisticsResponse:
+    """Taşıma modu, mesafe katmanı, sefer sayısı, t·km, maliyet ve CO₂e. Gerçek mesafe yoksa mesafe uydurulmaz; kuş uçuşu
+    mesafe yalnızca etiketli sapma katsayısıyla tahmini yol mesafesine çevrilir. Demiryolu yalnızca simülasyon senaryosudur."""
+    return _circular_call(_svc.logistics_plan, req)
+
+
+@app.post(f"{API}/impact/calculate", tags=["Döngüsel optimizasyon"])
+def impact_calculate(req: _cs.ImpactRequest) -> dict:
+    """Verilen tahsis için çevresel etki: geri kazanılan atık, birincil hammadde tasarrufu, brüt / işleme / taşıma / net CO₂e,
+    su tasarrufu (yalnızca katsayı varsa). Bilinmeyen katsayı sıfır sayılmaz."""
+    return _circular_call(_svc.impact_calculate, req)
+
+
+@app.post(f"{API}/economics/calculate", tags=["Döngüsel optimizasyon"])
+def economics_calculate(req: _cs.EconomicsRequest) -> dict:
+    """Verilen tahsis için ekonomik etki ve işletme bazlı dağılım (transfer ödemesi birbirini götürür; toplam iki kez sayılmaz).
+    Gerçek piyasa fiyatı yoksa değerler simülasyon / varsayım olarak etiketlenir."""
+    return _circular_call(_svc.economics_calculate, req)
+
+
+@app.get(f"{API}/loops/parameters", tags=["Döngüsel optimizasyon"])
+def loops_parameters() -> dict:
+    """Faz 05 veri kataloğu (doğrulanmış değerler; bilinmeyenler null) ve gösterim senaryosu (SIMULATED)."""
+    return {"catalog": _params.catalog(), "scenarios": {s: _params.scenario(s) for s in _params.SCENARIOS},
+            "capacityModes": _params.CAPACITY_MODE_LABEL, "objectives": _cs.OBJECTIVE_LABEL, "dataClasses": _params.CLASS_LABEL}

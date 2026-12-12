@@ -6,7 +6,9 @@ DÖNGÜ2053 bir karar destek sistemidir. Demir-çelik yan ürünlerinin (yüksek
 
 - **Faz 01:** Endüstriyel zekâ temeli.
 - **Faz 02:** Bilimsel veri temeli ve endüstriyel dijital ikiz.
-- **Faz 03:** Endüstriyel Malzeme Pasaportu AI ve bilimsel RAG (bu sürüm).
+- **Faz 03:** Endüstriyel Malzeme Pasaportu AI ve bilimsel RAG.
+- **Faz 04:** Endüstriyel eşleştirme zekâsı.
+- **Faz 05:** Döngüsel kaynak optimizasyonu, lojistik, çevresel ve ekonomik etki (bu sürüm).
 
 ## Çalıştırma
 
@@ -100,6 +102,13 @@ src/
 | `GET /matches/config`, `/matches/simulated-buyers` | Ağırlıklar ve kriter yöntemleri; ayrı simülasyon alıcı veri seti |
 | `GET /facilities/{id}`, `/facilities/{id}/requirements` | Tesis profili; doğrulanmış girdi şartnamesi (yoksa `null`) ve genel rota kuralları |
 | `GET /logistics/distance?fromId=&toId=` | Doğrulanmış koordinatlar arasında kuş uçuşu mesafe (karayolu değil) |
+| `POST /loops/discover` | Faz 05: tesis düzeyinde graf; 3–6 adımlı döngüler ve açık zincirler, sınıf (doğrulanmış / aday / doğrulanmamış graf döngüsü / açık zincir), güvenilirlik, sahne kenarları |
+| `POST /loops/optimize` | MILP kaynak tahsisi (SciPy `milp` / HiGHS); `objective`, `capacityMode`, `parameters`, `allowRail` |
+| `POST /loops/compare` | Dört hedefi aynı arz, parametre ve bağlantı kümesiyle çözer; alternatifler A–D, ödünleşimler, tek kazanan dayatılmaz |
+| `GET /loops/parameters` | Katalog (doğrulanmış katsayılar; bilinmeyenler `null`) ve senaryo listesi |
+| `POST /logistics/optimize` | Bağlantı başına taşıma modları, sefer, t·km, maliyet, CO₂e |
+| `POST /impact/calculate` | Verilen tahsis için brüt/net CO₂e, hammadde ve su (bilinmeyen katsayı sıfır sayılmaz) |
+| `POST /economics/calculate` | Sistem net faydası ve çift sayım olmadan işletme bazında dağılım |
 
 ## Karabük dijital ikizi
 
@@ -135,3 +144,13 @@ Ayrıntılı teslim raporu: [`docs/phase-04/REPORT.md`](docs/phase-04/REPORT.md)
 - **Arayüz:** pasaport kartında **Uygun Tesisleri Keşfet** → `src/features/match/`; harita katmanı `src/features/atlas/MatchLayer.tsx`; Karabük sahnesinde seçilen yol (`KarabukView.tsx`).
 - **Testler:** `backend/tests/test_matching.py` (12 senaryo; sentetik tesisler `backend/tests/fixtures/match-synthetic.json`), `src/services/match.test.ts`.
 
+## Faz 05 — Döngüsel Kaynak Optimizasyonu ve Etki Zekâsı
+
+Ayrıntılı teslim raporu: [`phase05_final_report.md`](phase05_final_report.md); mimari: [`phase05_architecture.md`](phase05_architecture.md).
+
+- **Motor:** `backend/dongu_api/circular/` — `params.py` (veri sınıfları ve parametre çözümü: kullanıcı → doğrulanmış katalog → senaryo → bilinmiyor), `loop_discovery.py`, `optimizer.py` (MILP), `logistics.py`, `impact.py`, `economics.py`, `comparison.py`, `service.py`.
+- **Veri:** `knowledge/circular/catalog.json` (doğrulanmış katsayı yoksa `null`), `knowledge/circular/scenarios/demo-v1.json` (açıkça SİMÜLASYON; gösterim amaçlı).
+- **Kapasite modları:** `strict_verified` (yalnızca kaynakla doğrulanmış kapasite; gerçek tesislerde bu veri olmadığı için tahsis yapılmaz), `user_override` (kullanıcı girdisi), `scenario_simulation` (demo-v1).
+- **Arayüz:** `src/features/circular/` — Aşama 4 *Kaynak Akışı* (API döngüleri; çevrimdışıyken etiketli yerel graf), Aşama 5 *Optimizasyon ve Etki*; Karabük sahnesinde döngü/tahsis vurgusu ve A–D alternatif seçici.
+- **Testler:** `backend/tests/test_circular.py` (sentetik tesisler `backend/tests/fixtures/circular-synthetic.json`, elle hesaplanmış beklenen değerler), `src/services/circular.test.ts`.
+- **Bağımlılık:** `scipy` (HiGHS). Vercel fonksiyon paketi bununla yerel ölçüme göre yaklaşık 260 MB'a çıkar (Vercel sınırı 500 MB); canlı dağıtımda doğrulanmadı.
