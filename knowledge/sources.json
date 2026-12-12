@@ -111,6 +111,94 @@
       ]
     },
     {
+      "id": "kardemir-urun-katalogu",
+      "title": "KARDEMİR Ürün Kataloğu",
+      "authors": [],
+      "publisher": "Kardemir Karabük Demir Çelik San. ve Tic. A.Ş.",
+      "published": null,
+      "year": null,
+      "kind": "company",
+      "url": "https://www.kardemir.com/dosyalar/satispazarlama/urunkatalogu/kardemir-urunler.pdf",
+      "license": "Belirtilmedi",
+      "accessStatus": "READ",
+      "note": "Faz 04'te PDF metin katmanı çıkarılarak okundu (44 sayfa). Yayın tarihi belgede belirtilmiyor.",
+      "claims": [
+        { "id": "kdcat-karcimsa", "claim": "Kardemir'in çimento sektöründe KARÇİMSA A.Ş. ile ortaklığı bulunmaktadır ('Ayrıca Kardemir'in, çimento sektöründe KARÇİMSA A.Ş., madencilik sektöründe ERDEMİR MADEN A.Ş. ...').", "locator": "PDF s. 7, Şirket Profili" },
+        { "id": "kdcat-gbfs", "claim": "Granüle yüksek fırın cürufu KARDEMİR ürünü olarak listelenir; tipik değerler: SiO₂ %35,0–45,0, CaO %30,0–40,0, Al₂O₃ %9,0–13,0, MgO %6,0–8,5, S %0,5–1,5; bazite 0,65–1,10; rutubet stokta %7, havuzda az dinlenmiş %13–14.", "locator": "PDF s. 37, 'Granüle Yüksek Fırın Cürufu — Teknik Özellikler'" }
+      ]
+    },
+    {
+      "id": "dunya-karcimsa-2025",
+      "title": "KARÇİMSA'dan 30 milyon dolarlık yatırım hamlesi",
+      "authors": [],
+      "publisher": "Dünya Gazetesi",
+      "published": "2025-02-04",
+      "year": 2025,
+      "kind": "news",
+      "url": "https://www.dunya.com/ekonomi/karcimsadan-30-milyon-dolarlik-yatirim-hamlesi-haberi-763107",
+      "license": "Haber metni (alıntı)",
+      "accessStatus": "READ",
+      "note": "Haber; şirket açıklamasına dayanır. Planlanan yatırım, işletmede bir tesis değildir.",
+      "claims": [
+        { "id": "dk-plan", "claim": "KARÇİMSA, yıllık 1 milyon ton kapasiteli klinker ve granüle cüruf tesisi için çalışmalara başladığını duyurdu (yatırımın asgari tutarı yaklaşık 30 milyon dolar). Kapasitenin hangi ürüne ait olduğu belirtilmiyor.", "locator": "Haber metni" },
+        { "id": "dk-slag", "claim": "Yatırımda 'KARDEMİR'den temin ettiğimiz cüruf' kullanılacağı belirtiliyor; KARÇİMSA, KARDEMİR iştiraki olarak tanımlanıyor.", "locator": "Haber metni" }
+      ]
+    },
+    {
+      "id": "kap-oyak-cimento",
+      "title": "KAP — OYAK Çimento Fabrikaları A.Ş. genel şirket bilgileri",
+      "authors": [],
+      "publisher": "Kamuyu Aydınlatma Platformu",
+      "published": null,
+      "year": null,
+      "kind": "registry",
+      "url": "https://kap.org.tr/tr/sirket-bilgileri/genel/1019-oyak-cimento-fabrikalari-a-s",
+      "license": "Kamuya açık kayıt",
+      "accessStatus": "READ",
+      "note": "Faz 04'te okundu. Bolu şubesi için kapasite bilgisi bu sayfada yok.",
+      "claims": [
+        { "id": "kapoyak-bolu", "claim": "Üretim tesisi adresleri arasında 'Bolu Çimento Şubesi — Yuva Köyü Merkez (Mücavir) Mevkii Çimento Fabrikası yanı Sokak No:1 A Merkez BOLU' yer alır.", "locator": "Üretim Tesislerinin Bulunduğu Adresler" }
+      ]
+    },
+    {
+      "id": "sanko-cimko",
+      "title": "SANKO Holding — ÇİMKO",
+      "authors": [],
+      "publisher": "SANKO Holding",
+      "published": null,
+      "year": null,
+      "kind": "company",
+      "url": "https://sanko.com.tr/en/cimko-2/",
+      "license": "Belirtilmedi",
+      "accessStatus": "READ",
+      "note": "Faz 04'te okundu. Bartın'a özgü kapasite verilmiyor; cüruf kullanımından söz edilmiyor.",
+      "claims": [
+        { "id": "sanko-bartin", "claim": "ÇİMKO'nun çimento fabrikaları Adıyaman, Bartın ve Narlı'dadır ('with its cement plants in Adıyaman, Bartın and Narlı').", "locator": "ÇİMKO sayfası" },
+        { "id": "sanko-capacity", "claim": "Grup geneli yıllık 5,3 milyon ton klinker ve 4 milyon m³ beton üretim kapasitesi (tesis bazında değil).", "locator": "ÇİMKO sayfası" }
+      ]
+    },
+    {
+      "id": "osm-nominatim",
+      "title": "OpenStreetMap — sanayi alanı poligonları (Nominatim araması)",
+      "authors": ["OpenStreetMap katkıcıları"],
+      "publisher": "OpenStreetMap Foundation",
+      "published": null,
+      "year": 2026,
+      "kind": "dataset",
+      "url": "https://www.openstreetmap.org/",
+      "license": "ODbL 1.0",
+      "accessStatus": "READ",
+      "note": "Koordinatlar, Nominatim'in döndürdüğü sanayi alanı (landuse=industrial) poligonunun temsil noktasıdır; tesisin kapısı veya stok sahası değildir. 2026-12-12 tarihinde sorgulandı.",
+      "claims": [
+        { "id": "osm-kardemir", "claim": "Kardemir sanayi alanı: 41.1815689, 32.6353581 (way 169163741; Wikidata Q6100799 aynı OSM alanına bağlı).", "locator": "https://www.openstreetmap.org/way/169163741" },
+        { "id": "osm-bartin", "claim": "Bartın Çimento Fabrikası sanayi alanı: 41.6404400, 32.3069705 (way 375221189).", "locator": "https://www.openstreetmap.org/way/375221189" },
+        { "id": "osm-bolu", "claim": "Bolu Çimento sanayi alanı: 40.7558690, 31.7841930 (way 184758308).", "locator": "https://www.openstreetmap.org/way/184758308" },
+        { "id": "osm-erdemir", "claim": "Ereğli Demir ve Çelik Fabrikaları sanayi alanı: 41.2607650, 31.4195572 (way 133474356).", "locator": "https://www.openstreetmap.org/way/133474356" },
+        { "id": "osm-isdemir", "claim": "İskenderun Demir ve Çelik A.Ş. İsdemir sanayi alanı: 36.7370162, 36.2057982 (way 128639350).", "locator": "https://www.openstreetmap.org/way/128639350" },
+        { "id": "osm-karcimsa", "claim": "'Karçimsa' için Nominatim sonucu yok; tesis konumu doğrulanamadı.", "locator": "Nominatim araması, 2026-12-12" }
+      ]
+    },
+    {
       "id": "natural-earth",
       "title": "Natural Earth 1:10m Admin-1 States & Provinces",
       "authors": [],

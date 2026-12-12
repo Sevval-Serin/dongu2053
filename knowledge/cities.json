@@ -6,11 +6,11 @@
       "provinceCode": 78,
       "mode": "pilot",
       "identity": "Entegre demir-çelik şehri: kok fırınından haddehaneye aynı sahada üretim.",
-      "sectors": ["demir-celik", "geri-kazanim"],
-      "facilityIds": ["kardemir"],
-      "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kap-kardemir", "kardemir-sr-2021"] },
+      "sectors": ["demir-celik", "cimento-beton", "geri-kazanim"],
+      "facilityIds": ["kardemir", "karcimsa"],
+      "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kap-kardemir", "kardemir-sr-2021", "kardemir-urun-katalogu"] },
       "materialRoles": {
-        "bfs": { "role": "producer", "basis": "Yüksek fırınlar (KARDEMİR 2021 Sürdürülebilirlik Raporu)", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"] } },
+        "bfs": { "role": "producer-and-user", "basis": "Yüksek fırınlar (KARDEMİR 2021 Sürdürülebilirlik Raporu); KARÇİMSA'nın planlanan yatırımında KARDEMİR cürufunu kullanma beyanı (Dünya, 2025)", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021", "dunya-karcimsa-2025"], "note": "Kullanım beyanı planlanan yatırım içindir; alım miktarı ve şartları doğrulanmadı." } },
         "sms": { "role": "producer", "basis": "Konverterli çelikhane (KARDEMİR 2021 Sürdürülebilirlik Raporu)", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"] } },
         "mill-scale": { "role": "producer-and-user", "basis": "Haddehaneler → tufal (sıcak haddelemenin bilinen yan ürünü); sinter tesisleri potansiyel kullanıcı", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"], "note": "Süreçler doğrulandı; tufal miktarı ve mevcut kullanım bilinmiyor." } }
       },
@@ -43,6 +43,28 @@
         "bfs": { "role": "producer", "basis": "Yüksek fırın; granüle cüruf beyan edilen yan ürün", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } },
         "sms": { "role": "producer", "basis": "Çelikhane işletmesi", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } },
         "mill-scale": { "role": "producer-and-user", "basis": "Sıcak haddeleme → tufal (literatür); sinter tesisi potansiyel kullanıcı", "provenance": { "category": "LITERATURE_REFERENCE", "sourceIds": ["isdemir-web"], "note": "Tufal oluşumu sıcak haddelemenin bilinen yan ürünüdür; tesise özgü miktar bilinmiyor." } }
+      }
+    },
+    {
+      "provinceCode": 74,
+      "mode": "discovery",
+      "identity": "Bartın merkezde çimento üretimi (ÇİMKO / SANKO).",
+      "sectors": ["cimento-beton"],
+      "facilityIds": ["cimko-bartin"],
+      "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["sanko-cimko", "osm-nominatim"] },
+      "materialRoles": {
+        "bfs": { "role": "potential-user", "basis": "Çimento fabrikası; öğütülmüş granüle cüruf çimento bileşeni olabilir (literatür). Tesisin cüruf kabulü doğrulanmadı.", "provenance": { "category": "LITERATURE_REFERENCE", "sourceIds": ["sanko-cimko", "chen-2026"] } }
+      }
+    },
+    {
+      "provinceCode": 14,
+      "mode": "discovery",
+      "identity": "Bolu merkezde çimento üretimi (OYAK Çimento, Bolu şubesi).",
+      "sectors": ["cimento-beton"],
+      "facilityIds": ["oyak-bolu"],
+      "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kap-oyak-cimento", "osm-nominatim"] },
+      "materialRoles": {
+        "bfs": { "role": "potential-user", "basis": "Çimento üretim tesisi; öğütülmüş granüle cüruf çimento bileşeni olabilir (literatür). Tesisin cüruf kabulü doğrulanmadı.", "provenance": { "category": "LITERATURE_REFERENCE", "sourceIds": ["kap-oyak-cimento", "chen-2026"] } }
       }
     }
   ],

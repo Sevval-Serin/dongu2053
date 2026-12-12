@@ -88,8 +88,11 @@ def test_samples_filter_and_csv():
 
 def test_facilities_processes_sources_city():
     f = client.get("/api/v1/facilities", params={"provinceCode": 78}).json()
-    assert [x["id"] for x in f["facilities"]] == ["kardemir"]
-    assert f["regionalCandidates"]["status"] == "NOT_RESEARCHED"
+    assert [x["id"] for x in f["facilities"]] == ["kardemir", "karcimsa"]
+    assert f["regionalCandidates"]["status"] == "PARTIALLY_RESEARCHED"
+    # Phase 04: a facility with an unverified site keeps location null instead of a guessed coordinate.
+    karcimsa = next(x for x in f["facilities"] if x["id"] == "karcimsa")
+    assert karcimsa["location"] is None and karcimsa["capacity"] is None
     assert len(client.get("/api/v1/processes").json()) >= 10
     srcs = client.get("/api/v1/sources", params={"accessStatus": "NOT_ACCESSIBLE"}).json()
     assert any(s["id"] == "ts-en-15167-1" for s in srcs)

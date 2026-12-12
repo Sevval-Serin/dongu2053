@@ -1,0 +1,39 @@
+{
+  "description": "SİMÜLASYON ALICI VERİ SETİ — gerçek tesis verisinden (facilities.json) ayrıdır ve onunla asla birleştirilmez. Kaynakla doğrulanmış gerçek alıcı bulunamayan rotaların (agrega/yol, tesis içi metal geri kazanım hattı) eşleştirme motorunda nasıl görüneceğini göstermek için temsili profillerdir. Hiçbiri gerçek bir şirket, proje, kapasite veya ticari ilişki değildir. Konumları bilinmediği için mesafe hesaplanmaz.",
+  "provenance": { "category": "SIMULATED", "sourceIds": [], "note": "Temsili alıcı profili — gerçek değildir." },
+  "buyers": [
+    {
+      "id": "sim-aggregate-region",
+      "name": "Agrega / yol projesi (simüle)",
+      "region": "Karabük çevresi (temsili)",
+      "provinceCode": null,
+      "location": null,
+      "sector": "yol-altyapi",
+      "routeIds": ["bfs-aggregate", "sms-road-aggregate"],
+      "capacity": { "value": 800, "unit": "t/ay", "provenance": { "category": "SIMULATED", "sourceIds": [], "note": "Simüle edilmiş talep." } },
+      "reliability": { "level": "SIMULATED", "basis": "Temsili profil." }
+    },
+    {
+      "id": "sim-road-westblacksea",
+      "name": "Yol altyapı projesi (simüle)",
+      "region": "Batı Karadeniz (temsili)",
+      "provinceCode": null,
+      "location": null,
+      "sector": "yol-altyapi",
+      "routeIds": ["sms-road-aggregate"],
+      "capacity": { "value": 700, "unit": "t/ay", "provenance": { "category": "SIMULATED", "sourceIds": [], "note": "Simüle edilmiş talep." } },
+      "reliability": { "level": "SIMULATED", "basis": "Temsili profil." }
+    },
+    {
+      "id": "sim-metal-recovery-line",
+      "name": "Cüruf metal geri kazanım hattı (temsili)",
+      "region": "Tesis içi (temsili)",
+      "provinceCode": null,
+      "location": null,
+      "sector": "geri-kazanim",
+      "routeIds": ["sms-metal-recovery"],
+      "capacity": { "value": null, "unit": "t/ay", "provenance": { "category": "UNKNOWN", "sourceIds": [], "note": "Kapasite varsayılmadı." } },
+      "reliability": { "level": "SIMULATED", "basis": "Temsili profil." }
+    }
+  ]
+}

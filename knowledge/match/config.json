@@ -1,0 +1,14 @@
+{
+  "id": "match-intelligence-v1",
+  "description": "Eşleştirme motoru (Faz 04) yapılandırması. Ağırlıklar ve puan fonksiyonları PROTOTİP KARAR DESTEK VARSAYIMLARIDIR; bilimsel veya ekonomik olarak kalibre edilmemiştir. Eşleştirme skoru bilimsel uygunluk olasılığı değildir.",
+  "weights": { "technical": 0.45, "evidence": 0.2, "logistics": 0.15, "pretreatment": 0.1, "capacity": 0.1 },
+  "criteria": {
+    "technical": { "label": "Teknik uyumluluk", "method": "Kural motorunda karar üretebilen (sağlıyor/sağlamıyor) eşik, proses ve yasal kurallar içinde sağlanan oranı. Ölçüm eksikliği veya doğrulanmamış eşik bu orana girmez; veri kapsamına yansır." },
+    "evidence": { "label": "Bilimsel kanıt", "method": "Bilgi grafındaki rota zincirinin en zayıf kanıt düzeyi ile bilgi tabanında rota için getirilen bağımsız kaynak sayısının ortalaması.", "graphLevel": { "ESTABLISHED": 1.0, "CONDITIONAL": 0.6, "UNVERIFIED": 0.2, "NOT_RECOMMENDED": 0.0 }, "sourcesForFullScore": 3 },
+    "logistics": { "label": "Lojistik avantaj", "method": "Doğrulanmış tesis koordinatları arasındaki kuş uçuşu mesafe d (km) için 1 / (1 + d / halfScoreKm). Koordinat yoksa değerlendirilmez. Kuş uçuşu mesafe karayolu mesafesi değildir.", "halfScoreKm": 100 },
+    "pretreatment": { "label": "Ön işlem avantajı", "method": "Rotanın ön işlem adımlarından pasaportta tamamlandığı belirtilenlerin oranı. Durumu belirtilmeyen adım gerekli sayılır (muhafazakâr)." },
+    "capacity": { "label": "Alıcı kapasitesi", "method": "Kaynakla bilinen alım kapasitesi / pasaporttaki arz miktarı (en fazla 1). Kapasite veya arz bilinmiyorsa değerlendirilmez." }
+  },
+  "statusOrder": ["eligible", "conditional", "insufficient_data"],
+  "source": { "defaultFacilityId": "kardemir" }
+}

@@ -195,13 +195,14 @@ class Corpus:
         return sorted(out, key=lambda x: -x[1])
 
     def search(self, query: str, *, material: Optional[str] = None, process: Optional[str] = None, kinds: Optional[list[str]] = None,
-               k: int = 8, min_score: float = 1.0) -> dict:
+               k: int = 8, min_score: float = 1.0, semantic: bool = True) -> dict:
+        """semantic=False forces the deterministic BM25 path (no provider call), e.g. for the match engine's ranking."""
         def allowed(i: int) -> bool:
             c = self.chunks[i]
             return (material is None or material in c.materials) and (process is None or process in c.processes) and (kinds is None or c.kind in kinds)
 
         lex = [(i, s) for i, s in self.bm25(query) if allowed(i)]
-        sem = self.semantic(query)
+        sem = self.semantic(query) if semantic else None
         method = "bm25"
         if sem is not None:
             sem = [(i, s) for i, s in sem if allowed(i)]

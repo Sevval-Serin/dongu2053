@@ -1,13 +1,18 @@
 {
-  "description": "Tesis envanteri. Yalnızca kaynakla doğrulanan tesisler. Hiçbir şirkete kaynaksız kapasite, atık miktarı, laboratuvar sonucu veya ticari ilişki atanmaz. 'quantities' yalnızca kaynakta yazan değerleri, yılı ve sayfa konumuyla içerir.",
+  "description": "Tesis envanteri. Yalnızca kaynakla doğrulanan tesisler. Hiçbir şirkete kaynaksız kapasite, atık miktarı, laboratuvar sonucu veya ticari ilişki atanmaz. 'quantities' yalnızca kaynakta yazan değerleri, yılı ve sayfa konumuyla içerir. Faz 04: 'location' yalnızca kaynakla doğrulanan koordinattır (yoksa null). 'intake' tesisin bir dönüşüm rotasında POTANSİYEL alıcı olarak değerlendirilmesinin dayanağıdır; tesisin malzemeyi gerçekten kabul ettiğini ifade etmez (acceptance: VERIFIED yalnızca tesisin kendi kaynağında kabul açıkça yazıyorsa, STATED_INTENT şirket beyanı/plan, NOT_VERIFIED süreç uygun ama kabul bilinmiyor). 'verifiedInputRequirements', 'capacity' ve 'currentDemand' kaynakta yoksa null'dır.",
+  "dataDate": "2026-12-12",
   "facilities": [
     {
       "id": "kardemir",
       "name": "KARDEMİR Entegre Demir-Çelik Tesisi",
       "operator": "Kardemir Karabük Demir Çelik Sanayi ve Ticaret A.Ş.",
       "provinceCode": 78,
+      "provinceName": "Karabük",
       "district": "Merkez (Fabrika Sahası)",
+      "sector": "demir-celik",
       "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kap-kardemir"], "note": "Ticari unvan ve adres KAP kaydından." },
+      "location": { "lat": 41.1815689, "lon": 32.6353581, "precision": "SITE_POLYGON", "sourceId": "osm-nominatim", "locator": "OSM way 169163741 (landuse=industrial)", "retrievedOn": "2026-12-12" },
+      "operatingStatus": { "value": "OPERATING", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021", "kardemir-urun-katalogu"] } },
       "processes": [
         { "kind": "coke", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"], "locator": "PDF s. 20 — kok bataryaları 1/2, 3/4, 5/6" } },
         { "kind": "sinter", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"], "locator": "PDF s. 24 — sinter tesisleri, MEROS" } },
@@ -19,6 +24,8 @@
         { "label": "Ticari unvan", "value": "Kardemir Karabük Demir Çelik San. ve Tic. A.Ş.", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kap-kardemir"] } },
         { "label": "Üretim rotası", "value": "Entegre: kok fırınları → sinter → yüksek fırın → konverter çelikhane → sürekli döküm → haddehaneler", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"], "locator": "PDF s. 6, 15, 18, 20, 24" } },
         { "label": "İlk yüksek fırın", "value": "9 Eylül 1939'da ateşlendi", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"], "locator": "PDF s. 6" } },
+        { "label": "Granüle yüksek fırın cürufu", "value": "Ürün kataloğunda satılan ürün olarak listeleniyor (tipik bileşim aralıkları verilmiş; numune ölçümü değildir)", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-urun-katalogu"], "locator": "PDF s. 37" } },
+        { "label": "Çimento sektörü ortaklığı", "value": "KARÇİMSA A.Ş.", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-urun-katalogu"], "locator": "PDF s. 7" } },
         { "label": "Yan ürün miktarları (cüruf, tufal)", "value": "Bilinmiyor — incelenen raporlarda malzeme bazında miktar verilmiyor", "provenance": { "category": "UNKNOWN", "sourceIds": ["kardemir-sr-2021", "celik-kardemir-sr-2024"] } },
         { "label": "Cüruf/tufal için mevcut değerlendirme uygulaması", "value": "Doğrulanmadı — raporda genel geri dönüşüm ve yeniden kullanım var, malzeme kırılımı yok", "provenance": { "category": "UNKNOWN", "sourceIds": ["kardemir-sr-2021"] } }
       ],
@@ -32,15 +39,28 @@
         { "id": "kd-2021-disposal", "label": "Bertaraf", "value": 1365, "unit": "t", "year": 2021, "sourceId": "kardemir-sr-2021", "locator": "PDF s. 23, 'Katı Atık Yönetimi'", "category": "VERIFIED_FACILITY" },
         { "id": "kd-2024-haz", "label": "Yönetilen tehlikeli atık", "value": 137645, "unit": "t", "year": 2024, "sourceId": "celik-kardemir-sr-2024", "locator": "Haber metni", "category": "VERIFIED_FACILITY", "note": "İkincil özet; 2021 'katı atık' tanımıyla karşılaştırılmamalı." },
         { "id": "kd-2024-nonhaz", "label": "Yönetilen tehlikesiz atık", "value": 7478, "unit": "t", "year": 2024, "sourceId": "celik-kardemir-sr-2024", "locator": "Haber metni", "category": "VERIFIED_FACILITY", "note": "İkincil özet; 2021 'katı atık' tanımıyla karşılaştırılmamalı." }
-      ]
+      ],
+      "intake": [
+        { "routeId": "ms-sinter", "receivingProcess": "sinter", "acceptance": "NOT_VERIFIED", "basis": "Sinter tesisleri kaynakla doğrulandı; sinter süreci demir içeren ikincil malzemeleri girdi olarak alabilir (süreç kataloğu). Tufalin bu tesiste kullanıldığı veya kabul şartları doğrulanmadı.", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"], "locator": "PDF s. 24" } },
+        { "routeId": "sms-metal-recovery", "receivingProcess": "steelmaking-bof", "acceptance": "NOT_VERIFIED", "basis": "Konverterli çelikhane doğrulandı; geri kazanılmış metal çelikhaneye girdi olabilir (Diaz-Piloneta 2022). Bu tesiste cüruftan metal geri kazanımı uygulaması doğrulanmadı.", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-sr-2021"], "locator": "PDF s. 18, s. 20" } }
+      ],
+      "verifiedInputRequirements": null,
+      "capacity": null,
+      "currentDemand": null,
+      "pretreatmentNeeds": null,
+      "reliability": { "level": "HIGH", "basis": "Süreçler şirketin sürdürülebilirlik raporu ve ürün kataloğundan; konum OSM sanayi alanı poligonundan." }
     },
     {
       "id": "erdemir",
       "name": "Erdemir Karadeniz Ereğli Tesisleri",
       "operator": "Ereğli Demir ve Çelik Fabrikaları T.A.Ş.",
       "provinceCode": 67,
+      "provinceName": "Zonguldak",
       "district": "Karadeniz Ereğli",
+      "sector": "demir-celik",
       "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"] },
+      "location": { "lat": 41.260765, "lon": 31.4195572, "precision": "SITE_POLYGON", "sourceId": "osm-nominatim", "locator": "OSM way 133474356 (landuse=industrial)", "retrievedOn": "2026-12-12" },
+      "operatingStatus": { "value": "OPERATING", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"] } },
       "processes": [
         { "kind": "blast-furnace", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"], "locator": "Tarihçe" } },
         { "kind": "steelmaking-bof", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"], "locator": "Çelikhane anılıyor; konverter tipi açıkça belirtilmedi" } },
@@ -50,15 +70,27 @@
         { "label": "Konum", "value": "Karadeniz Ereğli, Zonguldak", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"] } },
         { "label": "Ham çelik kapasitesi (şirket beyanı)", "value": "Yaklaşık 4 milyon ton", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"] } }
       ],
-      "quantities": []
+      "quantities": [],
+      "intake": [
+        { "routeId": "sms-metal-recovery", "receivingProcess": "steelmaking-bof", "acceptance": "NOT_VERIFIED", "basis": "Çelikhane doğrulandı (konverter tipi kaynakta açık değil); geri kazanılmış metalin bu tesiste girdi olarak kabulü doğrulanmadı.", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["erdemir-web"] } }
+      ],
+      "verifiedInputRequirements": null,
+      "capacity": null,
+      "currentDemand": null,
+      "pretreatmentNeeds": null,
+      "reliability": { "level": "MEDIUM", "basis": "Süreçler kurumsal web sayfasından; sinter tesisi bu kaynakta doğrulanmadığı için tufal rotasına aday gösterilmez." }
     },
     {
       "id": "isdemir",
       "name": "İsdemir Payas Tesisleri",
       "operator": "İskenderun Demir ve Çelik A.Ş.",
       "provinceCode": 31,
+      "provinceName": "Hatay",
       "district": "Payas (Yakacık)",
+      "sector": "demir-celik",
       "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] },
+      "location": { "lat": 36.7370162, "lon": 36.2057982, "precision": "SITE_POLYGON", "sourceId": "osm-nominatim", "locator": "OSM way 128639350 (landuse=industrial)", "retrievedOn": "2026-12-12" },
+      "operatingStatus": { "value": "OPERATING", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } },
       "processes": [
         { "kind": "coke", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } },
         { "kind": "sinter", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } },
@@ -71,11 +103,107 @@
         { "label": "Beyan edilen yan ürünler", "value": "Granüle cüruf, katran, benzol", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } },
         { "label": "Sıvı çelik kapasitesi (şirket beyanı)", "value": "5,8 milyon t/yıl", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } }
       ],
-      "quantities": []
+      "quantities": [],
+      "intake": [
+        { "routeId": "ms-sinter", "receivingProcess": "sinter", "acceptance": "NOT_VERIFIED", "basis": "Sinter tesisi kaynakla doğrulandı; tufalin bu tesiste kabulü ve şartları doğrulanmadı.", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } },
+        { "routeId": "sms-metal-recovery", "receivingProcess": "steelmaking-bof", "acceptance": "NOT_VERIFIED", "basis": "Çelikhane doğrulandı; geri kazanılmış metalin kabulü doğrulanmadı.", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["isdemir-web"] } }
+      ],
+      "verifiedInputRequirements": null,
+      "capacity": null,
+      "currentDemand": null,
+      "pretreatmentNeeds": null,
+      "reliability": { "level": "MEDIUM", "basis": "Süreçler kurumsal web sayfasından; konum OSM sanayi alanı poligonundan." }
+    },
+    {
+      "id": "karcimsa",
+      "name": "KARÇİMSA Çimento",
+      "operator": "KARÇİMSA A.Ş. (KARDEMİR iştiraki)",
+      "provinceCode": 78,
+      "provinceName": "Karabük",
+      "district": null,
+      "sector": "cimento-beton",
+      "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-urun-katalogu", "dunya-karcimsa-2025"], "note": "Şirketin varlığı ve çimento sektöründe faaliyeti KARDEMİR kataloğundan; Karabük'te hizmet verdiği haberden." },
+      "location": null,
+      "locationNote": "Tesis koordinatı kaynakla doğrulanamadı (OSM'de kayıt bulunamadı). Yalnızca il düzeyinde (Karabük) konum biliniyor; mesafe hesaplanmaz.",
+      "operatingStatus": { "value": "UNKNOWN", "provenance": { "category": "UNKNOWN", "sourceIds": ["dunya-karcimsa-2025"], "note": "Mevcut çimento üretim biriminin türü ve durumu doğrulanmadı. Klinker ve granüle cüruf tesisi PLANLANAN yatırımdır." } },
+      "processes": [
+        { "kind": "cement", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-urun-katalogu"], "locator": "PDF s. 7 — 'çimento sektöründe KARÇİMSA A.Ş.'", "note": "Sektör beyanı; üretim biriminin (öğütme/entegre) türü belirtilmiyor." } }
+      ],
+      "facts": [
+        { "label": "Ortaklık", "value": "KARDEMİR'in çimento sektöründeki ortaklığı / iştiraki", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kardemir-urun-katalogu", "dunya-karcimsa-2025"], "locator": "Katalog PDF s. 7" } },
+        { "label": "Planlanan yatırım (2025 haberi)", "value": "Yıllık 1 milyon ton kapasiteli klinker ve granüle cüruf tesisi için çalışmalara başlandı; asgari ~30 milyon dolar. Kapasitenin hangi ürüne ait olduğu belirtilmiyor.", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["dunya-karcimsa-2025"], "note": "Planlanan yatırım; işletmede olduğu doğrulanmadı." } },
+        { "label": "Cüruf kaynağı (şirket beyanı)", "value": "Yatırımda KARDEMİR'den temin edilen cürufun kullanılacağı belirtiliyor", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["dunya-karcimsa-2025"] } }
+      ],
+      "quantities": [],
+      "intake": [
+        { "routeId": "bfs-cement", "receivingProcess": "cement", "acceptance": "STATED_INTENT", "basis": "Şirket, planlanan klinker ve granüle cüruf yatırımında KARDEMİR cürufunu kullanacağını beyan ediyor (Dünya, 04.02.2025). Bu, mevcut bir alım sözleşmesi veya kabul şartnamesi değildir.", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["dunya-karcimsa-2025"] } }
+      ],
+      "verifiedInputRequirements": null,
+      "capacity": null,
+      "capacityNote": "Haberdeki '1 milyon ton' planlanan tesise aittir ve ürün türü belirtilmediği için cüruf alım kapasitesi olarak kullanılmaz.",
+      "currentDemand": null,
+      "pretreatmentNeeds": null,
+      "reliability": { "level": "LOW", "basis": "Konum ve mevcut üretim birimi doğrulanmadı; cüruf kullanımı planlanan yatırım için şirket beyanı." }
+    },
+    {
+      "id": "cimko-bartin",
+      "name": "ÇİMKO Bartın Çimento Fabrikası",
+      "operator": "Çimko Çimento ve Beton Sanayi Ticaret A.Ş. (SANKO Holding)",
+      "provinceCode": 74,
+      "provinceName": "Bartın",
+      "district": "Merkez",
+      "sector": "cimento-beton",
+      "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["sanko-cimko"], "note": "Bartın'da çimento fabrikası SANKO/ÇİMKO sayfasında belirtiliyor." },
+      "location": { "lat": 41.64044, "lon": 32.3069705, "precision": "SITE_POLYGON", "sourceId": "osm-nominatim", "locator": "OSM way 375221189 'Bartın Çimento Fabrikası' (landuse=industrial)", "retrievedOn": "2026-12-12" },
+      "operatingStatus": { "value": "OPERATING", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["sanko-cimko"], "note": "Şirket sayfası fabrikayı mevcut tesisleri arasında sayıyor." } },
+      "processes": [
+        { "kind": "cement", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["sanko-cimko"], "note": "Entegre (klinker) veya öğütme tesisi olduğu bu kaynakta belirtilmiyor." } }
+      ],
+      "facts": [
+        { "label": "Grup", "value": "SANKO Holding — ÇİMKO (çimento fabrikaları: Adıyaman, Bartın, Narlı)", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["sanko-cimko"] } },
+        { "label": "Kapasite", "value": "Bartın'a özgü kapasite kaynakta yok (grup geneli 5,3 Mt/yıl klinker tesis kapasitesi olarak kullanılmaz)", "provenance": { "category": "UNKNOWN", "sourceIds": ["sanko-cimko"] } }
+      ],
+      "quantities": [],
+      "intake": [
+        { "routeId": "bfs-cement", "receivingProcess": "cement", "acceptance": "NOT_VERIFIED", "basis": "Çimento üretimi doğrulandı; öğütülmüş granüle yüksek fırın cürufu çimento bileşeni olabilir (literatür). Bu tesisin cüruf kabul ettiği veya şartnamesi doğrulanmadı.", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["sanko-cimko"] } }
+      ],
+      "verifiedInputRequirements": null,
+      "capacity": null,
+      "currentDemand": null,
+      "pretreatmentNeeds": null,
+      "reliability": { "level": "MEDIUM", "basis": "Varlık şirket sayfasından, konum OSM'den; cüruf kabulü ve kapasite bilinmiyor." }
+    },
+    {
+      "id": "oyak-bolu",
+      "name": "OYAK Çimento — Bolu Çimento Şubesi",
+      "operator": "OYAK Çimento Fabrikaları A.Ş.",
+      "provinceCode": 14,
+      "provinceName": "Bolu",
+      "district": "Merkez (Yuva Köyü)",
+      "sector": "cimento-beton",
+      "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kap-oyak-cimento"], "locator": "Üretim Tesislerinin Bulunduğu Adresler" },
+      "location": { "lat": 40.755869, "lon": 31.784193, "precision": "SITE_POLYGON", "sourceId": "osm-nominatim", "locator": "OSM way 184758308 'Bolu Çimento' (landuse=industrial)", "retrievedOn": "2026-12-12" },
+      "operatingStatus": { "value": "OPERATING", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kap-oyak-cimento"], "note": "KAP'ta üretim tesisi adresi olarak listeleniyor." } },
+      "processes": [
+        { "kind": "cement", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kap-oyak-cimento"], "locator": "Bolu Çimento Şubesi" } }
+      ],
+      "facts": [
+        { "label": "Adres (KAP)", "value": "Yuva Köyü Merkez (Mücavir) Mevkii Çimento Fabrikası yanı Sokak No:1 A Merkez BOLU", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kap-oyak-cimento"] } },
+        { "label": "Kapasite", "value": "Kaynakta yok", "provenance": { "category": "UNKNOWN", "sourceIds": ["kap-oyak-cimento"] } }
+      ],
+      "quantities": [],
+      "intake": [
+        { "routeId": "bfs-cement", "receivingProcess": "cement", "acceptance": "NOT_VERIFIED", "basis": "Çimento üretim tesisi doğrulandı; cüruf kabulü ve şartnamesi doğrulanmadı.", "provenance": { "category": "VERIFIED_FACILITY", "sourceIds": ["kap-oyak-cimento"] } }
+      ],
+      "verifiedInputRequirements": null,
+      "capacity": null,
+      "currentDemand": null,
+      "pretreatmentNeeds": null,
+      "reliability": { "level": "MEDIUM", "basis": "Varlık ve adres KAP kaydından, konum OSM'den; kapasite ve cüruf kabulü bilinmiyor." }
     }
   ],
   "regionalCandidates": {
-    "status": "NOT_RESEARCHED",
-    "note": "Karabük çevresindeki çimento, agrega ve geri kazanım tesisleri bu fazda kaynakla doğrulanamadı. Bu nedenle haritada ve 3B sahnede gerçek şirket adı kullanılmıyor; yalnızca temsili alıcı profilleri (demo veri seti) gösteriliyor."
+    "status": "PARTIALLY_RESEARCHED",
+    "note": "Faz 04'te Karabük çevresindeki üç çimento tesisi (KARÇİMSA, ÇİMKO Bartın, OYAK Bolu) kaynakla eklendi. Hiçbirinin cüruf alım kapasitesi, şartnamesi veya ticari ilişkisi doğrulanmadı. Agrega/yol ve metal geri kazanım hatları için gerçek tesis bulunamadı; bu rotalar yalnızca ayrı simülasyon veri setindeki temsili alıcılarla gösterilir (knowledge/match/simulated-buyers.json)."
   }
 }
